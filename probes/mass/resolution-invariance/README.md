@@ -71,8 +71,9 @@ Holding the intensity costs some power, and over 100 seeds it can be
 counted. The fixed-step bucket moves more than 10 percent on 80 of them,
 against 96 under version 2, whose bursts it also answered wrongly; on a dry
 month a bucket that treats an hour as a day can still land close to its
-daily self. Across the three seeds a model is run on it is still caught
-with near certainty. The physical models go over the limit on 2 of the 100
+daily self. On the three gate seeds it moves 48.7, 18.3 and 40.0 percent,
+so it fails on all three; 80 of 100 is a rate per seed, and no rate over
+three seeds was measured. The physical models go over the limit on 2 of the 100
 seeds, both FLEX-Topo at 10.0 and 16.3 percent, against 4 under version 2
 (FLEX-Topo and SAC-SMA twice each).
 
