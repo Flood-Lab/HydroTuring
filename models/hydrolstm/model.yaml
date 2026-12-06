@@ -1,0 +1,23 @@
+name: hydrolstm
+version: "0.1.0-local.1"
+description: >
+  Deterministic adapter of de la Fuente et al.'s single-catchment HydroLSTM.
+  Pinned to the upstream source revision and zero-based member 6. Reports
+  streamflow only; does not claim physical storages or evaporation terms.
+authors:
+  - "L. A. de la Fuente, M. R. Ehsani, H. V. Gupta, L. E. Condon (upstream HydroLSTM)"
+  - "Muhamad Galuh Nugraha (adapter and reproducibility verification)"
+reference: "https://doi.org/10.5194/hess-28-945-2024"
+license: "MIT upstream source; pretrained-weight redistribution NOT established"
+runner: docker
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [mrro, dis]
+  states: []
+needs_forcing: [pr, pet]
+needs_static: [area_km2]
+supports:
+  perturbation: true
+resources: {cpu: 2, memory_gb: 4, gpu: false}
+window_days: full
