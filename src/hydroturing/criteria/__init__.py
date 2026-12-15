@@ -35,6 +35,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     response,
     routing,
     routing_lag,
+    snow_response,
     spinup,
     storage,
     stress,
