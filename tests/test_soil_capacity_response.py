@@ -1,0 +1,262 @@
+"""Tests for mass/soil-capacity-response and soil_capacity_response."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from hydroturing import harness, registry
+from hydroturing.criteria import CRITERIA
+from hydroturing.criteria.soil_capacity import soil_capacity_response
+from hydroturing.protocol import Case, RunResult
+from hydroturing.seeds import gate_seeds
+
+
+@pytest.fixture(scope="module")
+def probe():
+    return registry.find_probe("mass/soil-capacity-response")
+
+
+def _synthetic_pair(
+    probe,
+    *,
+    cap_low: float = 100.0,
+    cap_high: float = 320.0,
+    d_evap_wet: float = 80.0,
+    d_evap_dry: float = 60.0,
+    d_mrro_wet: float = -140.0,
+    d_mrro_dry: float = 0.0,
+    leak_wet_mm: float = 0.0,
+    leak_dry_mm: float = 0.0,
+    extra_store_high_only: bool = False,
+) -> dict[str, RunResult]:
+    """Construct a controlled paired RunResult with exact wet/drydown accounting."""
+    spinup = 10
+    wet_days = 20
+    dry_days = 10
+    n = spinup + wet_days + dry_days
+    time = pd.date_range("2001-10-01", periods=n, freq="D").strftime("%Y-%m-%d")
+    pr = np.zeros(n)
+    pr[: spinup + wet_days] = 10.0
+    regime = np.array(["wet"] * (spinup + wet_days) + ["drydown"] * dry_days)
+    forcing = pd.DataFrame({
+        "time": time,
+        "pr": pr,
+        "tas": np.full(n, 15.0),
+        "pet": np.full(n, 5.0),
+        "_regime": regime,
+    })
+
+    evap_lo = np.full(n, 2.0)
+    mrro_lo = np.where(pr > 0, 8.0, 0.0)
+    mrso_lo = np.full(n, 150.0)
+    s_lo = 150.0
+    for i in range(spinup, n):
+        s_lo = s_lo + pr[i] - evap_lo[i] - mrro_lo[i]
+        mrso_lo[i] = s_lo
+
+    evap_hi = evap_lo.copy()
+    mrro_hi = mrro_lo.copy()
+    evap_hi[spinup : spinup + wet_days] += d_evap_wet / wet_days
+    evap_hi[spinup + wet_days :] += d_evap_dry / dry_days
+    mrro_hi[spinup : spinup + wet_days] += d_mrro_wet / wet_days
+    mrro_hi[spinup + wet_days :] += d_mrro_dry / dry_days
+
+    # Integrate exact soil storage trajectory on high from spinup state 150 mm.
+    mrso_hi = np.full(n, 150.0)
+    s = 150.0
+    for i in range(spinup, n):
+        leak = (
+            leak_wet_mm / wet_days
+            if i < spinup + wet_days
+            else leak_dry_mm / dry_days
+        )
+        s = s + pr[i] - evap_hi[i] - mrro_hi[i] - leak
+        mrso_hi[i] = s
+
+    low_table = pd.DataFrame({
+        "time": time,
+        "pr": pr,
+        "evspsbl": evap_lo,
+        "mrro": mrro_lo,
+        "mrso": mrso_lo,
+    })
+    high_cols = {
+        "time": time,
+        "pr": pr,
+        "evspsbl": evap_hi,
+        "mrro": mrro_hi,
+        "mrso": mrso_hi,
+    }
+    if extra_store_high_only:
+        high_cols["gw"] = np.zeros(n)
+    high_table = pd.DataFrame(high_cols)
+
+    low_case = Case(
+        probe_id=f"{probe.id}@capacity_low",
+        seed=1,
+        forcing=forcing,
+        static={"soil_capacity_mm": cap_low},
+        spinup_steps=spinup,
+    )
+    high_case = Case(
+        probe_id=f"{probe.id}@capacity_high",
+        seed=1,
+        forcing=forcing.copy(),
+        static={"soil_capacity_mm": cap_high},
+        spinup_steps=spinup,
+    )
+    return {
+        "capacity_low": RunResult(case=low_case, table=low_table, meta={"status": "ok"}, wall_seconds=0.01),
+        "capacity_high": RunResult(case=high_case, table=high_table, meta={"status": "ok"}, wall_seconds=0.01),
+    }
+
+
+def test_generator_is_deterministic_and_drydowns_are_rainless(probe):
+    low_a = harness.build_case(probe, 20261208, "capacity_low")
+    low_b = harness.build_case(probe, 20261208, "capacity_low")
+    high = harness.build_case(probe, 20261208, "capacity_high")
+
+    assert low_a.forcing.equals(low_b.forcing)
+    assert low_a.static == low_b.static
+    assert low_a.forcing.equals(high.forcing)
+    assert low_a.static["soil_capacity_mm"] == 100.0
+    assert high.static["soil_capacity_mm"] == 320.0
+
+    dry_rows = low_a.forcing["_regime"] == "drydown"
+    assert int(dry_rows.sum()) == 4 * 75
+    assert float(low_a.forcing.loc[dry_rows, "pr"].sum()) == 0.0
+
+
+def test_balanced_seasonal_carryover_passes(probe):
+    runs = _synthetic_pair(probe)
+    result = soil_capacity_response(runs, probe, {"response_floor": 0.40, "dry_evap_floor": 0.15})
+    assert result.passed, result.message
+    assert result.diagnostics["failing_check"] is None
+    assert abs(result.diagnostics["residual_mm"]) < 1e-9
+
+
+def test_fixed_storage_flux_repartition_is_caught_by_storage_carryover(probe):
+    # Redirect 80 mm of wet-day runoff and 60 mm of dry-day baseflow into ET so
+    # Delta E == -Delta Q on every block, storage trajectories stay identical,
+    # both paired budgets close, and both evaporation floors pass.
+    runs = _synthetic_pair(
+        probe,
+        d_evap_wet=80.0,
+        d_mrro_wet=-80.0,
+        d_evap_dry=60.0,
+        d_mrro_dry=-60.0,
+    )
+    result = soil_capacity_response(runs, probe, {"response_floor": 0.40, "dry_evap_floor": 0.15})
+    assert not result.passed
+    assert abs(result.diagnostics["residual_mm"]) < 1e-9
+    assert result.diagnostics["evap_response_share"] >= 0.40
+    assert result.diagnostics["drydown_evap_response_share"] >= 0.15
+    assert result.diagnostics["failing_check"] == "storage_carryover"
+
+
+def test_aggregation_overflow_is_rejected(probe):
+    # Finite per-row values (1e308) overflow to inf during summation and yield
+    # NaN differential totals on identical runs; must fail rather than pass.
+    runs = _synthetic_pair(probe)
+    for run in runs.values():
+        run.table["evspsbl"] = 1e308
+        run.table["mrro"] = 1e308
+    result = soil_capacity_response(runs, probe, {})
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "non_finite_aggregate"
+
+
+def test_cancelling_wet_and_dry_errors_are_caught_by_drydown_block_closure(probe):
+    # Gain 30 mm during the wet season and lose 30 mm during the drydown so
+    # whole-record R_total == 0, while the drydown block balance fails.
+    runs = _synthetic_pair(probe, leak_wet_mm=-30.0, leak_dry_mm=30.0)
+    result = soil_capacity_response(runs, probe, {"response_floor": 0.40, "dry_evap_floor": 0.15})
+    assert not result.passed
+    assert abs(result.diagnostics["residual_mm"]) < 1e-9
+    assert result.diagnostics["failing_check"] == "drydown_block_closure"
+
+
+def test_asymmetric_store_reporting_fails(probe):
+    runs = _synthetic_pair(probe, extra_store_high_only=True)
+    result = soil_capacity_response(runs, probe, {})
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "store_mismatch"
+
+
+@pytest.mark.parametrize(
+    "model_name, expected_checks",
+    [
+        ("reference_soil_capacity_blind", {"evaporation_response", "drydown_carryover", "storage_carryover"}),
+        ("reference_soil_capacity_inverted", {"runoff_rise", "evap_fall", "evaporation_response", "drydown_carryover", "storage_carryover"}),
+        ("reference_soil_capacity_leaky", {"paired_residual", "drydown_block_closure"}),
+        ("reference_soil_unbuffered", {"drydown_carryover", "storage_carryover"}),
+        ("reference_soil_repartition", {"storage_carryover"}),
+    ],
+)
+def test_each_negative_control_trips_its_intended_mechanism(
+    probe, model_name, expected_checks, tmp_path: Path
+):
+    seed = gate_seeds(probe.id, 1)[0]
+    model = registry.find_model(model_name)
+    runner = harness.get_runner(model)
+
+    # Explicitly verify single-run physical preconditions on both generated
+    # control runs (closure, storage bounds, PET plausibility, non-degeneracy),
+    # exempting only the intentionally leaky high-capacity variant from closure.
+    runs: dict[str, RunResult] = {}
+    for variant in ("capacity_low", "capacity_high"):
+        case = harness.build_case(probe, seed, variant)
+        run = runner.run(model, probe, case, tmp_path / f"{model_name}_{variant}")
+        runs[variant] = run
+
+        closure_res = CRITERIA["closure"](run, probe, {"tolerance": 0.05})
+        if model_name == "reference_soil_capacity_leaky" and variant == "capacity_high":
+            assert not closure_res.passed
+        else:
+            assert closure_res.passed, f"{model_name}@{variant} closure: {closure_res.message}"
+
+        bounds_res = CRITERIA["state_bounds"](
+            run, probe, {"mrso": [0.0, "soil_capacity_mm"]}
+        )
+        assert bounds_res.passed, f"{model_name}@{variant} state_bounds: {bounds_res.message}"
+
+        et_res = CRITERIA["et_plausible"](run, probe, {})
+        assert et_res.passed, f"{model_name}@{variant} et_plausible: {et_res.message}"
+
+        nd_res = CRITERIA["non_degenerate"](run, probe, {})
+        assert nd_res.passed, f"{model_name}@{variant} non_degenerate: {nd_res.message}"
+
+    report = harness.run_model(model, [probe], [seed])
+    outcome = report.probes[0]
+    assert outcome.verdict == "FAIL"
+    assert outcome.failing == ["soil_capacity_response"]
+    crit = next(c for c in outcome.criteria if c.name == "soil_capacity_response")
+    assert crit.diagnostics["failing_check"] in expected_checks
+
+    if model_name == "reference_soil_unbuffered":
+        # Verify reference_soil_unbuffered passes whole-record paired residual,
+        # runoff direction, and cumulative evaporation response, failing only on
+        # rainless drydown carryover / seasonal storage buffering.
+        assert crit.diagnostics["residual_share"] <= 1.0
+        assert crit.diagnostics["worst_drydown_residual_share"] <= 1.0
+        assert crit.diagnostics["runoff_rise_share"] <= 0.05
+        assert crit.diagnostics["evap_response_share"] >= 0.40
+        assert crit.diagnostics["drydown_evap_response_share"] < 0.15
+
+    if model_name == "reference_soil_repartition":
+        # Verify reference_soil_repartition passes BOTH cumulative and drydown
+        # evaporation floors as well as both paired closure checks, and is
+        # caught exclusively by storage_carryover.
+        assert crit.diagnostics["residual_share"] <= 1.0
+        assert crit.diagnostics["worst_drydown_residual_share"] <= 1.0
+        assert crit.diagnostics["runoff_rise_share"] <= 0.05
+        assert crit.diagnostics["evap_fall_share"] <= 0.05
+        assert crit.diagnostics["evap_response_share"] >= 0.40
+        assert crit.diagnostics["drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["failing_check"] == "storage_carryover"
