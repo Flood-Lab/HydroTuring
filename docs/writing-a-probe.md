@@ -139,6 +139,7 @@ Every one is binary.
 | `response_nonnegativity` | after an added storm the perturbed runoff is never below the control's, on any step | paired runs |
 | `antecedent_monotonicity` | the same storm after more rain runs off more, and no more than the extra rain | paired runs |
 | `phase_invariance` | the same water as rain instead of snow leaves the integrated volumes within a share of the rain | paired runs |
+| `cooling_response` | along a ladder of colder winters over the same precipitation, no water year's runoff centre of timing moves earlier, the middle rung moves it at least a day later with less winter runoff, and a reported snowpack neither shrinks nor melts out earlier; N/A for a model that declares no snow store | paired runs, a ladder |
 | `demand_consistency` | evaporation reaches demand when the model's own soil is wettest, never exceeds it, and falls when driest | one run |
 | `energy_closure_by_phase` | the mean absolute surface-energy residual in each contiguous day or night stays within the larger of the relative radiation tolerance and the absolute flux floor | one run, contiguous day/night blocks |
 | `radiative_identity` | upward longwave equals what the reported surface temperature emits plus the reflected downward longwave, at every step, within the larger of a relative tolerance and an absolute floor; emissivity comes from `static.json` | one run, instantaneous values |
