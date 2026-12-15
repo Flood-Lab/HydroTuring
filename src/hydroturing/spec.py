@@ -164,6 +164,10 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_interception_drier",
     "reference_interception_leaky",
     "reference_interception_no_canopy",
+    "reference_soil_capacity_blind",
+    "reference_soil_capacity_inverted",
+    "reference_soil_capacity_leaky",
+    "reference_soil_unbuffered",
 }
 
 

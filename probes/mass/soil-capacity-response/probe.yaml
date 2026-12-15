@@ -1,0 +1,72 @@
+id: mass/soil-capacity-response
+
+title: A deeper root-zone soil capacity must buffer storm runoff and carry water into drydowns
+
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Junwei He
+    affiliation: University of Chinese Academy of Sciences, Beijing, China
+    github: jweihe
+
+description: >
+  The same three-year seasonal water-year weather twice after a full spinup
+  water year, differing only in the declared subsurface soil water-holding
+  capacity (100 mm against 320 mm). Every water year — spinup and scored —
+  alternates 290 days of wet-season and shoulder-season storms with a 75-day
+  rainless warm late-summer drydown. Both scored boundaries follow a dry
+  spell, and the measured storage change stays in the budget. A deeper soil column retains
+  storm infiltration that overflows a shallow column, so cumulative runoff may
+  not rise, cumulative evapotranspiration may not fall, the whole-record and
+  per-drydown paired differential water budgets must close across every store
+  the model reports, cumulative evapotranspiration must respond, and a real
+  share of that extra evapotranspiration must occur during the rainless summer
+  drydowns from subsurface storage carryover rather than as an unbuffered
+  wet-day flux shift.
+
+citation: https://doi.org/10.1029/94WR00586
+
+requires:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso]
+  static: [soil_capacity_mm]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_years: 3
+  spinup_days: 365
+  max_output_mb: 2.0
+  max_runtime_s: 120
+  min_window_days: 1095
+  variants: [capacity_low, capacity_high]
+
+criteria:
+  - soil_capacity_response:
+      parameter: soil_capacity_mm
+      low: capacity_low
+      high: capacity_high
+      tolerance: 0.05
+      response_floor: 0.40
+      dry_evap_floor: 0.15
+      floor_mm: 1.0
+      segment_column: _regime
+      drydown_label: drydown
+
+baselines:
+  must_pass: [reference_bucket, flex_lumped, flex_topo]
+  must_fail:
+    reference_soil_capacity_blind: soil_capacity_response
+    reference_soil_capacity_inverted: soil_capacity_response
+    reference_soil_capacity_leaky: soil_capacity_response
+    reference_soil_unbuffered: soil_capacity_response
+
+provenance: >
+  Synthetic. Four 365-day seasonal water years (one spinup water year plus
+  three scored water years), each ending with a 75-day rainless warm
+  late-summer drydown, generated deterministically at run time from the
+  recorded seed. Both variants see byte-identical weather and differ only in
+  static.soil_capacity_mm (100 mm vs 320 mm).
