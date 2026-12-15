@@ -53,6 +53,7 @@ def test_exact_model_delays_its_runoff(probe):
     d = result.diagnostics
     assert d["winter_runoff_drop"] > 0.01
     assert d["reports_snow"] is True
+    assert d["water_years"] == 4
     ct = d["centre_of_timing"]
     # Later and later down the ladder on average, and no year earlier than the control.
     means = [np.mean(ct[n]) for n in ("control", "cool1", "cool2", "cool4")]
@@ -82,3 +83,47 @@ def test_zero_snow_without_a_declaration_is_scored(probe):
     outcome = run_probe(registry.find_model("reference_snowless"), probe, gate_seeds(probe.id, 1))
     assert outcome.verdict == FAIL
     assert "cooling_response" in outcome.failing
+
+
+def _synthetic_runs(probe, q_by_variant, meta=None):
+    from hydroturing.protocol import RunResult
+
+    runs = {}
+    for name, q in q_by_variant.items():
+        case = build_case(probe, 3, name)
+        table = pd.DataFrame({"time": case.forcing["time"], "mrro": q})
+        runs[name] = RunResult(case=case, table=table, meta=meta or {}, wall_seconds=0.0)
+    return runs
+
+
+def test_notes_that_are_not_an_object_are_ignored():
+    from hydroturing.criteria.snow_response import _declares_no_snow
+    from hydroturing.protocol import RunResult
+
+    def run(meta):
+        return RunResult(case=None, table=pd.DataFrame(), meta=meta, wall_seconds=0.0)
+
+    assert _declares_no_snow(run({"notes": "a free-text note"})) is False
+    assert _declares_no_snow(run({"zero_stores": {"snw": "no snow module"}})) is True
+    assert _declares_no_snow(run({"zero_stores": ["snw", "canopy"]})) is True
+    assert _declares_no_snow(run({"notes": {"snw": "identically zero; no snow module"}})) is True
+
+
+def test_a_water_year_without_runoff_fails(probe):
+    """A year with no runoff has no centre of timing; it must not be skipped."""
+    from hydroturing.criteria import FAIL as CRIT_FAIL
+    from hydroturing.criteria import get
+
+    n = len(build_case(probe, 3, "control").forcing)
+    spinup = build_case(probe, 3, "control").spinup_steps
+    base = np.full(n, 0.5)
+    later = np.full(n, 0.5)
+    doy = np.arange(n) % 365
+    later[(doy >= 120) & (doy < 200)] += 1.0  # more spring runoff when colder
+    emptied = later.copy()
+    first = spinup + int(np.flatnonzero((np.arange(spinup, n) % 365) == 273)[0])
+    emptied[first:first + 365] = 0.0
+    runs = _synthetic_runs(probe, {"control": base, "cool1": later, "cool2": emptied, "cool4": emptied})
+    result = get("cooling_response")(runs, probe, {})
+    assert result.status == CRIT_FAIL
+    assert "undefined" in result.message

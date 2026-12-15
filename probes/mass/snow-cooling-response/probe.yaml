@@ -11,7 +11,7 @@ authors:
     orcid: 0000-0003-2162-7286
 
 description: >
-  Four years of continental weather four times: as drawn, and with every
+  Five years of continental weather four times: as drawn, and with every
   cold-season day 1, 2 and 4 degrees colder, the precipitation and the demand
   unchanged. Colder winters turn more of the same water into snow and hold it
   longer, so each water year's runoff must move later and the winter runoff
@@ -30,13 +30,13 @@ case:
   generator: generate.py
   n_seeds: 3
   timestep: PT1D
-  period_years: 4
+  period_years: 5
   spinup_days: 365
   max_output_mb: 2.0
   max_runtime_s: 300
   # The response is read per water year, so a submitted model's window is the
   # whole scored record.
-  min_window_days: 1460
+  min_window_days: 1825
 
   # The first name is the control. Every variant carries byte-identical
   # precipitation and demand, and the same spinup; only the scored
@@ -47,8 +47,8 @@ criteria:
   # Mean timing may never move earlier along the ladder (0.5 day), no water
   # year may come earlier than the control by more than 2 days, and at
   # 2 degrees it must move at least a day later with winter runoff at least 1%
-  # lower. On the gate seeds reference_bucket moves 7 days (winter runoff
-  # -10%) and sacsma_snow17 13 days (-30%); temperature-blind models move by
+  # lower. On the gate seeds reference_bucket moves 13.5 days (winter runoff
+  # -44%) and sacsma_snow17 17.6 days (-48%); temperature-blind models move by
   # nothing.
   - cooling_response:
       control: control

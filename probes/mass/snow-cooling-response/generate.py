@@ -1,5 +1,5 @@
 """Forcing generator for mass/snow-cooling-response: the same precipitation
-under colder and colder winters.
+under colder and colder winters. Five scored years hold four complete water years.
 
 Deterministic given a seed and a variant. All variants share the spinup, the
 precipitation and the potential evaporation exactly; `cool1`, `cool2` and
@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-PERIOD_YEARS = 4
+PERIOD_YEARS = 5
 SPINUP_DAYS = 365
 N_STEPS = PERIOD_YEARS * 365 + SPINUP_DAYS
 

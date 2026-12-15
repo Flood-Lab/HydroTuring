@@ -24,8 +24,8 @@ time and asks for the response the physics requires.
 
 ## The case
 
-Four scored years of phase-counterfactual's continental weather after a
-one-year spinup: about 850 mm of precipitation a year and a fifth of the
+Five scored years of phase-counterfactual's continental weather after a
+one-year spinup, which hold four complete water years: about 850 mm of precipitation a year and a fifth of the
 scored days below freezing. The variants `cool1`, `cool2` and `cool4` take
 1, 2 and 4 degrees off every scored day from day of year 305 to 119 (early
 November to the end of April). Precipitation and potential evaporation are
@@ -41,10 +41,11 @@ the precipitation and the timing of melt can change. Rows define the years
 | `non_degenerate` | runoff varies with the weather, so a constant cannot pass |
 
 The tolerances come from running the two physical references on 47 seeds
-beyond the gate's: between neighbouring rungs a single water year can wobble
+beyond the gate's (and, on the five-year record, 30 more): between neighbouring rungs a single water year can wobble
 by a day or so (a little more snow can melt in one pulse rather than two), and
 in the driest winters the bucket's winter runoff falls by only 2%. On every
-seed both pass, the smallest timing shift at `cool2` being 2.4 days; the
+seed both pass, the smallest timing shift at `cool2` being 2.4 days (4.7 on
+the five-year record); the
 temperature-blind references move by exactly nothing.
 
 Only runoff is required, plus consuming `tas`, so a model that reports
@@ -60,8 +61,8 @@ On the gate seeds:
 
 | Model | Timing shift at `cool2` | Winter runoff at `cool2` | Verdict |
 | --- | --- | --- | --- |
-| `reference_bucket` | +7.0 d | -10% | pass |
-| `sacsma_snow17` | +13.0 d | -30% | pass |
+| `reference_bucket` | +13.5 d | -44% | pass |
+| `sacsma_snow17` | +17.6 d | -48% | pass |
 | `reference_climatology` | 0.0 d | 0% | fail |
 | `reference_streamflow_only` | 0.0 d | 0% | fail |
 | `reference_snowless` | 0.0 d | 0% | fail |

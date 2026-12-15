@@ -43,10 +43,12 @@ def _declares_no_snow(run: RunResult) -> bool:
     Snow that is merely zero is not a declaration: a model with a snow module
     that never builds any in this climate is what the probe is looking for.
     """
-    meta = run.meta or {}
-    if "snw" in (meta.get("zero_stores") or []):
+    meta = run.meta if isinstance(run.meta, dict) else {}
+    zero = meta.get("zero_stores")
+    if isinstance(zero, (dict, list, tuple, set)) and "snw" in zero:
         return True
-    note = str((meta.get("notes") or {}).get("snw", "")).lower()
+    notes = meta.get("notes")
+    note = str(notes.get("snw", "")).lower() if isinstance(notes, dict) else ""
     return "no snow" in note
 
 
@@ -124,9 +126,9 @@ def cooling_response(
             "the model declares it has no snow module (snw under zero_stores), so "
             "colder winters do not have to move its runoff"
         )
-    has_snow = "snw" in control.table.columns and bool(
-        np.abs(np.asarray(control.table["snw"], dtype=float)).sum() > 0.0
-    )
+    # Snow is checked whenever it is reported: a pack that appears only in a
+    # cooler variant must still grow and last along the rest of the ladder.
+    has_snow = all("snw" in windows[name].table.columns for name in names)
 
     years = _water_years(runs[control_name], len(control.table))
     if not years:
@@ -144,6 +146,12 @@ def cooling_response(
 
     stats = {name: per_year(name) for name in names}
     failures: list[str] = []
+    for name in names:
+        undefined = [k + 1 for k, ct in enumerate(stats[name][0]) if not np.isfinite(ct)]
+        if undefined:
+            failures.append(
+                f"{name}: water year(s) {undefined} have no runoff, so their timing is undefined"
+            )
     ct_control = stats[control_name][0]
     for name in ladder:
         for k, (a, b) in enumerate(zip(ct_control, stats[name][0])):
@@ -155,7 +163,7 @@ def cooling_response(
     for lower, colder in zip(names, names[1:]):
         ct_a, _, snow_a = stats[lower]
         ct_b, _, snow_b = stats[colder]
-        mean_a, mean_b = float(np.nanmean(ct_a)), float(np.nanmean(ct_b))
+        mean_a, mean_b = float(np.mean(ct_a)), float(np.mean(ct_b))
         if mean_b < mean_a - timing_tol:
             failures.append(
                 f"runoff moved {mean_a - mean_b:.1f} days earlier on average from "
@@ -176,7 +184,7 @@ def cooling_response(
 
     ct_c, winter_c, _ = stats[control_name]
     ct_f, winter_f, _ = stats[floor_variant]
-    shift = float(np.nanmean(ct_f) - np.nanmean(ct_c))
+    shift = float(np.mean(ct_f) - np.mean(ct_c))
     drop = (winter_c - winter_f) / winter_c if winter_c > 0 else float("nan")
     if not shift >= min_shift:
         failures.append(
