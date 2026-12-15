@@ -1,0 +1,81 @@
+id: mass/rain-demand-timing
+title: The same rain, out of step with demand, must run off more
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Valmik Nahata
+    affiliation: Halıcıoğlu Data Science Institute, University of California San Diego, La Jolla CA
+    github: nahatav
+    orcid: 0000-0003-2162-7286
+
+description: >
+  The same ten years of rain twice over the same demand: once falling in
+  step with the season of high evaporative demand, once rotated half a year
+  into the season of low demand. Every scored year carries the same rain to
+  the millimetre and the demand is identical day by day, so only the timing
+  of water against demand differs. Rain that arrives when the atmosphere can
+  take little of it back fills the soil and runs off (Milly 1994), so the
+  shifted record must run off more, by a real share of the rain, and where
+  the model reports evaporation that must not rise. Warming-response moves
+  the amount of demand; this moves only its timing, which a model that knows
+  the climate as annual totals, or from static attributes, cannot see.
+
+requires:
+  fluxes: [mrro]
+  states: []
+
+case:
+  generator: generate.py
+  n_seeds: 3
+  timestep: PT1D
+  period_years: 10
+  spinup_days: 365
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  # The response is a statement about integrated volumes over seasons, so a
+  # submitted model's window is the whole scored record.
+  min_window_days: 3650
+
+  # The first name is the control. Both variants share the spinup, the
+  # temperature and the demand exactly, and each scored year's rain is the
+  # same set of daily values, rotated by 182 days in `anti_phase`.
+  variants: [in_phase, anti_phase]
+
+criteria:
+  # The shifted rain must run off at least 2% of the rain more, and not more
+  # than half of it. In the prototype the physical references sit between
+  # 6% and 14%; models blind to the timing sit within 0.5% of zero.
+  - rain_timing_response:
+      control: in_phase
+      perturbed: anti_phase
+      variable: mrro
+      min_share: 0.02
+      max_share: 0.5
+      evaporation_tolerance: 0.005
+
+  # A response without variability is satisfiable by a constant, in either
+  # arrangement of the rain, so both variants are checked.
+  - non_degenerate:
+      runoff_ratio: [0.02, 0.98]
+      min_flux_cv: 0.1
+      min_response: 0.05
+      cv_variables: [mrro]
+      all_variants: true
+
+baselines:
+  must_pass: [reference_bucket, flex_lumped, flex_topo, sacsma_snow17]
+  must_fail:
+    # Closes its budget and answers more demand with more evaporation, but
+    # sees only trailing annual totals, so moving the rain changes nothing.
+    reference_annual_budyko: rain_timing_response
+    # Evaporates a fixed share of its store whatever the demand.
+    reference_thirsty: rain_timing_response
+    # Runs off a fixed share of a store that never reads the demand.
+    reference_streamflow_only: rain_timing_response
+
+provenance: >
+  Synthetic. One weather sequence per seed, generated at run time; the second
+  variant rotates each scored year's rain within the year. Nothing is
+  committed as data.

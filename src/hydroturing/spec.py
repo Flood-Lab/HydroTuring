@@ -164,6 +164,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_interception_drier",
     "reference_interception_leaky",
     "reference_interception_no_canopy",
+    "reference_annual_budyko",
 }
 
 

@@ -110,6 +110,7 @@ are welcome too.
 | [`mass/catchment-closure`](probes/mass/catchment-closure) | mass | Does the water budget close over ten generated years? | `reference_leaky`, `reference_cheater`, `reference_degenerate` |
 | [`mass/resolution-invariance`](probes/mass/resolution-invariance) | mass | The same month at the minute, the hour and the day: do the integrated volumes agree? | `reference_fixed_step`, `reference_degenerate` |
 | [`mass/warming-response`](probes/mass/warming-response) | mass | The same rain with the air 3 °C warmer and 3 °C cooler: does runoff move the way physics says, in both directions? | `reference_degenerate`, `reference_streamflow_only` |
+| [`mass/rain-demand-timing`](probes/mass/rain-demand-timing) | mass | The same rain in step with the season of high demand, then rotated half a year out of it: the shifted rain must run off more. | `reference_annual_budyko`, `reference_thirsty`, `reference_streamflow_only` |
 | [`mass/causality`](probes/mass/causality) | mass | One storm added mid-record: nothing may change before it, and runoff must answer after it. | `reference_anticipating` |
 | [`mass/dry-down`](probes/mass/dry-down) | mass | Two years without rain: runoff can only fall, and no more may drain than the catchment held. | `reference_climatology` |
 | [`mass/steady-state`](probes/mass/steady-state) | mass | Three years of the same day: does everything settle, and does the budget balance once it has? | `reference_restless` |
@@ -235,9 +236,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `noahmp` | 15 / 21 | 3 / 5 | – | 18 / 26 |
 | `rvic` | – | – | 0 / 1 | 0 / 1 |
 | `mizuroute` | – | – | 1 / 1 | 1 / 1 |
-| `flex_lumped` | 20 / 20 | 1 / 1 | 5 / 5 | 26 / 26 |
-| `flex_topo` | 20 / 20 | 1 / 1 | 4 / 4 | 25 / 25 |
-| `sacsma_snow17` | 20 / 20 | 1 / 1 | 4 / 4 | 25 / 25 |
+| `flex_lumped` | 21 / 21 | 1 / 1 | 5 / 5 | 27 / 27 |
+| `flex_topo` | 21 / 21 | 1 / 1 | 4 / 4 | 26 / 26 |
+| `sacsma_snow17` | 21 / 21 | 1 / 1 | 4 / 4 | 26 / 26 |
 
 </details>
 <!-- /law-numbers -->
@@ -339,6 +340,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_snow_bypass` | broken | sends 15% of snowfall directly to the soil around the snowpack, preserving the catchment balance while breaking the internal snowpack balance; the 85% it keeps clears the probe's peak-fraction floor, so `closure` is the only criterion it trips | caught by `closure` |
 | `reference_snowless` | broken | stores no snow and passes all precipitation through the snow module | caught by `snowpack_response` |
 | `reference_thirsty` | broken | evaporates a fixed share of its soil store, never reading demand; conserves water exactly | caught by `demand_consistency` |
+| `reference_annual_budyko` | broken | splits each day's rain by Fu's curve on the trailing year's totals of rain and demand, through a linear store; conserves water exactly and passes `mass/warming-response` | caught by `rain_timing_response` |
 | `reference_driven_exchange` | exact | a boundary exchange driven by the prescribed external head against a constant catchment head, so it answers the head raised or lowered with a sustained flux; a positive control for `mass/exchange-response` | must pass `mass/exchange-response` |
 | `reference_evolving_exchange` | exact | the same boundary against a catchment head that moves, `S dh/dt = C (H − h)` with a five-day time constant, so it is in equilibrium when scoring begins and answers a shift with the water that lifts its own head and little more; the positive control that fails if the shift begins during spinup, and the one the response floor is calibrated against | must pass `mass/exchange-response` |
 | `reference_recharge_exchange` | exact | the evolving boundary on a losing catchment that drains half its runoff through it, storativity 1 mm/m: a 0.5 mm response against 1700 mm of throughput, exact and monotone in the head; the control that pins the criterion's normalisation, since a share of the gross exchange fails it and a share of the exchange's variation does not | must pass `mass/exchange-response` |
