@@ -305,7 +305,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
     <div data-i18n-html="how.intro"></div>
 
     <figure class="infra-figure">
-      <svg class="infra" viewBox="0 0 800 634" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
+      <svg class="infra" viewBox="0 0 800 646" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
       <title id="infratitle" data-i18n="infra.alt">Flowchart: any AI hydrologic model enters through the /io contract, HydroTuring probes it against mass, energy and momentum, and a verdict with its reason comes out</title>
       <style>
         .infra text{font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; fill:var(--ink-2)}
@@ -346,11 +346,11 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="211" y="254" class="mono-small" text-anchor="middle">static.json</text>
       <text x="211" y="284" class="note" data-i18n="infra.io.note1" text-anchor="middle">no network</text>
       <text x="211" y="297" class="note" data-i18n="infra.io.note2" text-anchor="middle">read-only inputs</text>
-      <rect x="262" y="40" width="310" height="564" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+      <rect x="262" y="40" width="310" height="576" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
       <path d="M281 56 l6 -8 l6 8 a6 6 0 1 1 -12 0 z" fill="var(--accent)"/>
       <text x="296" y="67" class="brand">HydroTuring</text>
       <text x="417" y="86" class="note" data-i18n="infra.ht.sub" text-anchor="middle">does it conserve what physics says it must?</text>
-      <rect x="272" y="100" width="92" height="392" rx="6" fill="var(--surface-2)"/>
+      <rect x="272" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
       <text x="318" y="121" class="pillar" data-i18n="infra.mass" text-anchor="middle">MASS</text>
       <text x="318" y="138" class="note" data-i18n="infra.mass.s1" text-anchor="middle">water budget</text>
       <text x="318" y="151" class="note" data-i18n="infra.mass.s2" text-anchor="middle">closes</text>
@@ -409,7 +409,9 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="296" y="473.00" class="probe" data-i18n="infra.probe.equilibrium">head bounds</text>
       <circle cx="288" cy="481.50" r="2.4" fill="var(--pass)"/>
       <text x="296" y="485.00" class="probe" data-i18n="infra.probe.interception">interception</text>
-      <rect x="372" y="100" width="92" height="392" rx="6" fill="var(--surface-2)"/>
+      <circle cx="288" cy="493.50" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="497.00" class="probe" data-i18n="infra.probe.timing">rain timing</text>
+      <rect x="372" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
       <text x="418" y="121" class="pillar" data-i18n="infra.energy" text-anchor="middle">ENERGY</text>
       <text x="418" y="138" class="note" data-i18n="infra.energy.s1" text-anchor="middle">energy budget</text>
       <text x="418" y="151" class="note" data-i18n="infra.energy.s2" text-anchor="middle">closes</text>
@@ -430,7 +432,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="396" y="257" class="probe" data-i18n="infra.probe.snowmelt">snowmelt</text>
       <rect x="384" y="272" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
       <text x="418" y="296" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
-      <rect x="472" y="100" width="92" height="392" rx="6" fill="var(--surface-2)"/>
+      <rect x="472" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
       <text x="518" y="121" class="pillar" data-i18n="infra.momentum" text-anchor="middle">MOMENTUM</text>
       <text x="518" y="138" class="note" data-i18n="infra.momentum.s1" text-anchor="middle">routing conserves</text>
       <text x="518" y="151" class="note" data-i18n="infra.momentum.s2" text-anchor="middle">momentum</text>
@@ -448,7 +450,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="496" y="243" class="probe" data-i18n="infra.probe.celerity">wave speed</text>
       <rect x="484" y="258" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
       <text x="518" y="282" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
-      <g transform="translate(0 124)">
+      <g transform="translate(0 136)">
       <text x="417" y="378" class="mono-small" data-i18n="infra.flow" text-anchor="middle">seed → case → run → one bit</text>
       <rect x="272" y="384" width="68" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/>
       <text x="306" y="407" class="step" data-i18n="infra.s1a" text-anchor="middle">seeded</text>
@@ -718,13 +720,13 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 
 <!-- Written by scripts/site_standings.py from models/result.csv; do not edit by hand. -->
 <script type="application/json" id="ht-standings">
-{"probes":{"mass":27,"energy":7,"momentum":6},
+{"probes":{"mass":28,"energy":7,"momentum":6},
 "models":{
 "cfe":{"mass":[1,1],"energy":[0,0],"momentum":[0,0]},
 "cwatm":{"mass":[17,20],"energy":[0,1],"momentum":[1,1]},
 "dhbv2":{"mass":[13,19],"energy":[1,1],"momentum":[1,1]},
-"flex_lumped":{"mass":[20,20],"energy":[1,1],"momentum":[5,5]},
-"flex_topo":{"mass":[20,20],"energy":[1,1],"momentum":[4,4]},
+"flex_lumped":{"mass":[21,21],"energy":[1,1],"momentum":[5,5]},
+"flex_topo":{"mass":[21,21],"energy":[1,1],"momentum":[4,4]},
 "google_flood_forecast":{"mass":[5,11],"energy":[0,0],"momentum":[0,0]},
 "gr4j":{"mass":[18,19],"energy":[1,1],"momentum":[1,1]},
 "hbvec_raven":{"mass":[17,21],"energy":[0,1],"momentum":[1,1]},
@@ -742,7 +744,7 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 "noahmp":{"mass":[15,21],"energy":[3,5],"momentum":[0,0]},
 "prms":{"mass":[19,21],"energy":[1,1],"momentum":[1,1]},
 "rvic":{"mass":[0,0],"energy":[0,0],"momentum":[0,1]},
-"sacsma_snow17":{"mass":[20,20],"energy":[1,1],"momentum":[4,4]},
+"sacsma_snow17":{"mass":[21,21],"energy":[1,1],"momentum":[4,4]},
 "shud":{"mass":[8,19],"energy":[0,1],"momentum":[1,2]},
 "simhyd":{"mass":[12,20],"energy":[0,1],"momentum":[0,0]},
 "summa":{"mass":[8,20],"energy":[1,3],"momentum":[1,1]},
@@ -823,6 +825,7 @@ en: {
   "infra.probe.recharge":"recharge",
   "infra.probe.equilibrium":"head bounds",
   "infra.probe.interception":"interception",
+  "infra.probe.timing":"rain timing",
   "infra.probe.network":"network",
   "infra.probe.datum":"datum shift",
   "infra.probe.gwexchange":"gw exchange",
@@ -942,6 +945,7 @@ en: {
   "probes.rows":`<tr><td class="mono">mass/catchment-closure</td><td>mass</td><td>Does the water budget close over ten generated years?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/resolution-invariance</td><td>mass</td><td>The same month at the minute, the hour and the day: do the volumes agree?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/warming-response</td><td>mass</td><td>Same rain, air 3 °C warmer and cooler: does runoff move the right way, both ways?</td><td><span class="tag merged">merged</span></td></tr>
+<tr><td class="mono">mass/rain-demand-timing</td><td>mass</td><td>The same rain in step with the season of demand, then half a year out of it: does the shifted rain run off more?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/causality</td><td>mass</td><td>One storm added: nothing may change before it, something must after.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/dry-down</td><td>mass</td><td>Two years without rain: runoff can only fall, and only stored water can drain.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/steady-state</td><td>mass</td><td>Three years of the same day: everything settles and the budget balances.</td><td><span class="tag merged">merged</span></td></tr>
@@ -1097,6 +1101,7 @@ es: {
   "infra.probe.recharge":"recarga",
   "infra.probe.equilibrium":"cotas",
   "infra.probe.interception":"intercepción",
+  "infra.probe.timing":"momento de la lluvia",
   "infra.probe.network":"red fluvial",
   "infra.probe.datum":"datum vert.",
   "infra.probe.gwexchange":"interc. subt.",
@@ -1216,6 +1221,7 @@ es: {
   "probes.rows":`<tr><td class="mono">mass/catchment-closure</td><td>masa</td><td>¿Cierra el balance hídrico a lo largo de diez años generados?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/resolution-invariance</td><td>masa</td><td>El mismo mes al minuto, a la hora y al día: ¿coinciden los volúmenes?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/warming-response</td><td>masa</td><td>Misma lluvia, aire 3 °C más cálido y más frío: ¿se mueve la escorrentía en el sentido correcto, en ambas direcciones?</td><td><span class="tag merged">integrada</span></td></tr>
+<tr><td class="mono">mass/rain-demand-timing</td><td>masa</td><td>La misma lluvia en fase con la estación de mayor demanda y desplazada medio año: ¿escurre más la lluvia desplazada?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/causality</td><td>masa</td><td>Una tormenta añadida: nada puede cambiar antes, algo debe cambiar después.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/dry-down</td><td>masa</td><td>Dos años sin lluvia: la escorrentía solo puede bajar, y solo puede drenar el agua almacenada.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/steady-state</td><td>masa</td><td>Tres años del mismo día: todo se asienta y el balance cuadra.</td><td><span class="tag merged">integrada</span></td></tr>
@@ -1371,6 +1377,7 @@ zh: {
   "infra.probe.recharge":"补给顺序",
   "infra.probe.equilibrium":"水头界限",
   "infra.probe.interception":"截留",
+  "infra.probe.timing":"降雨时机",
   "infra.probe.network":"河网闭合",
   "infra.probe.datum":"垂向基准",
   "infra.probe.gwexchange":"地下水交换",
@@ -1490,6 +1497,7 @@ zh: {
   "probes.rows":`<tr><td class="mono">mass/catchment-closure</td><td>质量</td><td>十年生成气象之下，水量收支是否闭合？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/resolution-invariance</td><td>质量</td><td>同一个月按分钟、小时和日运行：体积是否一致？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/warming-response</td><td>质量</td><td>同样的降雨，气温升降 3 °C：径流是否双向都朝正确方向变化？</td><td><span class="tag merged">已合并</span></td></tr>
+<tr><td class="mono">mass/rain-demand-timing</td><td>质量</td><td>同样的降雨，先与高蒸发需求季节同步，再错开半年：错开后的降雨是否产生更多径流？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/causality</td><td>质量</td><td>加入一场暴雨：之前不得有任何变化，之后必须有响应。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/dry-down</td><td>质量</td><td>两年无雨：径流只能下降，只有蓄存的水才能排出。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/steady-state</td><td>质量</td><td>连续三年同一天气：一切收敛，收支平衡。</td><td><span class="tag merged">已合并</span></td></tr>

@@ -163,6 +163,17 @@ allocate the intercepted water the wrong way.
 
 Contributed by Yuanhang Liu.
 
+### `mass/rain-demand-timing` &middot; **merged**
+The same rain in step with the season of high evaporative demand, then rotated
+half a year out of it: every year carries the same rain and the demand is
+identical day by day, so the shifted rain, falling when little of it can
+evaporate, must run off more.
+*Discriminates:* models that know the climate only as annual totals of rain
+and demand, or from static attributes, and so cannot see when the water meets
+the demand.
+
+Contributed by Valmik Nahata.
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the

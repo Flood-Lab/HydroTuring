@@ -1,0 +1,22 @@
+name: reference_annual_budyko
+version: "1.0.0"
+description: >
+  Partitions each day's rain by Fu's Budyko curve evaluated on the trailing
+  365-day totals of rain and demand, and releases the runoff share through a
+  linear store. Its water budget closes exactly and it answers more demand
+  with more evaporation, so warming-response passes it; but it only knows
+  annual totals, so the same rain moved against the season of demand changes
+  nothing. Must fail mass/rain-demand-timing.
+authors: ["Valmik Nahata"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [pr, evspsbl, mrro, dis]
+  states: [mrso]
+needs_forcing: [pr, pet]
+uses_static: [area_km2]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
