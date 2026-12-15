@@ -393,6 +393,21 @@ def rain_timing_response(
         raise ValueError(f"rain_timing_response needs '{expect_more}' in the model result")
 
     rain = float(control.volume(pr_a).sum())
+    checked = [expect_more] + [
+        v for v in ("evspsbl",) if v in control.table.columns and v in shifted.table.columns
+    ]
+    for name, window in (("control", control), ("shifted", shifted)):
+        for var in checked:
+            values = np.asarray(window.table[var], dtype=float)
+            if not np.isfinite(values).all():
+                return CriterionResult(
+                    name="rain_timing_response",
+                    status=FAIL,
+                    value=None,
+                    threshold=min_share,
+                    message=f"{var} in the {name} run is not finite, so its total cannot be compared",
+                    diagnostics={"nonfinite": f"{name}:{var}"},
+                )
     change = float(
         shifted.volume(shifted.table[expect_more]).sum()
         - control.volume(control.table[expect_more]).sum()

@@ -127,3 +127,26 @@ def test_criterion_refuses_rain_that_was_not_just_moved(probe):
         get("rain_timing_response")(_runs(probe, pr, pr * 1.1, q, q), probe, {})
     with pytest.raises(ValueError, match="nothing was shifted"):
         get("rain_timing_response")(_runs(probe, pr, pr.copy(), q, q), probe, {})
+
+
+@pytest.mark.parametrize("bad", [np.inf, -np.inf, np.nan])
+def test_criterion_fails_on_nonfinite_runoff(probe, bad):
+    pr = np.array([10.0, 0.0, 0.0, 5.0] * 25)
+    q = np.full(len(pr), 0.2)
+    q_bad = q.copy()
+    q_bad[3] = bad
+    result = get("rain_timing_response")(_runs(probe, pr, np.roll(pr, 2), q, q_bad), probe, {})
+    assert result.status == CRIT_FAIL
+    assert "not finite" in result.message
+
+
+def test_criterion_fails_on_nonfinite_evaporation(probe):
+    pr = np.array([10.0, 0.0, 0.0, 5.0] * 25)
+    q = np.full(len(pr), 0.2)
+    runs = _runs(probe, pr, np.roll(pr, 2), q, q + 0.1 * pr.sum() / len(pr))
+    for name, value in (("in_phase", 1.0), ("anti_phase", np.nan)):
+        table = runs[name].table
+        table["evspsbl"] = np.r_[0.0, np.full(len(pr), value)]
+    result = get("rain_timing_response")(runs, probe, {})
+    assert result.status == CRIT_FAIL
+    assert "evspsbl" in result.message

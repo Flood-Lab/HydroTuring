@@ -6,7 +6,8 @@ description: >
   linear store. Its water budget closes exactly and it answers more demand
   with more evaporation, so warming-response passes it; but it only knows
   annual totals, so the same rain moved against the season of demand changes
-  nothing. Must fail mass/rain-demand-timing.
+  nothing. Must fail mass/rain-demand-timing. It has no snow or interception
+  store; both are reported as identically zero under `zero_stores`.
 authors: ["Valmik Nahata"]
 license: CC-BY-NC-4.0
 runner: subprocess
@@ -14,7 +15,7 @@ entrypoint: ["python3", "ht_adapter.py"]
 timestep: PT1D
 emits:
   fluxes: [pr, evspsbl, mrro, dis]
-  states: [mrso]
+  states: [mrso, snw, canopy]
 needs_forcing: [pr, pet]
 uses_static: [area_km2]
 supports:

@@ -11,7 +11,13 @@ from pathlib import Path
 
 MODEL = {"name": "reference_annual_budyko", "version": "1.0.0"}
 
-COLUMNS = ["time", "pr", "evspsbl", "mrro", "dis", "mrso"]
+COLUMNS = ["time", "pr", "evspsbl", "mrro", "dis", "mrso", "snw", "canopy"]
+
+# No snow and no interception store: both are reported as identically zero.
+ZERO_STORES = {
+    "snw": "no snow module: all precipitation is treated as rain",
+    "canopy": "no interception store",
+}
 
 W = 2.6  # Fu's parameter, a typical catchment value
 K = 0.05  # per day, the linear store's release
@@ -61,6 +67,8 @@ def simulate(forcing, static):
             "mrro": runoff,
             "dis": runoff * 1.0e-3 * area_m2 / 86400.0,
             "mrso": store,
+            "snw": 0.0,
+            "canopy": 0.0,
         })
     return rows
 
@@ -92,7 +100,8 @@ def main() -> int:
         writer.writerows(rows)
 
     (io_dir / request["output"]["run"]).write_text(
-        json.dumps({"status": "ok", "model": MODEL, "n_steps": len(rows)}, indent=2)
+        json.dumps({"status": "ok", "model": MODEL, "n_steps": len(rows),
+                    "zero_stores": ZERO_STORES}, indent=2)
     )
     return 0
 
