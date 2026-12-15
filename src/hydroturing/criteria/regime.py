@@ -32,16 +32,14 @@ from hydroturing.criteria.base import (
     storage_at,
     reported_states,
 )
-from hydroturing.criteria.closure import DENOMINATORS
+from hydroturing.criteria.closure import denominator_column
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 
-def _block_residual(w, states, forcing_var, take_abs, sinks, start, stop):
+def _block_residual(w, states, forcing_var, sinks, start, stop):
     """Cumulative budget residual and driver total over one block of steps."""
     drive = w.volume(w.forcing[forcing_var].to_numpy()[start:stop])
-    if take_abs:
-        drive = np.abs(drive)
 
     outflow = np.zeros(stop - start)
     for var in sinks:
@@ -69,9 +67,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
     sinks = params.get("sinks", ["evspsbl", "mrro"])
 
     denom_key = params.get("denominator", "sum_pr")
-    if denom_key not in DENOMINATORS:
-        raise ValueError(f"unknown denominator '{denom_key}'")
-    forcing_var, take_abs = DENOMINATORS[denom_key]
+    forcing_var = denominator_column(denom_key, "regime_transfer")
 
     w = make_window(run, probe)
     if forcing_var not in w.forcing.columns:
@@ -95,7 +91,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
         if label not in totals:
             continue
         residual, drive = _block_residual(
-            w, states, forcing_var, take_abs, sinks, start, stop
+            w, states, forcing_var, sinks, start, stop
         )
         # Residuals are accumulated in absolute value across blocks so that a
         # gain in one stretch cannot cancel a loss in another and report a
