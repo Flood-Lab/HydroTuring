@@ -168,6 +168,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_capacity_inverted",
     "reference_soil_capacity_leaky",
     "reference_soil_unbuffered",
+    "reference_soil_repartition",
 }
 
 

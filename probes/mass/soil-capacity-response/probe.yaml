@@ -52,6 +52,8 @@ criteria:
       tolerance: 0.05
       response_floor: 0.40
       dry_evap_floor: 0.15
+      dry_storage_floor: 0.12
+      onset_storage_floor: 0.12
       floor_mm: 1.0
       segment_column: _regime
       drydown_label: drydown
@@ -63,6 +65,7 @@ baselines:
     reference_soil_capacity_inverted: soil_capacity_response
     reference_soil_capacity_leaky: soil_capacity_response
     reference_soil_unbuffered: soil_capacity_response
+    reference_soil_repartition: soil_capacity_response
 
 provenance: >
   Synthetic. Four 365-day seasonal water years (one spinup water year plus

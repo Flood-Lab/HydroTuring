@@ -170,8 +170,8 @@ raise runoff or lower evaporation, must raise cumulative evaporation and carry
 buffered water into subsequent rainless drydowns, and must close both the
 whole-record and per-drydown paired budgets across all reported stores.
 *Discriminates:* models that declare `soil_capacity_mm` and ignore it, invert
-its response, leak the buffered water, or shift wet-day evaporation without
-carrying subsurface water into drydowns.
+its response, leak the buffered water, or shift wet-day or dry-day evaporation
+without carrying additional stored water into and across drydowns.
 
 Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
 
