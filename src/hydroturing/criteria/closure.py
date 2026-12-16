@@ -10,8 +10,15 @@ and the report always carries the measured residual alongside the verdict.
 
 Second, a percentage needs a denominator that does not pass through zero.
 Precipitation and channel inflow are strictly non-negative, so they work
-directly. Net radiation changes sign every night, so the energy form
-accumulates |Rn| and additionally applies an absolute floor.
+directly, and the same series is both the budget's source and its
+denominator. Net radiation changes sign every night, so the two cannot be
+the same series: the budget needs the signed radiation and the denominator
+its absolute value. That is why an energy budget is not a denominator of
+this criterion but a criterion of its own, `energy_closure`, which also
+applies the absolute floor the night needs and does not difference the
+water stores this one does. This module once offered `sum_abs_rn`, which
+put |Rn| into the budget itself, so a budget that closed exactly on every
+step failed by twice the night-time radiation. It is refused by name.
 """
 
 from __future__ import annotations
@@ -25,10 +32,31 @@ from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 DENOMINATORS = {
-    "sum_pr": ("pr", False),
-    "sum_abs_rn": ("rn", True),
-    "sum_inflow": ("q_in", False),
+    "sum_pr": "pr",
+    "sum_inflow": "q_in",
 }
+
+
+def denominator_column(denom_key: str, criterion_name: str) -> str:
+    """The forcing column a water-budget denominator accumulates.
+
+    Each one is non-negative, so the series is both the budget's source and
+    its denominator. `sum_abs_rn` is refused by name rather than as unknown,
+    so an author following an older copy of the docs is told where to go.
+    """
+    if denom_key == "sum_abs_rn":
+        raise ValueError(
+            f"{criterion_name} has no 'sum_abs_rn' denominator: net radiation "
+            "changes sign, so its absolute value cannot be the budget's source. "
+            "Score an energy budget with energy_closure, which keeps the signed "
+            "radiation in the residual and divides by accumulated |rn|"
+        )
+    if denom_key not in DENOMINATORS:
+        raise ValueError(
+            f"unknown denominator '{denom_key}' for {criterion_name}; "
+            f"expected one of {sorted(DENOMINATORS)}"
+        )
+    return DENOMINATORS[denom_key]
 
 
 @criterion("closure")
@@ -37,9 +65,7 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     threshold = float(params.get("threshold", 0.05))
     floor = params.get("floor")
     denom_key = params.get("denominator", "sum_pr")
-    if denom_key not in DENOMINATORS:
-        raise ValueError(f"unknown denominator '{denom_key}'")
-    forcing_var, take_abs = DENOMINATORS[denom_key]
+    forcing_var = denominator_column(denom_key, "closure")
 
     # A periodic probe may ask for closure on each selected evaluation cycle.
     # The phase window supplies the state immediately before that cycle, so
@@ -79,8 +105,6 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
         )
     else:
         drive = w.volume(w.forcing[forcing_var])
-    if take_abs:
-        drive = np.abs(drive)
 
     sinks = params.get("sinks", ["evspsbl", "mrro"])
     optional_sinks = set(params.get("optional_sinks", []))
@@ -153,8 +177,7 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     ok = relative <= threshold
     if floor is not None and not ok:
         # The absolute floor rescues a case where the denominator is small but
-        # the residual is physically negligible, which is the nighttime
-        # problem in the energy budget.
+        # the residual is physically negligible.
         mean_abs = float(np.abs(step_residual).mean())
         if mean_abs <= float(floor):
             ok = True

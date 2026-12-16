@@ -32,16 +32,14 @@ from hydroturing.criteria.base import (
     storage_at,
     reported_states,
 )
-from hydroturing.criteria.closure import DENOMINATORS
+from hydroturing.criteria.closure import denominator_column
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 
-def _block_residual(w, states, forcing_var, take_abs, sinks, start, stop):
+def _block_residual(w, states, forcing_var, sinks, start, stop):
     """Cumulative budget residual and driver total over one block of steps."""
     drive = w.volume(w.forcing[forcing_var].to_numpy()[start:stop])
-    if take_abs:
-        drive = np.abs(drive)
 
     outflow = np.zeros(stop - start)
     for var in sinks:
@@ -69,9 +67,16 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
     sinks = params.get("sinks", ["evspsbl", "mrro"])
 
     denom_key = params.get("denominator", "sum_pr")
-    if denom_key not in DENOMINATORS:
-        raise ValueError(f"unknown denominator '{denom_key}'")
-    forcing_var, take_abs = DENOMINATORS[denom_key]
+    forcing_var = denominator_column(denom_key, "regime_transfer")
+    if denom_key == "sum_inflow":
+        # closure converts q_in (m3/s) to catchment depth with area_km2; this
+        # criterion does not yet, and would score raw m3/s against mm/day.
+        raise ValueError(
+            "regime_transfer has no 'sum_inflow' denominator yet: it does not "
+            "convert q_in from m3/s to catchment depth with area_km2, so a "
+            "balanced routing budget would show a false residual. Score a "
+            "routing budget with closure"
+        )
 
     w = make_window(run, probe)
     if forcing_var not in w.forcing.columns:
@@ -95,7 +100,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
         if label not in totals:
             continue
         residual, drive = _block_residual(
-            w, states, forcing_var, take_abs, sinks, start, stop
+            w, states, forcing_var, sinks, start, stop
         )
         # Residuals are accumulated in absolute value across blocks so that a
         # gain in one stretch cannot cancel a loss in another and report a
