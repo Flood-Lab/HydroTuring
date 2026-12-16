@@ -68,6 +68,15 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
 
     denom_key = params.get("denominator", "sum_pr")
     forcing_var = denominator_column(denom_key, "regime_transfer")
+    if denom_key == "sum_inflow":
+        # closure converts q_in (m3/s) to catchment depth with area_km2; this
+        # criterion does not yet, and would score raw m3/s against mm/day.
+        raise ValueError(
+            "regime_transfer has no 'sum_inflow' denominator yet: it does not "
+            "convert q_in from m3/s to catchment depth with area_km2, so a "
+            "balanced routing budget would show a false residual. Score a "
+            "routing budget with closure"
+        )
 
     w = make_window(run, probe)
     if forcing_var not in w.forcing.columns:

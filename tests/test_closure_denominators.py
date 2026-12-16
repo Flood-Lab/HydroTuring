@@ -75,3 +75,10 @@ def test_sum_abs_rn_is_refused_and_points_to_energy_closure(name):
 def test_an_unknown_denominator_lists_the_ones_there_are(name):
     with pytest.raises(ValueError, match="sum_inflow"):
         get(name)(exact_surface(), PROBE, {"denominator": "sum_rn"})
+
+
+def test_regime_transfer_refuses_sum_inflow_until_it_converts_by_area():
+    # closure turns q_in (m3/s) into catchment depth with area_km2; without
+    # that, 1 m3/s through 100 km2 balanced by 0.864 mm/day out reads 13.6 %.
+    with pytest.raises(ValueError, match="area_km2"):
+        get("regime_transfer")(exact_surface(), PROBE, {"denominator": "sum_inflow"})
