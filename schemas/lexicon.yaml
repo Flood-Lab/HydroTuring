@@ -393,4 +393,4 @@ crosswalk:
     snw: "0"
     canopy: "0"
     gw: "0"
-    channel: "cumsum(u) - cumsum(Qt)"
+    channel: "sum(uhs{1}(2,:)) + sum(uhs{2}(2,:)) + sum(uhs{3}(2,:))"
