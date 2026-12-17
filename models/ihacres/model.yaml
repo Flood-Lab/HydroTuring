@@ -1,0 +1,37 @@
+name: ihacres
+version: "2.1.2-ht.1"
+description: >
+  IHACRES with the catchment moisture deficit module, in the form the MARRMoT toolbox
+  gives it, m_05_ihacres_7p_1s from v2.1.2: one deficit store feeding effective
+  rainfall through fast and slow unit hydrographs and a pure delay, solved with
+  implicit Euler. MARRMoT's own MATLAB, unmodified, under GNU Octave 6.4.0. MARRMoT's
+  authors distinguish their formulations from the original models; this is not the
+  IHACRES code of Croke and Jakeman. No calibration exists for the synthetic catchment:
+  the parameters are the midpoints of MARRMoT's documented ranges, with the wilting
+  point and the flow threshold set to the case's soil capacity, and the deficit starts
+  at zero. The deficit is reported as absolute storage against soil_capacity_mm, and the
+  water still in the routing as channel. README.md gives the provenance and the
+  sensitivity. The model has no snow, interception or groundwater store, which are
+  reported as identically zero under `zero_stores`.
+authors:
+  - "Barry Croke and Anthony Jakeman (IHACRES catchment moisture deficit module, 2004)"
+  - "Wouter Knoben, Luca Trotter, and the MARRMoT contributors (toolbox and this formulation)"
+  - "Valmik Nahata (adapter)"
+reference: "https://doi.org/10.1016/j.envsoft.2003.09.001"
+license: "GPL-3.0 (MARRMoT); adapter under this repository's licence"
+
+runner: docker
+entrypoint: ["python3", "ht_adapter.py"]
+# Every process is a rate against delta_t in days, so finer steps are formally handled
+# and the resolution probe measures them, but the proposal claims the daily step only.
+timestep: PT1D
+
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy, gw, channel]
+
+needs_forcing: [pr, pet]
+uses_static: [soil_capacity_mm]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 2, gpu: false}
