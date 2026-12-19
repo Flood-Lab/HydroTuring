@@ -26,7 +26,8 @@ from __future__ import annotations
 import numpy as np
 
 from hydroturing.criteria.base import (
-    FAIL, PASS, CriterionResult, criterion, make_window, reported_states, segments, storage_at,
+    FAIL, PASS, CriterionResult, Window, criterion, make_window, reported_states, segments,
+    storage_at,
 )
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
@@ -66,6 +67,35 @@ def denominator_column(
     return accepted[denom_key]
 
 
+def driving_depth(
+    run: RunResult, w: Window, denom_key: str, forcing_var: str, criterion_name: str
+) -> np.ndarray:
+    """Per-row depth (mm) the denominator's forcing column delivers.
+
+    The driver is taken from the forcing, never from what the model echoed
+    back. Rain is a rate in mm/day, so a row delivers the rate times the step.
+    q_in is a volumetric river inflow (m3/s), while water-budget sinks and
+    storages are catchment-equivalent depths (mm), so it is spread over the
+    catchment's area first:
+
+      m3/s * 86400 s/day * dt_days / (area_km2 * 1e6 m2) * 1000 mm/m
+      = q_in * 86.4 * dt_days / area_km2.
+
+    Every water-budget criterion takes its driver from here, so no two of them
+    can score the same budget in different units.
+    """
+    if denom_key != "sum_inflow":
+        return w.volume(w.forcing[forcing_var])
+    message = f"{criterion_name} denominator 'sum_inflow' needs positive static 'area_km2'"
+    try:
+        area_km2 = float(run.case.static["area_km2"])
+    except (KeyError, TypeError, ValueError):
+        raise ValueError(message) from None
+    if not np.isfinite(area_km2) or area_km2 <= 0:
+        raise ValueError(message)
+    return np.asarray(w.forcing[forcing_var], dtype=float) * 86.4 * w.dt_days / area_km2
+
+
 @criterion("closure")
 def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     """Cumulative budget residual as a share of the driving flux."""
@@ -84,34 +114,9 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
             f"'{forcing_var}', which this probe's generator does not produce"
         )
 
-    # The driver is taken from the forcing, never from what the model echoed
-    # back. A model that quietly rescales its input is caught separately by
+    # A model that quietly rescales its input is caught separately by
     # forcing_fidelity, not by silently changing the denominator here.
-    if denom_key == "sum_inflow":
-        # q_in is a volumetric river inflow (m3/s), while water-budget sinks
-        # and storages are catchment-equivalent depths (mm). Convert each row
-        # before forming the closure identity:
-        #
-        #   m3/s * 86400 s/day * dt_days / (area_km2 * 1e6 m2) * 1000 mm/m
-        #   = q_in * 86.4 * dt_days / area_km2.
-        try:
-            area_km2 = float(run.case.static["area_km2"])
-        except (KeyError, TypeError, ValueError):
-            raise ValueError(
-                "closure denominator 'sum_inflow' needs positive static 'area_km2'"
-            ) from None
-        if not np.isfinite(area_km2) or area_km2 <= 0:
-            raise ValueError(
-                "closure denominator 'sum_inflow' needs positive static 'area_km2'"
-            )
-        drive = (
-            np.asarray(w.forcing[forcing_var], dtype=float)
-            * 86.4
-            * w.dt_days
-            / area_km2
-        )
-    else:
-        drive = w.volume(w.forcing[forcing_var])
+    drive = driving_depth(run, w, denom_key, forcing_var, "closure")
 
     sinks = params.get("sinks", ["evspsbl", "mrro"])
     optional_sinks = set(params.get("optional_sinks", []))

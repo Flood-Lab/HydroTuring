@@ -5,7 +5,8 @@ budget itself as well as into the denominator. Night-time radiation is
 negative, so a surface whose heat fluxes account for net radiation exactly,
 on every step, failed by twice the night-time radiation. These tests build
 that surface and hold the suite to the signed budget. The last ones hold
-`regime_transfer` to the same denominators and declared sources as `closure`.
+`regime_transfer` to the same denominators, the same conversion of routed
+inflow to catchment depth, and the same declared sources as `closure`.
 """
 
 from __future__ import annotations
@@ -77,20 +78,70 @@ def test_an_unknown_denominator_lists_the_ones_there_are():
         get("closure")(exact_surface(), PROBE, {"denominator": "sum_rn"})
 
 
-def test_regime_transfer_lists_only_the_denominator_it_accepts():
-    # It refuses sum_inflow, so offering it in the list would send an author
-    # straight into the next refusal.
+def test_regime_transfer_lists_the_denominators_it_accepts():
     with pytest.raises(ValueError) as caught:
         get("regime_transfer")(exact_surface(), PROBE, {"denominator": "sum_rn"})
-    assert "['sum_pr']" in str(caught.value)
-    assert "sum_inflow" not in str(caught.value)
+    assert "['sum_inflow', 'sum_pr']" in str(caught.value)
 
 
-def test_regime_transfer_refuses_sum_inflow_until_it_converts_by_area():
-    # closure turns q_in (m3/s) into catchment depth with area_km2; without
-    # that, 1 m3/s through 100 km2 balanced by 0.864 mm/day out reads 13.6 %.
-    with pytest.raises(ValueError, match="area_km2"):
-        get("regime_transfer")(exact_surface(), PROBE, {"denominator": "sum_inflow"})
+AREA_KM2 = 100.0
+
+
+def routed_stretches(leak: float = 0.0, static: dict | None = None) -> RunResult:
+    """A river reach fed 1 m3/s, then 3 m3/s out of range, through a 100 km2
+    catchment. 1 m3/s over 100 km2 is 0.864 mm/day, so a reach that passes
+    its inflow on, less `leak`, reports that much runoff and holds a steady
+    channel store."""
+    n_spin, n = 10, 200
+    q_in = np.where(np.arange(n) < 150, 1.0, 3.0)
+    mrro = q_in * 86.4 / AREA_KM2 * (1.0 - leak)
+    time = pd.date_range("2001-01-01", periods=n, freq="D")
+    regime = ["ordinary"] * 150 + ["anomaly"] * 50
+    forcing = pd.DataFrame(
+        {"time": time, "pr": np.zeros(n), "q_in": q_in, "_regime": regime}
+    )
+    table = pd.DataFrame(
+        {"time": time, "pr": np.zeros(n), "mrro": mrro, "channel": np.full(n, 5.0)}
+    )
+    case = Case(
+        probe_id="t", seed=1, forcing=forcing,
+        static={"area_km2": AREA_KM2} if static is None else static,
+        spinup_steps=n_spin, timestep="PT1D",
+    )
+    return RunResult(case=case, table=table, meta={}, wall_seconds=0.0)
+
+
+ROUTED = SimpleNamespace(requires_states=("channel",))
+ROUTING = {"denominator": "sum_inflow", "sinks": ["mrro"]}
+
+
+def routing_params(name: str) -> dict:
+    if name == "regime_transfer":
+        return {**ROUTING, "reference": "ordinary", "extrapolation": "anomaly"}
+    return dict(ROUTING)
+
+
+@pytest.mark.parametrize("name", ["closure", "regime_transfer"])
+def test_a_balanced_routing_budget_closes_in_both_criteria(name):
+    # Read in raw m3/s against mm/day of runoff, this budget shows a residual
+    # of 1 - 0.864 = 13.6 %. Spread over the area it closes.
+    r = get(name)(routed_stretches(), ROUTED, routing_params(name))
+    assert r.status == PASS, r.message
+    assert r.value < 1e-12
+
+
+@pytest.mark.parametrize("name", ["closure", "regime_transfer"])
+def test_a_leaking_routing_budget_still_fails_in_both_criteria(name):
+    r = get(name)(routed_stretches(leak=0.10), ROUTED, routing_params(name))
+    assert r.status != PASS, r.message
+    assert r.value == pytest.approx(0.10, rel=1e-9)
+
+
+@pytest.mark.parametrize("name", ["closure", "regime_transfer"])
+@pytest.mark.parametrize("static", [{}, {"area_km2": 0.0}, {"area_km2": float("nan")}])
+def test_sum_inflow_without_a_positive_area_is_refused(name, static):
+    with pytest.raises(ValueError, match=f"{name} denominator 'sum_inflow'.*area_km2"):
+        get(name)(routed_stretches(static=static), ROUTED, routing_params(name))
 
 
 def stretches_with_exchange(gwex: float, declared: bool = True) -> RunResult:

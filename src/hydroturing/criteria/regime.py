@@ -32,19 +32,21 @@ from hydroturing.criteria.base import (
     storage_at,
     reported_states,
 )
-from hydroturing.criteria.closure import denominator_column
+from hydroturing.criteria.closure import denominator_column, driving_depth
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 
-def _block_residual(w, states, forcing_var, sinks, sources, start, stop):
+def _block_residual(w, states, depth, sinks, sources, start, stop):
     """Cumulative budget residual and driver total over one block of steps.
 
-    A declared exchange with the outside (`gwex`, positive into the catchment)
-    is a source in the budget, as it is in `closure`; the denominator stays the
-    forcing alone, so a declared source does not dilute the residual.
+    `depth` is the forcing's per-row depth over the whole window, from the same
+    conversion `closure` uses. A declared exchange with the outside (`gwex`,
+    positive into the catchment) is a source in the budget, as it is in
+    `closure`; the denominator stays the forcing alone, so a declared source
+    does not dilute the residual.
     """
-    drive = w.volume(w.forcing[forcing_var].to_numpy()[start:stop])
+    drive = depth[start:stop]
 
     declared = np.zeros(stop - start)
     for var in sources:
@@ -80,16 +82,9 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
     sources = params.get("sources", ["gwex"])
 
     denom_key = params.get("denominator", "sum_pr")
-    if denom_key == "sum_inflow":
-        # closure converts q_in (m3/s) to catchment depth with area_km2; this
-        # criterion does not yet, and would score raw m3/s against mm/day.
-        raise ValueError(
-            "regime_transfer has no 'sum_inflow' denominator yet: it does not "
-            "convert q_in from m3/s to catchment depth with area_km2, so a "
-            "balanced routing budget would show a false residual. Score a "
-            "routing budget with closure"
-        )
-    forcing_var = denominator_column(denom_key, "regime_transfer", allowed=("sum_pr",))
+    forcing_var = denominator_column(
+        denom_key, "regime_transfer", allowed=("sum_pr", "sum_inflow")
+    )
 
     w = make_window(run, probe)
     if forcing_var not in w.forcing.columns:
@@ -97,6 +92,9 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
             f"regime_transfer denominator '{denom_key}' needs forcing column "
             f"'{forcing_var}', which this probe's generator does not produce"
         )
+    # q_in arrives in m3/s and is spread over the catchment here, exactly as
+    # closure does it; rain is already a depth rate.
+    depth = driving_depth(run, w, denom_key, forcing_var, "regime_transfer")
 
     states = reported_states(w, probe)
     blocks = segments(w)
@@ -113,7 +111,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
         if label not in totals:
             continue
         residual, drive = _block_residual(
-            w, states, forcing_var, sinks, sources, start, stop
+            w, states, depth, sinks, sources, start, stop
         )
         # Residuals are accumulated in absolute value across blocks so that a
         # gain in one stretch cannot cancel a loss in another and report a

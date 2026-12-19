@@ -166,7 +166,7 @@ Picking a denominator for `closure` and `regime_transfer`:
 | Denominator | Use for | Floor |
 | --- | --- | --- |
 | `sum_pr` | water budgets | not needed, precipitation is non-negative |
-| `sum_inflow` | routing, `closure` only | not needed |
+| `sum_inflow` | routing | not needed |
 
 Both are non-negative, so the same series is the budget's source and its
 denominator. An energy budget is not a denominator of `closure`: net
@@ -180,11 +180,13 @@ criteria now refuse it by name.
 
 `sum_inflow` reads the public forcing column `q_in`: prescribed river inflow
 in m3/s, positive into the routing control volume. Before comparing it with
-the suite's mm/day water fluxes and mm storages, `closure` converts each row
-to catchment-equivalent depth using `area_km2`; a probe using this denominator
-therefore also needs that static area. `regime_transfer` does not make that
-conversion yet, so it would read 1 m3/s as 1 mm/day and report a balanced
-routing budget as leaking; it refuses `sum_inflow` until it does. The probe must list `q_in` under
+the suite's mm/day water fluxes and mm storages, both criteria convert each
+row to catchment-equivalent depth using `area_km2`, through one shared
+conversion, as `q_in * 86.4 * dt_days / area_km2`; a probe using this
+denominator therefore also needs that static area, and either criterion
+refuses the case when it is missing or not positive. Read as raw m3/s, 1 m3/s
+through 100 km2 balanced by 0.864 mm/day of outflow would show a 13.6 %
+residual. The probe must list `q_in` under
 `requires.forcing`, and an eligible model must actually consume it through
 `needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`.
 
