@@ -37,9 +37,19 @@ from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 
-def _block_residual(w, states, forcing_var, sinks, start, stop):
-    """Cumulative budget residual and driver total over one block of steps."""
+def _block_residual(w, states, forcing_var, sinks, sources, start, stop):
+    """Cumulative budget residual and driver total over one block of steps.
+
+    A declared exchange with the outside (`gwex`, positive into the catchment)
+    is a source in the budget, as it is in `closure`; the denominator stays the
+    forcing alone, so a declared source does not dilute the residual.
+    """
     drive = w.volume(w.forcing[forcing_var].to_numpy()[start:stop])
+
+    declared = np.zeros(stop - start)
+    for var in sources:
+        if var in w.table.columns:
+            declared += w.volume(w.table[var].to_numpy()[start:stop])
 
     outflow = np.zeros(stop - start)
     for var in sinks:
@@ -50,7 +60,9 @@ def _block_residual(w, states, forcing_var, sinks, start, stop):
     storage_end = float(w.storage(states)[stop - 1]) if states else 0.0
     storage_start = storage_at(w, states, start)
 
-    residual = float(drive.sum() - outflow.sum() - (storage_end - storage_start))
+    residual = float(
+        drive.sum() + declared.sum() - outflow.sum() - (storage_end - storage_start)
+    )
     return residual, float(drive.sum())
 
 
@@ -65,9 +77,9 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
     # reference residual near 1e-15, and three times nothing is nothing.
     degradation_floor = float(params.get("degradation_floor", 0.005))
     sinks = params.get("sinks", ["evspsbl", "mrro"])
+    sources = params.get("sources", ["gwex"])
 
     denom_key = params.get("denominator", "sum_pr")
-    forcing_var = denominator_column(denom_key, "regime_transfer")
     if denom_key == "sum_inflow":
         # closure converts q_in (m3/s) to catchment depth with area_km2; this
         # criterion does not yet, and would score raw m3/s against mm/day.
@@ -77,6 +89,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
             "balanced routing budget would show a false residual. Score a "
             "routing budget with closure"
         )
+    forcing_var = denominator_column(denom_key, "regime_transfer", allowed=("sum_pr",))
 
     w = make_window(run, probe)
     if forcing_var not in w.forcing.columns:
@@ -100,7 +113,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
         if label not in totals:
             continue
         residual, drive = _block_residual(
-            w, states, forcing_var, sinks, start, stop
+            w, states, forcing_var, sinks, sources, start, stop
         )
         # Residuals are accumulated in absolute value across blocks so that a
         # gain in one stretch cannot cancel a loss in another and report a

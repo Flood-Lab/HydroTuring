@@ -193,6 +193,9 @@ routing budget as leaking; it refuses `sum_inflow` until it does. The probe must
 `regime_transfer` scores parts of one record separately and compares them,
 which is how a failure confined to a rare stretch is kept from being diluted
 by an ordinary one. The generator marks each step with a `_regime` column.
+Like `closure`, it counts a declared exchange with the outside (`gwex` unless
+`sources` names others) as a source in each stretch's budget and leaves it out
+of the denominator.
 
 Any column whose name begins with `_` is an annotation: the criteria see it and
 the harness strips it before staging, so the model never receives it. That is

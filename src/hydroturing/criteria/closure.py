@@ -37,12 +37,16 @@ DENOMINATORS = {
 }
 
 
-def denominator_column(denom_key: str, criterion_name: str) -> str:
+def denominator_column(
+    denom_key: str, criterion_name: str, allowed: tuple[str, ...] | None = None
+) -> str:
     """The forcing column a water-budget denominator accumulates.
 
     Each one is non-negative, so the series is both the budget's source and
     its denominator. `sum_abs_rn` is refused by name rather than as unknown,
     so an author following an older copy of the docs is told where to go.
+    `allowed` narrows the choice for a criterion that cannot use them all, so
+    the list an unknown key is answered with names only what it accepts.
     """
     if denom_key == "sum_abs_rn":
         raise ValueError(
@@ -51,12 +55,15 @@ def denominator_column(denom_key: str, criterion_name: str) -> str:
             "Score an energy budget with energy_closure, which keeps the signed "
             "radiation in the residual and divides by accumulated |rn|"
         )
-    if denom_key not in DENOMINATORS:
+    accepted = DENOMINATORS if allowed is None else {
+        key: DENOMINATORS[key] for key in allowed
+    }
+    if denom_key not in accepted:
         raise ValueError(
             f"unknown denominator '{denom_key}' for {criterion_name}; "
-            f"expected one of {sorted(DENOMINATORS)}"
+            f"expected one of {sorted(accepted)}"
         )
-    return DENOMINATORS[denom_key]
+    return accepted[denom_key]
 
 
 @criterion("closure")
