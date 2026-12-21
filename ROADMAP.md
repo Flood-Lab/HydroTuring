@@ -165,13 +165,16 @@ Contributed by Yuanhang Liu.
 
 ### `mass/soil-capacity-response` &middot; **merged**
 The same four-year alternating storm and demand-rich drydown weather with
-root-zone `soil_capacity_mm` 100 mm and 320 mm: a deeper soil column may not
-raise runoff or lower evaporation, must raise cumulative evaporation and carry
-buffered water into subsequent rainless drydowns, and must close both the
-whole-record and per-drydown paired budgets across all reported stores.
+root-zone `soil_capacity_mm` 100 mm and 320 mm: a deeper soil column must
+reduce storm runoff, raise cumulative and rainless-drydown evaporation without
+external-exchange subsidies, carry additional soil moisture (`mrso`) into and
+draw it down across drydowns, and close both whole-record and per-drydown
+paired budgets across all reported stores.
 *Discriminates:* models that declare `soil_capacity_mm` and ignore it, invert
-its response, leak the buffered water, or shift wet-day or dry-day evaporation
-without carrying additional stored water into and across drydowns.
+its response, leak the buffered water, shift wet-day or dry-day evaporation
+without carrying additional `mrso` into and across drydowns, park storm
+overflow outside the soil in `channel` or `gw`, or substitute external `gwex`
+imports for storm-runoff buffering.
 
 Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
 

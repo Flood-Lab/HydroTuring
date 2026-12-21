@@ -12,27 +12,34 @@ without additional stored water.
 This criterion runs byte-identical multi-year water-year forcing across a
 shallow and a deep declared `soil_capacity_mm`, where every water year (spinup
 and scored) ends with a rainless warm late-summer drydown (`_regime ==
-"drydown"`). Seven conditions must hold together:
+"drydown"`). Eight conditions must hold together:
 
   1. `runoff_rise`: cumulative runoff may not rise with a larger soil capacity;
   2. `evap_fall`: cumulative evapotranspiration may not fall;
   3. `paired_residual`: the whole-window differential water ledger across
      evaporation, runoff, declared external exchange and all reported stores
      must close;
-  4. `evaporation_response`: cumulative evapotranspiration must increase by at
-     least `response_floor * Delta soil_capacity_mm`;
-  5. `drydown_carryover`: across the rainless drydown blocks (`pr == 0`),
-     evapotranspiration must increase by at least
-     `dry_evap_floor * Delta soil_capacity_mm`;
-  6. `storage_carryover`: the deeper variant must enter the rainless drydowns
+  4. `evaporation_response`: cumulative evapotranspiration, net of any
+     additional positive external exchange import (`max(0, gwex)`), must
+     increase by at least `response_floor * Delta soil_capacity_mm`;
+  5. `runoff_response`: cumulative runoff must decrease by at least
+     `runoff_floor * Delta soil_capacity_mm`, confirming that the deeper soil
+     actually buffers storm runoff rather than supplying extra evaporation
+     through an external import;
+  6. `drydown_carryover`: across the rainless drydown blocks (`pr == 0`),
+     evapotranspiration net of additional external exchange import must
+     increase by at least `dry_evap_floor * Delta soil_capacity_mm`;
+  7. `storage_carryover`: the deeper variant must enter the rainless drydowns
      holding at least `onset_storage_floor * Delta soil_capacity_mm` cumulative
-     additional stored water and draw down at least
-     `dry_storage_floor * Delta soil_capacity_mm` additional stored water across
-     those drydowns, ruling out dry-day baseflow-to-evaporation flux repartition
-     and external-exchange subsidies at unchanged storage;
-  7. `drydown_block_closure`: each contiguous rainless drydown block must close
-     its own differential water balance against storage drawdown, preventing
-     wet-season and dry-season errors from cancelling.
+     additional soil moisture (`mrso`) and draw down at least
+     `dry_storage_floor * Delta soil_capacity_mm` additional `mrso` across
+     those drydowns, ruling out dry-day baseflow-to-evaporation flux
+     repartition and parking storm water outside the soil in `channel`,
+     `canopy`, `snw` or `gw`;
+  8. `drydown_block_closure`: each contiguous rainless drydown block must close
+     its own differential water balance against total storage drawdown across
+     all reported stores, preventing wet-season and dry-season errors from
+     cancelling.
 """
 
 from __future__ import annotations
@@ -119,6 +126,7 @@ def soil_capacity_response(
     parameter = str(params.get("parameter", "soil_capacity_mm"))
     tolerance = float(params.get("tolerance", 0.05))
     response_floor = float(params.get("response_floor", 0.40))
+    runoff_floor = float(params.get("runoff_floor", response_floor))
     dry_evap_floor = float(params.get("dry_evap_floor", 0.15))
     dry_storage_floor = float(params.get("dry_storage_floor", 0.12))
     onset_storage_floor = float(params.get("onset_storage_floor", 0.12))
@@ -173,6 +181,7 @@ def soil_capacity_response(
             },
         )
     states = low_states
+    soil_states: tuple[str, ...] = ("mrso",) if "mrso" in states else ()
 
     has_gwex_low = "gwex" in low.table.columns
     has_gwex_high = "gwex" in high.table.columns
@@ -241,10 +250,14 @@ def soil_capacity_response(
         sum_mrro_high = float(mrro_high.sum())
         sum_gwex_low = float(gwex_low.sum())
         sum_gwex_high = float(gwex_high.sum())
+        sum_gwex_import_low = float(np.maximum(0.0, gwex_low).sum())
+        sum_gwex_import_high = float(np.maximum(0.0, gwex_high).sum())
 
         d_evspsbl = sum_evap_high - sum_evap_low
         d_mrro = sum_mrro_high - sum_mrro_low
         d_gwex = sum_gwex_high - sum_gwex_low
+        d_gwex_import = max(0.0, sum_gwex_import_high - sum_gwex_import_low)
+        net_d_evspsbl = d_evspsbl - d_gwex_import
 
         if states:
             s_hi_end = storage_at(high, states, len(high.table))
@@ -279,24 +292,36 @@ def soil_capacity_response(
                 s_hi_stop = storage_at(high, states, stop)
                 s_lo_stop = storage_at(low, states, stop)
                 dds_b = (s_hi_stop - s_hi_start) - (s_lo_stop - s_lo_start)
-                onset_b = s_hi_start - s_lo_start
-                onset_surpluses.append(onset_b)
-                block_scalars.extend([s_hi_start, s_lo_start, s_hi_stop, s_lo_stop, onset_b])
+                block_scalars.extend([s_hi_start, s_lo_start, s_hi_stop, s_lo_stop])
             else:
                 dds_b = 0.0
+            if soil_states:
+                m_hi_start = storage_at(high, soil_states, start)
+                m_lo_start = storage_at(low, soil_states, start)
+                m_hi_stop = storage_at(high, soil_states, stop)
+                m_lo_stop = storage_at(low, soil_states, stop)
+                dm_b = (m_hi_stop - m_hi_start) - (m_lo_stop - m_lo_start)
+                onset_b = m_hi_start - m_lo_start
+                onset_surpluses.append(onset_b)
+                block_scalars.extend(
+                    [m_hi_start, m_lo_start, m_hi_stop, m_lo_stop, dm_b, onset_b]
+                )
+            else:
+                dm_b = 0.0
                 onset_b = 0.0
             r_b = de_b + dq_b - dg_b + dds_b
             moved_b = max(abs(de_b), abs(dq_b), abs(dds_b))
             allow_b = max(tolerance * moved_b, floor_mm)
             share_b = abs(r_b) / allow_b
             d_evspsbl_dry += de_b
-            d_storage_drawdown_dry += -dds_b
+            d_storage_drawdown_dry += -dm_b
             block_scalars.extend([de_b, dq_b, dg_b, dds_b, r_b, moved_b, allow_b, share_b])
             info: dict[str, float | int | bool] = {
                 "block": idx,
                 "start": start,
                 "stop": stop,
                 "onset_storage_surplus_mm": onset_b,
+                "d_mrso_mm": dm_b,
                 "d_evspsbl_mm": de_b,
                 "d_mrro_mm": dq_b,
                 "d_gwex_mm": dg_b,
@@ -311,13 +336,17 @@ def soil_capacity_response(
                 worst_dry_share = share_b
                 worst_dry_block = info
 
+        net_d_evspsbl_dry = d_evspsbl_dry - d_gwex_import
         onset_surplus_sum = float(np.sum(onset_surpluses)) if onset_surpluses else 0.0
         mean_onset_surplus = float(np.mean(onset_surpluses)) if onset_surpluses else 0.0
         runoff_rise = max(0.0, d_mrro) / dcap
         evap_fall = max(0.0, -d_evspsbl) / dcap
         residual_share = abs(residual) / residual_allowance
-        evap_response = d_evspsbl / dcap
-        dry_evap_response = d_evspsbl_dry / dcap
+        raw_evap_response = d_evspsbl / dcap
+        raw_dry_evap_response = d_evspsbl_dry / dcap
+        evap_response = net_d_evspsbl / dcap
+        dry_evap_response = net_d_evspsbl_dry / dcap
+        runoff_response = -d_mrro / dcap
         dry_storage_response = d_storage_drawdown_dry / dcap
         onset_storage_response = onset_surplus_sum / dcap
 
@@ -328,9 +357,14 @@ def soil_capacity_response(
         sum_mrro_high,
         sum_gwex_low,
         sum_gwex_high,
+        sum_gwex_import_low,
+        sum_gwex_import_high,
         d_evspsbl,
         d_mrro,
         d_gwex,
+        d_gwex_import,
+        net_d_evspsbl,
+        net_d_evspsbl_dry,
         d_storage,
         residual,
         water_moved,
@@ -343,8 +377,11 @@ def soil_capacity_response(
         evap_fall,
         residual_share,
         worst_dry_share,
+        raw_evap_response,
+        raw_dry_evap_response,
         evap_response,
         dry_evap_response,
+        runoff_response,
         dry_storage_response,
         onset_storage_response,
         *boundary_storages,
@@ -397,23 +434,52 @@ def soil_capacity_response(
             f"against {worst_dry_block['allowance_mm']:.2f} mm allowed)",
         ))
     if evap_response < response_floor:
+        evap_shortfall = (
+            1.0 - evap_response / response_floor if response_floor > 0.0 else 0.0
+        )
+        evap_detail = (
+            f"{net_d_evspsbl:+.2f} mm after netting {d_gwex_import:+.2f} mm "
+            f"external gwex import from {d_evspsbl:+.2f} mm"
+            if d_gwex_import > 0.0
+            else f"{d_evspsbl:+.2f} mm"
+        )
         ranked.append((
             "evaporation_response",
-            1.0 - evap_response / response_floor,
+            evap_shortfall,
             f"cumulative evaporation response is too small or absent "
-            f"({d_evspsbl:+.2f} mm, {evap_response:.1%} of capacity change, "
+            f"({evap_detail}, {evap_response:.1%} of capacity change, "
             f"floor {response_floor:.0%})",
         ))
+    if runoff_response < runoff_floor:
+        runoff_shortfall = (
+            1.0 - runoff_response / runoff_floor if runoff_floor > 0.0 else 0.0
+        )
+        ranked.append((
+            "runoff_response",
+            runoff_shortfall,
+            f"cumulative runoff reduction is too small or absent "
+            f"({d_mrro:+.2f} mm, {runoff_response:.1%} drop of capacity change, "
+            f"floor {runoff_floor:.0%})",
+        ))
     if dry_evap_response < dry_evap_floor:
+        dry_shortfall = (
+            1.0 - dry_evap_response / dry_evap_floor if dry_evap_floor > 0.0 else 0.0
+        )
+        dry_detail = (
+            f"{net_d_evspsbl_dry:+.2f} mm after netting {d_gwex_import:+.2f} mm "
+            f"external gwex import from {d_evspsbl_dry:+.2f} mm"
+            if d_gwex_import > 0.0
+            else f"{d_evspsbl_dry:+.2f} mm"
+        )
         ranked.append((
             "drydown_carryover",
-            1.0 - dry_evap_response / dry_evap_floor,
+            dry_shortfall,
             f"rainless drydown carryover evaporation is too small or absent "
-            f"({d_evspsbl_dry:+.2f} mm across {len(blocks)} drydowns, "
+            f"({dry_detail} across {len(blocks)} drydowns, "
             f"{dry_evap_response:.1%} of capacity change, floor {dry_evap_floor:.0%})",
         ))
     if (
-        not states
+        not soil_states
         or dry_storage_response < dry_storage_floor
         or onset_storage_response < onset_storage_floor
     ):
@@ -427,14 +493,14 @@ def soil_capacity_response(
             if onset_storage_floor > 0.0
             else 0.0
         )
-        severity = max(1.0 if not states else 0.0, drawdown_shortfall, onset_shortfall)
+        severity = max(1.0 if not soil_states else 0.0, drawdown_shortfall, onset_shortfall)
         ranked.append((
             "storage_carryover",
             severity,
-            f"subsurface storage carryover into and across drydowns is too small "
-            f"or absent (onset surplus {onset_surplus_sum:+.2f} mm, "
+            f"soil moisture (mrso) carryover into and across drydowns is too small "
+            f"or absent (onset mrso surplus {onset_surplus_sum:+.2f} mm, "
             f"{onset_storage_response:.1%} against {onset_storage_floor:.0%} floor; "
-            f"drydown storage drawdown {d_storage_drawdown_dry:+.2f} mm, "
+            f"drydown mrso drawdown {d_storage_drawdown_dry:+.2f} mm, "
             f"{dry_storage_response:.1%} against {dry_storage_floor:.0%} floor)",
         ))
 
@@ -473,6 +539,7 @@ def soil_capacity_response(
             "drydown_onset_storage_surplus_sum_mm": onset_surplus_sum,
             "d_mrro_mm": d_mrro,
             "d_gwex_mm": d_gwex,
+            "d_gwex_import_mm": d_gwex_import,
             "d_storage_mm": d_storage,
             "mean_drydown_onset_storage_surplus_mm": mean_onset_surplus,
             "water_moved_mm": water_moved,
@@ -482,13 +549,17 @@ def soil_capacity_response(
             "evap_fall_share": evap_fall,
             "residual_share": residual_share,
             "worst_drydown_residual_share": worst_dry_share,
+            "raw_evap_response_share": raw_evap_response,
+            "raw_drydown_evap_response_share": raw_dry_evap_response,
             "evap_response_share": evap_response,
+            "runoff_response_share": runoff_response,
             "drydown_evap_response_share": dry_evap_response,
             "drydown_storage_drawdown_share": dry_storage_response,
             "drydown_onset_storage_share": onset_storage_response,
             "drydown_blocks": dry_blocks_diag,
             "tolerance": tolerance,
             "response_floor": response_floor,
+            "runoff_floor": runoff_floor,
             "dry_evap_floor": dry_evap_floor,
             "dry_storage_floor": dry_storage_floor,
             "onset_storage_floor": onset_storage_floor,
