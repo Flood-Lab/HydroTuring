@@ -188,7 +188,19 @@ refuses the case when it is missing or not positive. Read as raw m3/s, 1 m3/s
 through 100 km2 balanced by 0.864 mm/day of outflow would show a 13.6 %
 residual. The probe must list `q_in` under
 `requires.forcing`, and an eligible model must actually consume it through
-`needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`.
+`needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`. A
+missing or infinite `q_in` in the scored window is malformed forcing, and both
+criteria refuse the case rather than score it.
+
+The same conversion applies to the other side of the budget. A routing model
+such as mizuRoute or RVIC reports its routed outflow only as `dis`, in m3/s,
+so a probe scoring it lists `sinks: [dis]`, and every water budget spreads a
+`dis` term over `area_km2` exactly as it spreads `q_in`. That holds for the
+sinks of `closure` and `regime_transfer` and for the terms of
+`counterfactual_response` and `human_abstraction`, whatever the denominator,
+and each refuses a `dis` term when the area is missing or not positive. Left
+in raw m3/s, a reach passing on all of its inflow would show a 15.7 %
+residual, and one losing 10 % of it would pass at 4.2 %.
 
 ### Labelled stretches
 

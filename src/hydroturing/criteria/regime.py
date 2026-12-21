@@ -32,32 +32,24 @@ from hydroturing.criteria.base import (
     storage_at,
     reported_states,
 )
-from hydroturing.criteria.closure import denominator_column, driving_depth
+from hydroturing.criteria.closure import denominator_column, driving_depth, term_depth
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 
-def _block_residual(w, states, depth, sinks, sources, start, stop):
+def _block_residual(w, states, depth, declared, outflow, start, stop):
     """Cumulative budget residual and driver total over one block of steps.
 
-    `depth` is the forcing's per-row depth over the whole window, from the same
-    conversion `closure` uses. A declared exchange with the outside (`gwex`,
-    positive into the catchment) is a source in the budget, as it is in
-    `closure`; the denominator stays the forcing alone, so a declared source
-    does not dilute the residual.
+    `depth`, `declared` and `outflow` are per-row depths over the whole window,
+    from the same conversion `closure` uses, so a discharge on either side is
+    spread over the catchment here as it is there. A declared exchange with the
+    outside (`gwex`, positive into the catchment) is a source in the budget, as
+    it is in `closure`; the denominator stays the forcing alone, so a declared
+    source does not dilute the residual.
     """
     drive = depth[start:stop]
-
-    declared = np.zeros(stop - start)
-    for var in sources:
-        if var in w.table.columns:
-            declared += w.volume(w.table[var].to_numpy()[start:stop])
-
-    outflow = np.zeros(stop - start)
-    for var in sinks:
-        if var not in w.table.columns:
-            raise ValueError(f"regime_transfer needs '{var}' in the model result")
-        outflow += w.volume(w.table[var].to_numpy()[start:stop])
+    declared = declared[start:stop]
+    outflow = outflow[start:stop]
 
     storage_end = float(w.storage(states)[stop - 1]) if states else 0.0
     storage_start = storage_at(w, states, start)
@@ -93,7 +85,7 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
             f"'{forcing_var}', which this probe's generator does not produce"
         )
     # q_in arrives in m3/s and is spread over the catchment here, exactly as
-    # closure does it; rain is already a depth rate.
+    # closure does it, and so is a dis sink below; rain is already a depth rate.
     depth = driving_depth(run, w, denom_key, forcing_var, "regime_transfer")
 
     states = reported_states(w, probe)
@@ -106,12 +98,24 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
                 f"window; the generator labelled {sorted(found)}"
             )
 
+    declared = np.zeros(len(w.table))
+    for var in sources:
+        if var in w.table.columns:
+            declared += term_depth(
+                run, w, var, w.table[var], f"regime_transfer source '{var}'"
+            )
+    outflow = np.zeros(len(w.table))
+    for var in sinks:
+        if var not in w.table.columns:
+            raise ValueError(f"regime_transfer needs '{var}' in the model result")
+        outflow += term_depth(run, w, var, w.table[var], f"regime_transfer sink '{var}'")
+
     totals = {reference_label: [0.0, 0.0], extrapolation_label: [0.0, 0.0]}
     for label, start, stop in blocks:
         if label not in totals:
             continue
         residual, drive = _block_residual(
-            w, states, depth, sinks, sources, start, stop
+            w, states, depth, declared, outflow, start, stop
         )
         # Residuals are accumulated in absolute value across blocks so that a
         # gain in one stretch cannot cancel a loss in another and report a

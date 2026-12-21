@@ -32,6 +32,7 @@ from hydroturing.criteria.base import (
     make_window,
     reported_states,
 )
+from hydroturing.criteria.closure import term_depth
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -79,7 +80,8 @@ def counterfactual_response(
         raise ValueError("counterfactual_response needs at least one variant under 'perturbed'")
     several = len(names) > 1
 
-    control = make_window(pick(runs, params, "control", "control"), probe)
+    control_run = pick(runs, params, "control", "control")
+    control = make_window(control_run, probe)
     if driver not in control.forcing.columns:
         raise ValueError(f"counterfactual_response needs '{driver}' in the forcing")
     for var in terms:
@@ -93,26 +95,34 @@ def counterfactual_response(
     def sign_word(mm):
         return "added" if mm > 0 else "removed"
 
+    def total(run, w, var, role):
+        # Depth over the window, a discharge spread over the catchment as in `closure`.
+        frame = w.forcing if role == "driver" else w.table
+        return float(term_depth(
+            run, w, var, frame[var], f"counterfactual_response {role} '{var}'"
+        ).sum())
+
     # The control side of every difference, summed once.
-    control_driver = control.volume(control.forcing[driver]).sum()
-    control_terms = {var: control.volume(control.table[var]).sum() for var in terms}
+    control_driver = total(control_run, control, driver, "driver")
+    control_terms = {var: total(control_run, control, var, "term") for var in terms}
     control_storage = storage_change(control) if states else 0.0
     # A declared exchange is a source, as it is in `closure`, so what it gives up when
     # the driver changes is part of the budget. A term no model reports costs nothing.
     sources = [v for v in params.get("sources", ["gwex"]) if v in control.table.columns]
-    control_sources = {var: control.volume(control.table[var]).sum() for var in sources}
+    control_sources = {var: total(control_run, control, var, "source") for var in sources}
 
     per_variant: dict[str, dict] = {}
     failures: list[str] = []
     for name in names:
-        perturbed = make_window(lookup(runs, name, "perturbed"), probe)
+        perturbed_run = lookup(runs, name, "perturbed")
+        perturbed = make_window(perturbed_run, probe)
         if len(perturbed.table) != len(control.table):
             raise ValueError(
                 f"variant '{name}' produced a window of a different length "
                 f"({len(perturbed.table)} against {len(control.table)}); a "
                 "perturbation must preserve the number of steps"
             )
-        added = float(perturbed.volume(perturbed.forcing[driver]).sum() - control_driver)
+        added = total(perturbed_run, perturbed, driver, "driver") - control_driver
         if abs(added) < 1e-9:
             raise ValueError(
                 f"variant '{name}' does not change {driver} ({added:.4g} mm); the "
@@ -121,7 +131,7 @@ def counterfactual_response(
         word = sign_word(added)
 
         shares = {
-            var: float(perturbed.volume(perturbed.table[var]).sum() - control_terms[var]) / added
+            var: (total(perturbed_run, perturbed, var, "term") - control_terms[var]) / added
             for var in terms
         }
         if states:
@@ -144,7 +154,7 @@ def counterfactual_response(
                 f"(limit {max_share:g})"
             )
         source_shares = {
-            var: float(perturbed.volume(perturbed.table[var]).sum() - control_sources[var]) / added
+            var: (total(perturbed_run, perturbed, var, "source") - control_sources[var]) / added
             for var in sources
         }
         accounted = float(sum(shares.values()) - sum(source_shares.values()))
