@@ -37,7 +37,7 @@ long.
 | `mass/precipitation-counterfactual` | Qingyi Yang (Politecnico di Milano) |
 | `mass/human-abstraction` | Yuanhang Liu (Independent Researcher) |
 | `mass/interception-response` | Yuanhang Liu (Independent Researcher) |
-| `mass/rain-demand-timing` | Valmik Nahata (Halıcıoğlu Data Science Institute, University of California San Diego, La Jolla CA) |
+| `mass/rain-demand-timing` | Valmik Nahata (University of California San Diego) |
 | `mass/extreme-event-closure` | Taiqi Lian (Laboratory of Catchment Hydrology and Geomorphology, École Polytechnique Fédérale de Lausanne (EPFL), 1951 Sion, Switzerland) |
 | `mass/snowpack-mass-closure` | Jinlong Hu (State Key Laboratory of Earth Surface Processes and Disaster Risk Reduction, Faculty of Geographical Science, Beijing Normal University, Beijing, China) |
 | `mass/gw-sw-exchange-consistency` | Yaji Wang (University of Illinois Urbana-Champaign) |
