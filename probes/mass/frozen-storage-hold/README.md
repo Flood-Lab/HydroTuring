@@ -8,8 +8,8 @@ Precipitation that falls while the air stays well below freezing is stored on
 the ground as snow. No liquid water leaves it until there is energy to melt
 it, so a known extra depth added inside a long frost may not change the river
 before the frost is over, and has to change it afterwards. The same depth on
-the same days in mild air is rain, and on wet ground the river answers it at
-once.
+the same days in mild air is rain, and on wet ground part of it reaches the
+river before the spell is out.
 
 The suite can already audit a snowpack: `mass/snowpack-mass-closure` balances
 the pack's own fluxes and storage. It needs `snm` and `snw`, so a model that
@@ -46,13 +46,13 @@ without it.
 
 | Clause of `frozen_pulse` | What it asserts | Limit |
 | --- | --- | --- |
-| held | cold pair: the sum of `abs(dQ)` from the first added day to the end of the spell | at most 0.05 |
+| held | cold pair: the sum of `abs(dQ)` from the start of the scored year to the end of the spell | at most 0.05 |
 | released | cold pair: the sum of `dQ` from the end of the spell to the end of the record | at least 0.20 |
-| warm-state responsiveness | mild pair: the sum of `dQ` over the same days as *held* | at least 0.30 |
+| warm-state responsiveness | mild pair: the sum of `dQ` from the first added day to the end of the spell | at least 0.10 |
 
-The third clause is what makes the first one mean something. A long lag, a slow
-store and a pack that keeps the calendar all hold the water in the frost, for
-no reason that has to do with the frost. A model that never reads the air gives
+The third clause is what makes the first one mean something. A long lag and a
+pack that never reads the air both hold the water in the frost, for no reason
+that has to do with the frost. A model that never reads the air gives
 both pairs the same `dQ`, so with the third limit above the first it cannot
 meet both, whatever else it does.
 
@@ -64,24 +64,28 @@ null`): in a year whose flood is melt that correlation can honestly be negative.
 
 ### Where the limits come from
 
-The limits were set on seeds 0 to 199 and then checked, unchanged, on seeds
-2000 to 2199, which had not been looked at. Extremes over all 400:
+The first two limits were set on seeds 0 to 199 and checked, unchanged, on
+2000 to 2199. The third was then lowered from 0.30, because it failed honest
+packs above a slow store, and all three were checked on 3000 to 3199, which had
+not been looked at. Extremes over all 600:
 
 | Model | held (max) | released (min) | mild (min) | Passes |
 | --- | --- | --- | --- | --- |
-| `reference_bucket` | 0.000 | 0.895 | 0.880 | 400 of 400 |
-| `sacsma_snow17` | 0.0001 | 0.845 | 0.915 | 400 of 400 |
-| `reference_sublimating` | 0.000 | 0.352 | 0.762 | 400 of 400 |
+| `reference_bucket` | 0.000 | 0.895 | 0.880 | 600 of 600 |
+| `sacsma_snow17` | 0.0001 | 0.839 | 0.912 | 600 of 600 |
+| `reference_sublimating` | 0.000 | 0.276 | 0.727 | 600 of 600 |
+| degree-day pack above a store draining 0.6% a day | 0.000 | 0.342 | 0.132 | 600 of 600 |
 
 - *Held*, 0.05, is the suite's engineering rule. The leaking control sits at
   0.100 on every seed.
 - *Released*, 0.20, is set by a pack that loses snow to the air, which is
-  physical: `reference_sublimating` bottoms out 1.7 times above it. A pack that
+  physical: `reference_sublimating` bottoms out 1.4 times above it. A pack that
   saturates at 100 mm and loses the rest releases 0.000.
-- *Warm-state responsiveness*, 0.30, leaves the same model a factor of 2.5. The
-  lowest limit that does the work is anything above 0.05.
+- *Warm-state responsiveness*, 0.10, is twice the first limit. Anything above
+  0.05 rules out a model that never reads the air; the rest is room for slow
+  basins.
 
-Each must-fail model fails `frozen_pulse` on all 400 seeds. So do four synthetic
+Each must-fail model fails `frozen_pulse` on all 600 seeds. So do four synthetic
 runoff rules that never read the air: lags of 60 and 90 days, and linear stores
 draining 0.2% and 1% a day.
 
@@ -89,15 +93,21 @@ draining 0.2% and 1% a day.
 
 - **It is not a thaw test.** *Held* is judged to the end of the spell. On the
   200 calibration seeds the air first rises above 0 C between 6 and 52 days
-  later (median 29). Nothing is asked of that stretch except that the water is
+  later (median 29), and some days after the spell can be as cold as those in it.
+  Nothing is asked of that stretch except that the water is
   out by the end of the record: near freezing, a basin with height or a daily
   range can honestly melt a little. A model that leaks only between -8 and 0 C
   therefore passes.
+- **It does not ask what melts the pack.** A model that stores by the air and
+  then melts from 1 April at a fixed rate, whatever the air, passes.
+- **It needs a basin that answers rain within the spell.** The limits allow a
+  slow one, not any: with all its liquid water through one linear store, an
+  honest degree-day pack passes at 0.6% a day and fails *warm-state* at 0.3%, on every seed.
 - **It does not prove a snowpack, or a closed budget.** These pass, and are left to other
   probes: `reference_snow_bypass`, which sends 15% of snowfall to the soil and
   shows at most 0.045 in the river; a queue that holds rain while the air is
   below freezing; and a model that destroys half of every snowfall, which fails
-  on 1 seed of 400. Unreported sublimation cannot be told from such a loss with
+  on 2 seeds of 600. Unreported sublimation cannot be told from such a loss with
   runoff alone.
 - `tas` stands for the whole contributing area.
 
