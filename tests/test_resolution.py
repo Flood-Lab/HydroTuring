@@ -106,7 +106,7 @@ def _as_drawn(probe, case: Case) -> Case:
     return replace(case, forcing=forcing)
 
 
-@pytest.mark.parametrize("seed", [1, 3, 11])
+@pytest.mark.parametrize("seed", [1, 3, 11, 173])
 def test_infiltration_excess_is_not_failed_for_its_physics(probe, seed):
     """Averaging rain lowers its intensity, and infiltration excess depends
     on intensity, so a correct Horton model partitions the same water
@@ -116,10 +116,19 @@ def test_infiltration_excess_is_not_failed_for_its_physics(probe, seed):
     percent of the rain between hours and days. Held flat, the intensity is
     the same at every step and the model agrees with itself to about a
     percent, the discretisation of its own daily step. Over 200 seeds the
-    version 2 weather failed it on 87 and this version on none."""
+    version 2 weather failed it on 87 and this version on none.
+
+    Held flat, seeds 1, 3 and 11 never rain harder than 2 mm/h, so there the
+    soil takes it all. Seed 173 does, and runs 8.4 mm of excess at both
+    steps, so the model also agrees with itself while the excess is running."""
     criterion = get("resolution_invariance")
     params = dict(next(c.params for c in probe.criteria if c.name == "resolution_invariance"))
     cases = {v: build_case(probe, seed, v) for v in ("daily", "hourly")}
+
+    for variant, case in cases.items():
+        rain = case.forcing["pr"].to_numpy()[probe.spinup_steps_for(variant):]
+        excess = np.maximum(rain - 48.0, 0.0).sum() * case.dt_days
+        assert excess == pytest.approx(8.44 if seed == 173 else 0.0, abs=0.01)
 
     held = criterion({v: _horton(c) for v, c in cases.items()}, probe, params)
     assert held.passed, held.message
