@@ -1,0 +1,130 @@
+# mass/frozen-storage-hold
+
+**Snow that falls in hard frost waits until the frost lets go.**
+
+## The physics
+
+Precipitation that falls while the air stays well below freezing is stored on
+the ground as snow. No liquid water leaves it until there is energy to melt
+it, so a known extra depth added inside a long frost may not change the river
+before the frost is over, and has to change it afterwards. The same depth on
+the same days in mild air is rain, and on wet ground the river answers it at
+once.
+
+The suite can already audit a snowpack: `mass/snowpack-mass-closure` balances
+the pack's own fluxes and storage. It needs `snm` and `snw`, so a model that
+reports runoff alone is N/A there. `mass/phase-counterfactual` does reach such
+a model, but it compares volumes integrated over the record, and a leak moves
+water in time rather than in volume. `reference_cold_leak`, the bucket with a
+tenth of every snowfall in the river the day it falls, passes it. This probe
+follows one prescribed depth of water through the runoff, under sustained
+freezing and then after it.
+
+## The case
+
+One spinup water year and one scored water year from 1 October, daily. Between
+5 and 25 December a spell of 65 to 80 days starts. Four variants cross two
+changes inside it:
+
+| Variant | Air during the spell | Precipitation |
+| --- | --- | --- |
+| `cold` | -8 C or colder every day | base |
+| `cold_added` | the same | base + 150 mm in five falls, days 12 to 32 of the spell |
+| `mild` | +4 C every day | base |
+| `mild_added` | the same | the same base + the same 150 mm |
+
+Everything else is identical, potential evaporation included: it is computed
+once from the cold air, so demand cannot carry the signal. October and November
+of the scored year are scaled to 400 mm, so that the soil is near capacity when
+the spell starts and added rain has to show in the runoff.
+
+## Criteria
+
+All three shares are of the added 150 mm, which the case prescribes, so no
+denominator can approach zero. `dQ` is runoff with the added water minus runoff
+without it.
+
+| Clause of `frozen_pulse` | What it asserts | Limit |
+| --- | --- | --- |
+| held | cold pair: the sum of `abs(dQ)` from the first added day to the end of the spell | at most 0.05 |
+| released | cold pair: the sum of `dQ` from the end of the spell to the end of the record | at least 0.20 |
+| warm-state responsiveness | mild pair: the sum of `dQ` over the same days as *held* | at least 0.30 |
+
+The third clause is what makes the first one mean something. A long lag, a slow
+store and a pack that keeps the calendar all hold the water in the frost, for
+no reason that has to do with the frost. A model that never reads the air gives
+both pairs the same `dQ`, so with the third limit above the first it cannot
+meet both, whatever else it does.
+
+There is no ceiling on the release, because added water can push out water that
+was already stored. A non-finite runoff fails.
+
+`non_degenerate` runs without its rain-runoff correlation (`min_response:
+null`): in a year whose flood is melt that correlation can honestly be negative.
+
+### Where the limits come from
+
+The limits were set on seeds 0 to 199 and then checked, unchanged, on seeds
+2000 to 2199, which had not been looked at. Extremes over all 400:
+
+| Model | held (max) | released (min) | mild (min) | Passes |
+| --- | --- | --- | --- | --- |
+| `reference_bucket` | 0.000 | 0.895 | 0.880 | 400 of 400 |
+| `sacsma_snow17` | 0.0001 | 0.845 | 0.915 | 400 of 400 |
+| `reference_sublimating` | 0.000 | 0.352 | 0.762 | 400 of 400 |
+
+- *Held*, 0.05, is the suite's engineering rule. The leaking control sits at
+  0.100 on every seed.
+- *Released*, 0.20, is set by a pack that loses snow to the air, which is
+  physical: `reference_sublimating` bottoms out 1.7 times above it. A pack that
+  saturates at 100 mm and loses the rest releases 0.000.
+- *Warm-state responsiveness*, 0.30, leaves the same model a factor of 2.5. The
+  lowest limit that does the work is anything above 0.05.
+
+Each must-fail model fails `frozen_pulse` on all 400 seeds. So do four synthetic
+runoff rules that never read the air: lags of 60 and 90 days, and linear stores
+draining 0.2% and 1% a day.
+
+## What it does not claim
+
+- **It is not a thaw test.** *Held* is judged to the end of the spell. On the
+  200 calibration seeds the air first rises above 0 C between 6 and 52 days
+  later (median 29). Nothing is asked of that stretch except that the water is
+  out by the end of the record: near freezing, a basin with height or a daily
+  range can honestly melt a little. A model that leaks only between -8 and 0 C
+  therefore passes.
+- **It does not prove a snowpack, or a closed budget.** These pass, and are left to other
+  probes: `reference_snow_bypass`, which sends 15% of snowfall to the soil and
+  shows at most 0.045 in the river; a queue that holds rain while the air is
+  below freezing; and a model that destroys half of every snowfall, which fails
+  on 1 seed of 400. Unreported sublimation cannot be told from such a loss with
+  runoff alone.
+- `tas` stands for the whole contributing area.
+
+## Baselines
+
+On the gate seeds, lowest to highest:
+
+| Model | held | released | mild | Verdict |
+| --- | --- | --- | --- | --- |
+| `reference_bucket` | 0.000 | 0.959 to 0.990 | 0.997 to 1.000 | pass |
+| `sacsma_snow17` | 0.000 | 0.945 to 0.982 | 0.916 to 0.986 | pass |
+| `reference_cold_leak` | 0.100 | 0.837 to 0.898 | 0.913 to 1.000 | fail, *held* |
+| `reference_calendar_melt` | 0.000 | 0.694 to 0.923 | 0.000 | fail, *warm-state* |
+| `reference_climatology` | 0.000 | 0.000 | 0.000 | fail, *released* and *warm-state* |
+| `reference_snowless` | 0.976 to 1.000 | 0.000 to 0.024 | 0.976 to 1.000 | fail, *held* and *released* |
+| `reference_streamflow_only` | 0.939 to 0.963 | 0.037 to 0.061 | 0.939 to 0.963 | fail, *held* and *released* |
+
+Off the gate, `reference_sublimating`, `reference_snow_bypass` and
+`reference_calendar` pass; the last repeats its baseflow by the year, but its
+snow is driven by the air.
+
+`flex_lumped` and `flex_topo` declare that they have no snow module and are
+N/A. The packaged models that run in containers have not been scored yet.
+
+## Adapting a model to this probe
+
+Only `mrro` is required, plus consuming `tas`. An adapter that derives other
+inputs from temperature should let them move. A model with no snow store should
+say so with `snw` under `zero_stores` in run.json and reads N/A; snow that is
+merely zero is not a declaration, and is scored.

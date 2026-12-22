@@ -27,12 +27,18 @@ _ATOL = 1e-9
 
 
 def _declares_no_snow(run: RunResult) -> bool:
-    """True when run.json lists `snw` under `zero_stores`.
+    """True when run.json says the model has no snow store.
 
-    Snow that is merely zero, or not reported, is not a declaration.
+    The contract's way is `snw` under `zero_stores`; `flex_lumped` and
+    `flex_topo` say it in a note instead. Snow that is merely zero, or not
+    reported, is not a declaration.
     """
-    zero = run.meta.get("zero_stores") if isinstance(run.meta, dict) else None
-    return isinstance(zero, (dict, list, tuple, set)) and "snw" in zero
+    meta = run.meta if isinstance(run.meta, dict) else {}
+    zero = meta.get("zero_stores")
+    if isinstance(zero, (dict, list, tuple, set)) and "snw" in zero:
+        return True
+    notes = meta.get("notes")
+    return isinstance(notes, dict) and "no snow" in str(notes.get("snw", "")).lower()
 
 
 def _same(a, b) -> bool:
@@ -113,7 +119,7 @@ def frozen_pulse(
 
     if any(_declares_no_snow(runs[n]) for n in windows):
         raise CriterionIncompatibleError(
-            "the model declares it has no snow store (snw under zero_stores), so it "
+            "the model declares in run.json that it has no snow store, so it "
             "has nothing to hold frozen water in"
         )
 

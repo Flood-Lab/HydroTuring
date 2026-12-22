@@ -15,8 +15,10 @@ between the two added variants, and potential evaporation is identical in all
 four: it is computed once, from the cold air, so that the demand cannot carry
 any of the signal. Everything is drawn from the seed before the variant is read.
 
-October and November of the scored year are wet, so that the soil is near
-capacity when the spell starts and added rain has to show in the runoff.
+October and November of the scored year are scaled to 400 mm whatever was drawn,
+so that the soil is near capacity when the spell starts and added rain has to
+show in the runoff. Scaling by a factor instead left a tail of dry autumns in
+which an honest soil soaks up most of the added rain.
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ FIRST_FALL_DAY = 12  # days into the spell
 SPELL_START = (65, 86)  # days after 1 October: 5 to 25 December
 SPELL_LENGTH = (65, 81)
 WET_AUTUMN_DAYS = 61  # October and November of the scored year
-WET_AUTUMN_FACTOR = 2.0
+WET_AUTUMN_MM = 400.0
 
 STATIC = {
     "area_km2": 250.0,
@@ -60,7 +62,8 @@ def generate(seed: int, variant: str = "cold") -> tuple[pd.DataFrame, dict]:
 
     wet = rng.random(N_STEPS) < 0.36
     pr = np.where(wet, rng.gamma(shape=0.8, scale=8.5, size=N_STEPS), 0.0)
-    pr[SPINUP_DAYS : SPINUP_DAYS + WET_AUTUMN_DAYS] *= WET_AUTUMN_FACTOR
+    autumn = slice(SPINUP_DAYS, SPINUP_DAYS + WET_AUTUMN_DAYS)
+    pr[autumn] *= WET_AUTUMN_MM / pr[autumn].sum()
 
     innovation = rng.normal(0.0, 1.2, N_STEPS)
     noise = np.zeros(N_STEPS)

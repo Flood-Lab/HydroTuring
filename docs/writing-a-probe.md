@@ -139,6 +139,7 @@ Every one is binary.
 | `response_nonnegativity` | after an added storm the perturbed runoff is never below the control's, on any step | paired runs |
 | `antecedent_monotonicity` | the same storm after more rain runs off more, and no more than the extra rain | paired runs |
 | `phase_invariance` | the same water as rain instead of snow leaves the integrated volumes within a share of the rain | paired runs |
+| `frozen_pulse` | precipitation added in hard frost leaves the runoff unmoved until the frost spell ends and reaches it by the end of the record, while the same water in mild air reaches it over the same days; all three as shares of the added depth, from runoff alone; N/A for a model that declares no snow store | paired runs, cold and mild |
 | `demand_consistency` | evaporation reaches demand when the model's own soil is wettest, never exceeds it, and falls when driest | one run |
 | `energy_closure` | net radiation is accounted for by the heat fluxes leaving the surface: the cumulative residual of signed `rn` against the `sinks` stays within `threshold` of accumulated `abs(rn)`, or the mean step residual within the absolute `floor` | one run |
 | `energy_closure_by_phase` | the mean absolute surface-energy residual in each contiguous day or night stays within the larger of the relative radiation tolerance and the absolute flux floor | one run, contiguous day/night blocks |
@@ -464,6 +465,8 @@ The reference models available today:
 | `reference_air_emitter` | reports the skin's temperature but emits at the air's, reflected sky unchanged | `radiative_identity` |
 | `reference_no_reflection` | reports emission alone as the total upward longwave, the reflected sky left out | `radiative_identity` |
 | `reference_snow_bypass` | sends part of snowfall directly to soil around the snowpack while preserving catchment mass | `closure` |
+| `reference_cold_leak` | the bucket with a tenth of every fall in the river the same day, snow included; reports runoff alone | `frozen_pulse` |
+| `reference_calendar_melt` | the bucket with a snowpack that stores and melts by the date and never reads the air; reports runoff alone | `frozen_pulse` |
 | `reference_snowless` | stores no snow and passes precipitation directly through the snow module | `snowpack_response` |
 
 The three soil-heat references require incoming `rsds` and `rlds`, `tas`,
