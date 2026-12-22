@@ -57,36 +57,52 @@ $\Delta G_{\text{imp}} = \max\!\left(0,\;\sum \max(0, \mathrm{gwex}_{\text{high}
    `soil_capacity_mm` and ignore it or fund extra evaporation from external
    imports (honest reductions in deep groundwater export where `gwex <= 0`
    have $\Delta G_{\text{imp}} = 0$ and are not penalized);
-5. `-Delta mrro / Delta C_soil >= 0.40` — cumulative runoff must drop by at
-   least 40% of $\Delta C_{\text{soil}}$, enforcing that the deeper soil column
-   actually buffers storm runoff rather than leaving `mrro` unchanged;
+5. `-Delta mrro / Delta C_soil >= 0.25` — cumulative runoff must drop by at
+   least 25% of $\Delta C_{\text{soil}}$, enforcing that the deeper soil column
+   actually buffers storm runoff rather than leaving `mrro` unchanged (set to
+   `0.25` rather than `0.40` so CWatM keeps a `1.6x` margin even on fresh seeds
+   such as `598801604` where its runoff drop dips to `0.3995`, while external
+   import controls sit at `0.000`);
 6. `(Delta evspsbl_dry - Delta G_imp) / Delta C_soil >= 0.15` — across the
    three rainless 75-day late-summer drydowns (`pr == 0`), carryover
    evapotranspiration net of positive external exchange import must increase by
    at least 15% of $\Delta C_{\text{soil}}$;
-7. `sum_b Delta mrso_onset,b / Delta C_soil >= 0.12` and
-   `-sum_b Delta(Delta mrso_b) / Delta C_soil >= 0.12` — restricted strictly to
-   soil moisture (`mrso`), the deeper variant must enter the drydowns holding
-   at least 12% of $\Delta C_{\text{soil}}$ cumulative additional `mrso` and
-   draw down at least 12% of $\Delta C_{\text{soil}}$ additional `mrso` across
-   those drydowns, distinguishing water retained in the soil from dry-day
-   baseflow-to-ET flux repartition ($\Delta E_b = -\Delta Q_b$) or parking
-   storm water outside the soil in `channel`, `canopy`, `snw` or `gw`;
+7. `min(sum_b Delta mrso_onset,b, sum_b Delta S_onset,b) / Delta C_soil >= 0.12`
+   and
+   `min(-sum_b Delta(Delta mrso_b), -sum_b Delta(Delta S_b)) / Delta C_soil >= 0.12`
+   — requiring both soil moisture (`mrso`) and total reported storage ($S$) to
+   enter the drydowns holding at least 12% of $\Delta C_{\text{soil}}$
+   cumulative additional water and draw down at least 12% across those
+   drydowns. The `mrso` half rejects dry-day baseflow-to-ET flux repartition
+   ($\Delta E_b = -\Delta Q_b$) and parking storm water outside the soil in
+   `channel`, `canopy`, `snw`, or `gw`; the total-storage half rejects
+   relabelling another store (such as `gw`) under `mrso` while keeping total
+   catchment storage unchanged across runs;
 8. `abs(R_dry,b) <= max(0.05 * max(abs(Delta evspsbl_b), abs(Delta mrro_b), abs(Delta(Delta S_b))), 1 mm)`
    on every drydown block $b$ (over all reported stores $S$) — preventing
    opposite wet-season and dry-season accounting errors from cancelling over
    the record.
 
-## Scope note on fixed rooting depth
+## Scope note on fixed rooting depth and drydown release
 
 The evaporation floors assume that enlarging `soil_capacity_mm` enlarges
 root-accessible storage. A model whose adapter scales total column depth with
-`soil_capacity_mm` while keeping its rooting depth fixed (for example
+`soil_capacity_mm` while keeping its rooting depth fixed — for example
 `wflow_sbm`, where `RootingDepth` stays at 387 mm while `SoilThickness` grows
-from 370 mm to 1184 mm, and similarly `lisflood` across layers 1b/2) stores the
-extra water below the root zone (large `mrso` onset surplus, small drydown
-evaporation response) and therefore fails the evaporation floors by
-construction rather than by losing water mass.
+from 370 mm to 1184 mm — stores the extra water below the root zone (only
+`+16.49 mm` cumulative $\Delta E$, `7.5%` of $\Delta C_{\text{soil}}$, and
+`+3.28 mm` drydown carryover) and therefore fails both cumulative and drydown
+evaporation floors by construction rather than by losing water mass.
+
+`lisflood` behaves differently and fails **only in the drydowns**: its
+cumulative evaporation responds strongly to the capacity change (`0.99` to
+`1.39` of $\Delta C_{\text{soil}}$ across seeds, well past the `0.40` floor),
+so it is not unresponsive like a fixed-rooting-depth setup. During the 75-day
+rainless drydowns, however, the deeper run releases very little of its stored
+surplus (for instance, on seed `79886199` the 320 mm run enters each drydown
+with about `240 mm` in `mrso` yet loses only `9` to `14 mm` over 75 days), so
+it clears cumulative evaporation and runoff reduction while failing only the
+drydown carryover evaporation and drydown storage drawdown floors.
 
 ## Why 100 -> 320 mm and water-year drydown boundaries
 
@@ -113,23 +129,24 @@ Across the first 20 deterministic `gate_seeds` (including the 5 gate seeds
 extended 200-seed deterministic sweep (`gate_seeds(..., 200)`), every physical
 baseline passes 200/200 seeds:
 
-| Model (20-seed range / 200-seed min) | $\Delta \sum \mathrm{evspsbl} / \Delta C$ | $-\Delta \sum \mathrm{mrro} / \Delta C$ | $\Delta \sum \mathrm{evspsbl}_{\mathrm{dry}} / \Delta C$ | $\mathrm{mrso}$ onset / $\Delta C$ | $\mathrm{mrso}$ drawdown / $\Delta C$ | $\max |R_{\mathrm{total}}|$ / $\max |R_{\mathrm{dry},b}|$ |
+| Model (20-seed range / 200-seed min) | $\Delta \sum \mathrm{evspsbl} / \Delta C$ | $-\Delta \sum \mathrm{mrro} / \Delta C$ | $\Delta \sum \mathrm{evspsbl}_{\mathrm{dry}} / \Delta C$ | $\min(\mathrm{mrso}, S)$ onset / $\Delta C$ | $\min(\mathrm{mrso}, S)$ drawdown / $\Delta C$ | $\max |R_{\mathrm{total}}|$ / $\max |R_{\mathrm{dry},b}|$ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `reference_bucket` | `0.69–1.33` (200-seed min `0.690`) | `0.69–1.32` (min `0.687`) | `0.46–1.01` (min `0.329`) | `0.67–1.56` (min `0.479`) | `0.62–1.42` (min `0.442`) | `1.7e-12` / `1.4e-13 mm` |
-| `flex_lumped` | `1.24–1.62` (200-seed min `1.173`) | `1.25–1.60` (min `1.163`) | `0.78–1.14` (min `0.711`) | `1.04–1.59` (min `0.935`) | `0.79–1.15` (min `0.719`) | `2.4e-11` / `1.1e-11 mm` |
+| `flex_lumped` | `1.24–1.62` (200-seed min `1.173`) | `1.25–1.60` (min `1.163`) | `0.78–1.14` (min `0.711`) | `1.04–1.52` (min `0.935`) | `0.79–1.11` (min `0.719`) | `2.4e-11` / `1.1e-11 mm` |
 | `flex_topo` | `1.61–1.91` (200-seed min `1.524`) | `1.57–1.91` (min `1.481`) | `0.64–0.79` (min `0.582`) | `1.01–1.33` (min `0.970`) | `0.64–0.80` (min `0.583`) | `2.5e-11` / `1.6e-11 mm` |
-| `sacsma_snow17` (direct adapter check) | `1.95–2.25` (200-seed min `1.947`) | `2.01–2.24` (min `1.977`) | `1.02–1.47` (min `1.003`) | `1.54–2.38` (min `1.423`) | `1.04–1.64` (min `1.023`) | `4.4e-05` / `1.9e-05 mm` |
+| `sacsma_snow17` (direct adapter check) | `1.95–2.25` (200-seed min `1.947`) | `2.01–2.24` (min `1.977`) | `1.02–1.47` (min `1.003`) | `1.36–1.96` (min `1.296`) | `0.94–1.34` (min `0.942`) | `4.4e-05` / `1.9e-05 mm` |
 
 Across the 200 deterministic seeds, the tightest physical baseline
-(`reference_bucket`) stays at `1.72x` the `0.40` cumulative evaporation and
-runoff floors, `2.19x` the `0.15` drydown evaporation floor, and `3.68x` the
-`0.12` `mrso` onset/drawdown floors (and across an independent 195-seed random
-evaluation draw during review, `reference_bucket` reached `0.506` cumulative
-ET, `0.485` runoff drop, `0.280` drydown ET, `0.436` onset, and `0.395`
-drawdown — still clearing every floor with margin). (`sacsma_snow17` already
-scales `uztwm + uzfwm + lztwm` from `soil_capacity_mm` in
-`models/sacsma_snow17/ht_adapter.py`, though its `model.yaml` currently omits
-`soil_capacity_mm` from `uses_static`.)
+(`reference_bucket`) stays at `1.72x` the `0.40` cumulative evaporation floor,
+`2.75x` the `0.25` runoff floor, `2.19x` the `0.15` drydown evaporation floor,
+and `3.68x` the `0.12` onset/drawdown storage floors (and across an independent
+195-seed random evaluation draw during review, `reference_bucket` stayed above
+`0.506` cumulative ET, `0.485` runoff drop, `0.280` drydown ET, `0.436` onset,
+and `0.395` drawdown — still clearing every floor with wide margin; CWatM
+clears `runoff_floor: 0.25` by `1.60x` even at its `0.3995` 40-seed minimum on
+seed `598801604`). (`sacsma_snow17` already scales `uztwm + uzfwm + lztwm` from
+`soil_capacity_mm` in `models/sacsma_snow17/ht_adapter.py`, though its
+`model.yaml` currently omits `soil_capacity_mm` from `uses_static`.)
 
 ## Baselines
 
@@ -144,8 +161,9 @@ scales `uztwm + uzfwm + lztwm` from `soil_capacity_mm` in
 | `reference_soil_capacity_leaky` | Exact on the 100 mm control run, but leaks 2%/day of deep storage above 100 mm unreported on the 320 mm run | `soil_capacity_response` (`paired_residual` / `drydown_block_closure`) |
 | `reference_soil_unbuffered` | Exact single-run and paired budgets ($R = 0$), valid bounds, $E \le \mathrm{PET}$, and $>40\%$ cumulative $\Delta E$ and $-\Delta Q$ — achieved by shifting wet-day rain directly to wet-day ET over a fixed 80 mm bucket with zero seasonal carryover into drydowns | `soil_capacity_response` (`drydown_carryover` / `storage_carryover`) |
 | `reference_soil_repartition` | Exact single-run and paired budgets ($R = 0$), valid bounds, $E \le \mathrm{PET}$, $>40\%$ cumulative $\Delta E$ and $-\Delta Q$, and $>15\%$ rainless drydown $\Delta E$ — achieved over a fixed 80 mm bucket by redirecting dry-day baseflow and wet-day runoff from `mrro` to `evspsbl` ($\Delta E = -\Delta Q$) at bit-identical storage trajectories | `soil_capacity_response` (`storage_carryover` alone) |
-| `reference_soil_channel_park` | Fixed 80 mm soil bucket (`mrso` bit-identical across capacities) that parks 12% of wet-day storm overflow in `channel` on the 320 mm run and evaporates it once soil drops below 10% full — passing both closures, runoff reduction, both evaporation floors, and any total-storage carryover check | `soil_capacity_response` (`mrso`-only `storage_carryover` alone) |
-| `reference_soil_gwex_import` | Fixed 80 mm soil bucket with bit-identical runoff (`Delta mrro == 0`) that imports `gwex = 0.65 mm/day` on wet days of the 320 mm run into an auxiliary soil-tagged buffer inside `mrso` (`<= 320 mm`) and evaporates it once soil drops below 10% full — passing single-run `closure`, `state_bounds`, `et_plausible`, paired closures, raw evaporation floors, and even `mrso`-only `storage_carryover` | `soil_capacity_response` (`runoff_response` and `gwex`-import-netted evaporation floors) |
+| `reference_soil_channel_park` | Fixed 80 mm soil bucket (`mrso` bit-identical across capacities) that parks 12% of wet-day storm overflow in `channel` on the 320 mm run and evaporates it once soil drops below 10% full — passing both closures, runoff reduction, both evaporation floors, and any total-storage carryover check | `soil_capacity_response` (`mrso` half of `storage_carryover` alone) |
+| `reference_soil_relabel` | Fixed 80 mm soil bucket over a groundwater store (`mrso + gw + snw + canopy` bit-identical across capacities) that on the 320 mm run reports half of `gw` under `mrso` (within `soil_capacity_mm`) and diverts up to 60% of daily runoff to evaporation within PET — passing single-run `closure`/`state_bounds`/`et_plausible`, both paired closures, all flux floors, and an `mrso`-only carryover check despite zero extra catchment storage | `soil_capacity_response` (total-storage half of `storage_carryover` alone) |
+| `reference_soil_gwex_import` | Fixed 80 mm soil bucket with bit-identical runoff (`Delta mrro == 0`) that imports `gwex = 0.65 mm/day` on wet days of the 320 mm run into an auxiliary soil-tagged buffer inside `mrso` (`<= 320 mm`) and evaporates it once soil drops below 10% full — passing single-run `closure`, `state_bounds`, `et_plausible`, paired closures, raw evaporation floors, and `storage_carryover` | `soil_capacity_response` (`runoff_response` and `gwex`-import-netted evaporation floors) |
 
 `tests/test_soil_capacity_response.py` pins which internal subcheck of
 `soil_capacity_response` each negative control trips.

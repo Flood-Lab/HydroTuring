@@ -167,14 +167,15 @@ Contributed by Yuanhang Liu.
 The same four-year alternating storm and demand-rich drydown weather with
 root-zone `soil_capacity_mm` 100 mm and 320 mm: a deeper soil column must
 reduce storm runoff, raise cumulative and rainless-drydown evaporation without
-external-exchange subsidies, carry additional soil moisture (`mrso`) into and
-draw it down across drydowns, and close both whole-record and per-drydown
-paired budgets across all reported stores.
+external-exchange subsidies, carry additional soil moisture (`mrso`) and total
+reported storage into and draw both down across drydowns, and close both
+whole-record and per-drydown paired budgets across all reported stores.
 *Discriminates:* models that declare `soil_capacity_mm` and ignore it, invert
 its response, leak the buffered water, shift wet-day or dry-day evaporation
-without carrying additional `mrso` into and across drydowns, park storm
-overflow outside the soil in `channel` or `gw`, or substitute external `gwex`
-imports for storm-runoff buffering.
+without carrying additional `mrso` and total storage into and across drydowns,
+park storm overflow outside the soil in `channel` or `gw`, relabel another
+store under `mrso` without adding catchment storage, or substitute external
+`gwex` imports for storm-runoff buffering.
 
 Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
 

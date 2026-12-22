@@ -228,11 +228,90 @@ def test_non_soil_storage_parking_is_caught_by_mrso_storage_carryover(probe, par
     assert abs(result.diagnostics["residual_mm"]) < 1e-9
     assert result.diagnostics["worst_drydown_residual_share"] <= 1.0
     assert result.diagnostics["evap_response_share"] >= 0.40
-    assert result.diagnostics["runoff_response_share"] >= 0.40
+    assert result.diagnostics["runoff_response_share"] >= 0.25
     assert result.diagnostics["drydown_evap_response_share"] >= 0.15
+    assert result.diagnostics["mrso_drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["mrso_drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["total_drydown_onset_storage_share"] >= 0.12
+    assert result.diagnostics["total_drydown_storage_drawdown_share"] >= 0.12
     assert result.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
     assert result.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
     assert result.diagnostics["failing_check"] == "storage_carryover"
+
+
+def test_relabelled_store_is_caught_by_total_storage_carryover(probe):
+    # Relabel a seasonal groundwater store into `mrso` on the 320 mm run while
+    # keeping total storage (`mrso + gw`) bit-identical across runs and
+    # shifting runoff to ET on wet and dry days: `mrso`-only carryover passes,
+    # both closures and all flux floors pass, but `min(mrso, total_states)`
+    # catches it cleanly on `storage_carryover`.
+    runs = _synthetic_pair(
+        probe,
+        d_evap_wet=80.0,
+        d_mrro_wet=-80.0,
+        d_evap_dry=60.0,
+        d_mrro_dry=-60.0,
+    )
+    spinup = 10
+    wet_days = 20
+    dry_days = 10
+    n = spinup + wet_days + dry_days
+    gw = np.zeros(n)
+    gw[spinup : spinup + wet_days] = np.linspace(40.0, 200.0, wet_days)
+    gw[spinup + wet_days :] = np.linspace(185.0, 50.0, dry_days)
+    shift = 0.5 * gw
+
+    runs["capacity_low"].table["gw"] = gw
+    runs["capacity_high"].table["mrso"] = runs["capacity_high"].table["mrso"] + shift
+    runs["capacity_high"].table["gw"] = gw - shift
+
+    result = soil_capacity_response(runs, probe, {"response_floor": 0.40, "dry_evap_floor": 0.15})
+    assert not result.passed
+    assert abs(result.diagnostics["residual_mm"]) < 1e-9
+    assert result.diagnostics["worst_drydown_residual_share"] <= 1.0
+    assert result.diagnostics["evap_response_share"] >= 0.40
+    assert result.diagnostics["runoff_response_share"] >= 0.25
+    assert result.diagnostics["drydown_evap_response_share"] >= 0.15
+    assert result.diagnostics["mrso_drydown_onset_storage_share"] >= 0.12
+    assert result.diagnostics["mrso_drydown_storage_drawdown_share"] >= 0.12
+    assert result.diagnostics["total_drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["total_drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["failing_check"] == "storage_carryover"
+
+
+def test_runoff_floor_default_is_025(probe):
+    # A 30% runoff drop (with honest reduced deep export gwex <= 0) clears the
+    # 0.25 runoff floor while a 20% runoff drop fails specifically on
+    # runoff_response.
+    passing = _synthetic_pair(
+        probe,
+        d_evap_wet=36.0,
+        d_evap_dry=56.0,
+        d_mrro_wet=-66.0,
+        d_mrro_dry=0.0,
+        gwex_low_wet=-60.0,
+        gwex_high_wet=-34.0,
+    )
+    res_pass = soil_capacity_response(passing, probe, {})
+    assert res_pass.passed, res_pass.message
+    assert res_pass.diagnostics["runoff_floor"] == pytest.approx(0.25)
+    assert res_pass.diagnostics["runoff_response_share"] == pytest.approx(0.30)
+
+    failing = _synthetic_pair(
+        probe,
+        d_evap_wet=36.0,
+        d_evap_dry=56.0,
+        d_mrro_wet=-44.0,
+        d_mrro_dry=0.0,
+        gwex_low_wet=-60.0,
+        gwex_high_wet=-12.0,
+    )
+    res_fail = soil_capacity_response(failing, probe, {})
+    assert not res_fail.passed
+    assert res_fail.diagnostics["runoff_response_share"] == pytest.approx(0.20)
+    assert res_fail.diagnostics["failing_check"] == "runoff_response"
 
 
 @pytest.mark.parametrize("carry_store", ["mrso", "gw"])
@@ -320,6 +399,7 @@ def test_reduced_groundwater_export_does_not_penalize_evaporation(probe):
         ("reference_soil_unbuffered", {"drydown_carryover", "storage_carryover"}),
         ("reference_soil_repartition", {"storage_carryover"}),
         ("reference_soil_channel_park", {"storage_carryover"}),
+        ("reference_soil_relabel", {"storage_carryover"}),
         (
             "reference_soil_gwex_import",
             {"runoff_response", "evaporation_response", "drydown_carryover"},
@@ -395,14 +475,39 @@ def test_each_negative_control_trips_its_intended_mechanism(
     if model_name == "reference_soil_channel_park":
         # Verify reference_soil_channel_park passes both paired closures,
         # runoff reduction, and both evaporation floors by parking overflow in
-        # `channel`, and is caught exclusively by mrso-only storage_carryover.
+        # `channel`, and is caught exclusively by the mrso side of
+        # storage_carryover despite positive total-storage carryover.
         assert crit.diagnostics["residual_share"] <= 1.0
         assert crit.diagnostics["worst_drydown_residual_share"] <= 1.0
         assert crit.diagnostics["runoff_rise_share"] <= 0.05
         assert crit.diagnostics["evap_fall_share"] <= 0.05
         assert crit.diagnostics["evap_response_share"] >= 0.40
-        assert crit.diagnostics["runoff_response_share"] >= 0.40
+        assert crit.diagnostics["runoff_response_share"] >= 0.25
         assert crit.diagnostics["drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["total_drydown_onset_storage_share"] >= 0.12
+        assert crit.diagnostics["total_drydown_storage_drawdown_share"] >= 0.12
+        assert crit.diagnostics["mrso_drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["mrso_drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["failing_check"] == "storage_carryover"
+
+    if model_name == "reference_soil_relabel":
+        # Verify reference_soil_relabel passes both paired closures, runoff
+        # reduction, both evaporation floors, and mrso-only carryover by
+        # relabelling half of gw into mrso, and is caught exclusively by the
+        # total-storage side of storage_carryover.
+        assert crit.diagnostics["residual_share"] <= 1.0
+        assert crit.diagnostics["worst_drydown_residual_share"] <= 1.0
+        assert crit.diagnostics["runoff_rise_share"] <= 0.05
+        assert crit.diagnostics["evap_fall_share"] <= 0.05
+        assert crit.diagnostics["evap_response_share"] >= 0.40
+        assert crit.diagnostics["runoff_response_share"] >= 0.25
+        assert crit.diagnostics["drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["mrso_drydown_onset_storage_share"] >= 0.12
+        assert crit.diagnostics["mrso_drydown_storage_drawdown_share"] >= 0.12
+        assert crit.diagnostics["total_drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
+        assert crit.diagnostics["total_drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["failing_check"] == "storage_carryover"

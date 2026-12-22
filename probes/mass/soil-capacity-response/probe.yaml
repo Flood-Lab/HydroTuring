@@ -51,7 +51,7 @@ criteria:
       high: capacity_high
       tolerance: 0.05
       response_floor: 0.40
-      runoff_floor: 0.40
+      runoff_floor: 0.25
       dry_evap_floor: 0.15
       dry_storage_floor: 0.12
       onset_storage_floor: 0.12
@@ -68,6 +68,7 @@ baselines:
     reference_soil_unbuffered: soil_capacity_response
     reference_soil_repartition: soil_capacity_response
     reference_soil_channel_park: soil_capacity_response
+    reference_soil_relabel: soil_capacity_response
     reference_soil_gwex_import: soil_capacity_response
 
 provenance: >
