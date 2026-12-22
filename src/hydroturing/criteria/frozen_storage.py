@@ -4,11 +4,13 @@ A model that reports runoff alone has no snowpack to audit, so the pack's own
 budget cannot be asked of it. What can be asked is what happens to a known
 extra depth of precipitation. Add it under sustained freezing and the river may
 not notice; once the frost is over the river must; add the same depth to the same
-days in mild air and the river must notice at once. All three are shares of the
+days in mild air and the river must notice before the spell is out. All three are shares of the
 prescribed added depth, so no denominator can approach zero.
 """
 
 from __future__ import annotations
+
+import re
 
 import numpy as np
 
@@ -24,21 +26,22 @@ from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 _ATOL = 1e-9
+_NO_SNOW_NOTE = re.compile(r"\bno snow (module|store|pack)\b", re.IGNORECASE)
 
 
 def _declares_no_snow(run: RunResult) -> bool:
     """True when run.json says the model has no snow store.
 
     The contract's way is `snw` under `zero_stores`; `flex_lumped` and
-    `flex_topo` say it in a note instead. Snow that is merely zero, or not
-    reported, is not a declaration.
+    `flex_topo` say it in a note instead ("no snow module"). Snow that is
+    merely zero, or not reported, is not a declaration.
     """
     meta = run.meta if isinstance(run.meta, dict) else {}
     zero = meta.get("zero_stores")
     if isinstance(zero, (dict, list, tuple, set)) and "snw" in zero:
         return True
     notes = meta.get("notes")
-    return isinstance(notes, dict) and "no snow" in str(notes.get("snw", "")).lower()
+    return isinstance(notes, dict) and bool(_NO_SNOW_NOTE.search(str(notes.get("snw", ""))))
 
 
 def _same(a, b) -> bool:
@@ -56,14 +59,15 @@ def frozen_pulse(
     within a pair, the spell is where the two bases' air differs, and the frost
     stretch runs from the first added day to the last day of the spell.
 
-    - held: the summed absolute runoff difference of the cold pair over the
-      frost stretch is at most `max_leak` of the added water. Absolute, so an
-      early gain cannot be cancelled by a later loss.
+    - held: the summed absolute runoff difference of the cold pair, from the
+      start of the scored record to the end of the spell, is at most `max_leak`
+      of the added water. Absolute, so an early gain cannot be cancelled by a
+      later loss; from the start, so water cannot leave before it has fallen.
     - released: the cold pair's runoff difference after the spell, to the end
       of the record, is at least `min_release` of it.
     - warm-state responsiveness: the mild pair's runoff difference over the
-      same frost stretch is at least `min_mild_response` of it. Without this a
-      slow store, a pure lag or a calendar passes as holding.
+      frost stretch is at least `min_mild_response` of it. Without this a pure
+      lag, or a pack that never reads the air, passes as holding.
 
     The end of the spell is not yet the thaw: the air may stay below freezing
     for weeks more. Nothing is asked of those weeks except that the water is
@@ -129,7 +133,7 @@ def frozen_pulse(
 
     d_cold = difference(cold, cold_added)
     d_mild = difference(mild, mild_added)
-    leak = float(np.abs(d_cold[first:stop]).sum())
+    leak = float(np.abs(d_cold[:stop]).sum())
     release = float(d_cold[stop:].sum())
     response = float(d_mild[first:stop].sum())
 
@@ -148,8 +152,8 @@ def frozen_pulse(
     if not response >= min_mild:
         failures.append(
             f"in mild air only {response:.1%} of the same water reached the runoff over "
-            f"the same days (at least {min_mild:.0%} expected), so the frost is not what "
-            "holds it"
+            f"the same days (at least {min_mild:.0%} expected), so its wait in the frost "
+            "cannot be put down to the frost"
         )
     if not (np.isfinite(d_cold).all() and np.isfinite(d_mild).all()):
         failures.append("the runoff holds non-finite values")

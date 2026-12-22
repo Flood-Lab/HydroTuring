@@ -151,8 +151,43 @@ def test_a_gain_cancelled_by_a_later_loss_is_still_a_leak(probe, cases, limits):
         return q
 
     result = _score(probe, cases, limits, cancelling)
+    assert result.status == CRIT_FAIL
     assert _clauses(result, limits) == {"held"}
     assert result.value == pytest.approx(0.20, abs=1e-6)
+
+
+def test_water_that_leaves_before_it_falls_is_a_leak(probe, cases, limits):
+    first, _ = _stretch(cases)
+
+    def foreseeing(case):
+        q = _ideal(case)
+        if case is cases["cold_added"]:
+            q[first - 5] += 30.0
+        return q
+
+    result = _score(probe, cases, limits, foreseeing)
+    assert result.status == CRIT_FAIL
+    assert _clauses(result, limits) == {"held"}
+    assert result.value == pytest.approx(0.20, abs=1e-6)
+
+
+@pytest.mark.parametrize("rate", [0.006, 0.02])
+def test_an_honest_pack_above_a_slow_store_passes(probe, cases, limits, rate):
+    """The river may answer slowly, as long as the air decides when it starts."""
+
+    def slow(case):
+        out, pack, store = [], 0.0, 60.0
+        for p, t in zip(case.forcing["pr"], case.forcing["tas"]):
+            melt = min(pack, 3.2 * max(t, 0.0))
+            rain = p if t >= 0 else 0.0
+            pack += p - rain - melt
+            store += 0.6 * (rain + melt)
+            out.append(rate * store)
+            store -= out[-1]
+        return np.array(out)
+
+    result = _score(probe, cases, limits, slow)
+    assert result.status == CRIT_PASS, result.message
 
 
 def test_snow_that_never_comes_out_breaks_only_the_release(probe, cases, limits):
@@ -171,7 +206,7 @@ def test_a_pure_lag_breaks_only_the_mild_clause(probe, cases, limits):
     result = _score(probe, cases, limits, lag)
     assert result.status == CRIT_FAIL
     assert _clauses(result, limits) == {"mild"}
-    assert "the frost is not what holds it" in result.message
+    assert "cannot be put down to the frost" in result.message
 
 
 def test_a_slow_store_that_never_reads_the_air_fails(probe, cases, limits):
@@ -213,6 +248,7 @@ def test_one_non_finite_value_fails(probe, cases, limits, variant, bad):
         ({"notes": {"snw": "identically zero; the model has no snow module"}}, True),
         ({"zero_stores": {"canopy": "none"}}, False),
         ({"notes": {"snw": "zero in this climate"}}, False),
+        ({"notes": {"snw": "no snowfall in this record"}}, False),
         ({"notes": "a free-text note about no snow"}, False),
     ],
 )

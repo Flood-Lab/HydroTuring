@@ -38,7 +38,7 @@ case:
   variants: [cold, cold_added, mild, mild_added]
 
 criteria:
-  # Limits set on seeds 0-199 and confirmed on 2000-2199; see the README.
+  # Where the limits come from is in the README.
   # min_mild_response has to stay above max_leak: a model that never reads the
   # air answers both pairs alike, and so cannot meet both.
   - frozen_pulse:
@@ -46,7 +46,7 @@ criteria:
       mild: [mild, mild_added]
       max_leak: 0.05
       min_release: 0.20
-      min_mild_response: 0.30
+      min_mild_response: 0.10
 
   # No rain-runoff correlation here: in a year whose flood is melt it is
   # honestly negative. frozen_pulse measures the response itself.
