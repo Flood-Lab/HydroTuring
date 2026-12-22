@@ -1,5 +1,5 @@
 id: mass/frozen-storage-hold
-title: Snow that falls in hard frost waits for the thaw
+title: Snow that falls in hard frost waits until the frost lets go
 law: mass
 track: synthetic
 version: 1
@@ -14,7 +14,8 @@ description: >
   The fate of a known extra depth of precipitation, read from runoff alone.
   150 mm is added inside a spell of 65 to 80 days, once with the air at -8 C
   or colder and once at +4 C, demand unchanged. In the frost the river may not
-  notice it before the thaw and must notice it after; in the mild air it must
+  notice it before the spell ends and must notice it by the end of the water
+  year; in the mild air it must
   notice within the same days. A model whose direct runoff ignores the phase
   of the precipitation closes its budget, delays its melt and still leaks a
   share of every snowfall into a frozen river.
@@ -32,7 +33,7 @@ case:
   spinup_days: 365
   max_output_mb: 2.0
   max_runtime_s: 300
-  # Spell, thaw and the rest of the water year all have to be there.
+  # Spell, melt and the rest of the water year all have to be there.
   min_window_days: 365
   variants: [cold, cold_added, mild, mild_added]
 
@@ -58,6 +59,8 @@ baselines:
   must_fail:
     # A tenth of every fall is in the river the same day, snow included.
     reference_cold_leak: frozen_pulse
+    # Stores and melts by the date: right in the frost, wrong in mild air.
+    reference_calendar_melt: frozen_pulse
     # Never reads the forcing, so the added water never comes out.
     reference_climatology: frozen_pulse
     # Passes all precipitation straight to the ground.

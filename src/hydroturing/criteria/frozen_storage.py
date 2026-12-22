@@ -3,7 +3,7 @@
 A model that reports runoff alone has no snowpack to audit, so the pack's own
 budget cannot be asked of it. What can be asked is what happens to a known
 extra depth of precipitation. Add it under sustained freezing and the river may
-not notice; let the air thaw and the river must; add the same depth to the same
+not notice; once the frost is over the river must; add the same depth to the same
 days in mild air and the river must notice at once. All three are shares of the
 prescribed added depth, so no denominator can approach zero.
 """
@@ -43,7 +43,7 @@ def _same(a, b) -> bool:
 def frozen_pulse(
     runs: dict[str, RunResult], probe: ProbeSpec, params: dict
 ) -> CriterionResult:
-    """Precipitation added in hard frost is held, then released by the thaw.
+    """Precipitation added in hard frost is held, then released.
 
     `cold` and `mild` each name a [base, added] pair of variants. The stretches
     are read off the forcing: the added water is the precipitation difference
@@ -58,6 +58,11 @@ def frozen_pulse(
     - warm-state responsiveness: the mild pair's runoff difference over the
       same frost stretch is at least `min_mild_response` of it. Without this a
       slow store, a pure lag or a calendar passes as holding.
+
+    The end of the spell is not yet the thaw: the air may stay below freezing
+    for weeks more. Nothing is asked of those weeks except that the water is
+    out by the end of the record, because near freezing a basin with height or
+    a day's range can honestly melt a little.
 
     There is no ceiling on the release: added water can push out water that was
     already stored. A model that declares it has no snow store is N/A.
@@ -100,10 +105,10 @@ def frozen_pulse(
     spell = np.flatnonzero(np.abs(cold_air - mild_air) > _ATOL)
     if not len(rows) or extra.min() < -_ATOL or not len(spell):
         raise ValueError("the case must add precipitation, and must cool one stretch of it")
-    first, thaw = int(rows[0]), int(spell[-1]) + 1
-    if not (spell[0] <= first and rows[-1] < thaw < len(extra)):
-        raise ValueError("the added precipitation must fall inside the spell, and a thaw must follow")
-    if cold_air[first:thaw].max() >= freezing or mild_air[first:thaw].min() <= freezing:
+    first, stop = int(rows[0]), int(spell[-1]) + 1
+    if not (spell[0] <= first and rows[-1] < stop < len(extra)):
+        raise ValueError("the added precipitation must fall inside the spell, and the record must go on after it")
+    if cold_air[first:stop].max() >= freezing or mild_air[first:stop].min() <= freezing:
         raise ValueError("the cold spell must stay below freezing and the mild one above it")
 
     if any(_declares_no_snow(runs[n]) for n in windows):
@@ -118,20 +123,20 @@ def frozen_pulse(
 
     d_cold = difference(cold, cold_added)
     d_mild = difference(mild, mild_added)
-    leak = float(np.abs(d_cold[first:thaw]).sum())
-    release = float(d_cold[thaw:].sum())
-    response = float(d_mild[first:thaw].sum())
+    leak = float(np.abs(d_cold[first:stop]).sum())
+    release = float(d_cold[stop:].sum())
+    response = float(d_mild[first:stop].sum())
 
     # Written as `not (x <= limit)` so that a non-finite value fails.
     failures = []
     if not leak <= max_leak:
         failures.append(
             f"{leak:.1%} of the {added:.0f} mm added in hard frost moved the runoff "
-            f"before the thaw (limit {max_leak:.0%})"
+            f"before the spell ended (limit {max_leak:.0%})"
         )
     if not release >= min_release:
         failures.append(
-            f"only {release:.1%} of it reached the runoff after the thaw "
+            f"only {release:.1%} of it reached the runoff after the spell "
             f"(at least {min_release:.0%} expected)"
         )
     if not response >= min_mild:
@@ -152,12 +157,12 @@ def frozen_pulse(
             "; ".join(failures)
             if failures
             else f"of {added:.0f} mm added in hard frost {leak:.1%} moved the runoff before "
-            f"the thaw and {release:.0%} ran off after it; in mild air {response:.0%} ran "
+            f"the spell ended and {release:.0%} ran off after it; in mild air {response:.0%} ran "
             "off over the same days"
         ),
         diagnostics={
             "added_mm": added,
-            "frost_days": thaw - first,
+            "frost_days": stop - first,
             "leak": leak,
             "release": release,
             "mild_response": response,
