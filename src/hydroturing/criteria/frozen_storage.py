@@ -1,0 +1,165 @@
+"""Water that falls in hard frost waits, and leaves when the frost does.
+
+A model that reports runoff alone has no snowpack to audit, so the pack's own
+budget cannot be asked of it. What can be asked is what happens to a known
+extra depth of precipitation. Add it under sustained freezing and the river may
+not notice; let the air thaw and the river must; add the same depth to the same
+days in mild air and the river must notice at once. All three are shares of the
+prescribed added depth, so no denominator can approach zero.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from hydroturing.criteria.base import (
+    FAIL,
+    PASS,
+    CriterionIncompatibleError,
+    CriterionResult,
+    criterion,
+    make_window,
+)
+from hydroturing.protocol import RunResult
+from hydroturing.spec import ProbeSpec
+
+_ATOL = 1e-9
+
+
+def _declares_no_snow(run: RunResult) -> bool:
+    """True when run.json lists `snw` under `zero_stores`.
+
+    Snow that is merely zero, or not reported, is not a declaration.
+    """
+    zero = run.meta.get("zero_stores") if isinstance(run.meta, dict) else None
+    return isinstance(zero, (dict, list, tuple, set)) and "snw" in zero
+
+
+def _same(a, b) -> bool:
+    return np.allclose(np.asarray(a, float), np.asarray(b, float), rtol=0, atol=_ATOL)
+
+
+@criterion("frozen_pulse", paired=True)
+def frozen_pulse(
+    runs: dict[str, RunResult], probe: ProbeSpec, params: dict
+) -> CriterionResult:
+    """Precipitation added in hard frost is held, then released by the thaw.
+
+    `cold` and `mild` each name a [base, added] pair of variants. The stretches
+    are read off the forcing: the added water is the precipitation difference
+    within a pair, the spell is where the two bases' air differs, and the frost
+    stretch runs from the first added day to the last day of the spell.
+
+    - held: the summed absolute runoff difference of the cold pair over the
+      frost stretch is at most `max_leak` of the added water. Absolute, so an
+      early gain cannot be cancelled by a later loss.
+    - released: the cold pair's runoff difference after the spell, to the end
+      of the record, is at least `min_release` of it.
+    - warm-state responsiveness: the mild pair's runoff difference over the
+      same frost stretch is at least `min_mild_response` of it. Without this a
+      slow store, a pure lag or a calendar passes as holding.
+
+    There is no ceiling on the release: added water can push out water that was
+    already stored. A model that declares it has no snow store is N/A.
+    """
+    names = {}
+    for key in ("cold", "mild"):
+        pair = params.get(key)
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise ValueError(f"'{key}' must name a [base, added] pair of variants")
+        for name in pair:
+            if name not in runs:
+                raise ValueError(
+                    f"variant '{name}' is not one of this probe's variants ({sorted(runs)})"
+                )
+        names[key] = [str(n) for n in pair]
+    max_leak = float(params["max_leak"])
+    min_release = float(params["min_release"])
+    min_mild = float(params["min_mild_response"])
+    freezing = float(params.get("freezing_degC", 0.0))
+
+    windows = {n: make_window(runs[n], probe) for pair in names.values() for n in pair}
+    f = {n: w.forcing for n, w in windows.items()}
+    (cold, cold_added), (mild, mild_added) = names["cold"], names["mild"]
+
+    for n in (cold_added, mild, mild_added):
+        if not _same(f[cold]["pet"], f[n]["pet"]):
+            raise ValueError(f"'pet' differs between '{cold}' and '{n}'")
+    for base, more in names.values():
+        if not _same(f[base]["tas"], f[more]["tas"]):
+            raise ValueError(f"'tas' differs between '{base}' and '{more}'")
+    if not (_same(f[cold]["pr"], f[mild]["pr"]) and _same(f[cold_added]["pr"], f[mild_added]["pr"])):
+        raise ValueError("the cold and the mild pair must carry the same precipitation")
+
+    dt = windows[cold].dt_days
+    extra = (f[cold_added]["pr"] - f[cold]["pr"]).to_numpy(dtype=float) * dt
+    added = float(extra.sum())
+    rows = np.flatnonzero(np.abs(extra) > _ATOL)
+    cold_air = f[cold]["tas"].to_numpy(dtype=float)
+    mild_air = f[mild]["tas"].to_numpy(dtype=float)
+    spell = np.flatnonzero(np.abs(cold_air - mild_air) > _ATOL)
+    if not len(rows) or extra.min() < -_ATOL or not len(spell):
+        raise ValueError("the case must add precipitation, and must cool one stretch of it")
+    first, thaw = int(rows[0]), int(spell[-1]) + 1
+    if not (spell[0] <= first and rows[-1] < thaw < len(extra)):
+        raise ValueError("the added precipitation must fall inside the spell, and a thaw must follow")
+    if cold_air[first:thaw].max() >= freezing or mild_air[first:thaw].min() <= freezing:
+        raise ValueError("the cold spell must stay below freezing and the mild one above it")
+
+    if any(_declares_no_snow(runs[n]) for n in windows):
+        raise CriterionIncompatibleError(
+            "the model declares it has no snow store (snw under zero_stores), so it "
+            "has nothing to hold frozen water in"
+        )
+
+    def difference(base: str, more: str) -> np.ndarray:
+        a, b = (windows[n].volume(windows[n].table["mrro"]) for n in (base, more))
+        return (b - a) / added
+
+    d_cold = difference(cold, cold_added)
+    d_mild = difference(mild, mild_added)
+    leak = float(np.abs(d_cold[first:thaw]).sum())
+    release = float(d_cold[thaw:].sum())
+    response = float(d_mild[first:thaw].sum())
+
+    # Written as `not (x <= limit)` so that a non-finite value fails.
+    failures = []
+    if not leak <= max_leak:
+        failures.append(
+            f"{leak:.1%} of the {added:.0f} mm added in hard frost moved the runoff "
+            f"before the thaw (limit {max_leak:.0%})"
+        )
+    if not release >= min_release:
+        failures.append(
+            f"only {release:.1%} of it reached the runoff after the thaw "
+            f"(at least {min_release:.0%} expected)"
+        )
+    if not response >= min_mild:
+        failures.append(
+            f"in mild air only {response:.1%} of the same water reached the runoff over "
+            f"the same days (at least {min_mild:.0%} expected), so the frost is not what "
+            "holds it"
+        )
+    if not (np.isfinite(d_cold).all() and np.isfinite(d_mild).all()):
+        failures.append("the runoff holds non-finite values")
+
+    return CriterionResult(
+        name="frozen_pulse",
+        status=FAIL if failures else PASS,
+        value=leak,
+        threshold=max_leak,
+        message=(
+            "; ".join(failures)
+            if failures
+            else f"of {added:.0f} mm added in hard frost {leak:.1%} moved the runoff before "
+            f"the thaw and {release:.0%} ran off after it; in mild air {response:.0%} ran "
+            "off over the same days"
+        ),
+        diagnostics={
+            "added_mm": added,
+            "frost_days": thaw - first,
+            "leak": leak,
+            "release": release,
+            "mild_response": response,
+        },
+    )

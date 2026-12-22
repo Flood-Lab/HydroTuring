@@ -98,6 +98,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_streamflow_only",
     "reference_fixed_step",
     "reference_anticipating",
+    "reference_cold_leak",
     "reference_climatology",
     "reference_saturating",
     "reference_restless",
