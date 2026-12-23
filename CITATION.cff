@@ -127,6 +127,10 @@ authors:
   - given-names: Junhao
     family-names: Chen
     affiliation: SIGS, Tsinghua University, Shenzhen
+  - given-names: Dalei
+    family-names: Hao
+    affiliation: School of Resource and Environmental Sciences, Wuhan University, Wuhan, China
+    orcid: "https://orcid.org/0000-0003-3497-9774"
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0

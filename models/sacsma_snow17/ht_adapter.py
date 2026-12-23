@@ -44,7 +44,7 @@ from pathlib import Path
 
 from sacsma_snow17 import SacState, SnowState, gamma_uh, sac1, sac_storage, snow17
 
-COLUMNS = ["time", "pr", "snm", "evspsbl", "mrro", "dis", "gwex", "mrso", "snw", "canopy", "gw", "channel", "stage"]
+COLUMNS = ["time", "pr", "prra", "snm", "evspsbl", "mrro", "dis", "gwex", "mrso", "snw", "canopy", "gw", "channel", "stage"]
 MODEL = {"name": "sacsma_snow17", "version": "1.1.0"}
 STEP_HOURS = {"PT1D": 24, "PT1H": 1}
 
@@ -164,7 +164,7 @@ def simulate(forcing: list[dict], static: dict, timestep: str) -> tuple[list[dic
         pcp = pr_rate * dt_days
         pet = pet_rate * dt_days
 
-        raim, _snowfall = snow17(hours, when.year, when.month, when.day, pcp, tas, lat, snow, pa, ADC, snow_state)
+        raim, snowfall = snow17(hours, when.year, when.month, when.day, pcp, tas, lat, snow, pa, ADC, snow_state)
         fluxes = sac1(dt_days, raim, pet, sac, sac_state)
 
         # The human term: the prescribed withdrawal (`abstr`, mm/day net of
@@ -198,6 +198,7 @@ def simulate(forcing: list[dict], static: dict, timestep: str) -> tuple[list[dic
         rows.append({
             "time": step["time"],
             "pr": pr_rate,
+            "prra": (pcp - snowfall) / dt_days,
             "evspsbl": fluxes["tet"] / dt_days,
             "snm": raim / dt_days,
             "mrro": routed / dt_days,

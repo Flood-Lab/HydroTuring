@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-COLUMNS = ["time", "pr", "snm", "evspsbl", "mrro", "dis", "gwex", "mrso", "snw", "canopy", "channel", "stage"]
+COLUMNS = ["time", "pr", "prra", "snm", "evspsbl", "mrro", "dis", "gwex", "mrso", "snw", "canopy", "channel", "stage"]
 
 MODEL = {"name": "reference_bucket", "version": "1.1.0"}
 
@@ -164,6 +164,7 @@ def simulate(forcing, static, dt_days=1.0):
         rows.append({
             "time": step["time"],
             "pr": pr_rate,
+            "prra": rain / dt_days,
             "evspsbl": (canopy_evap + soil_evap) / dt_days,
             "snm": water_in / dt_days,
             "mrro": runoff,
