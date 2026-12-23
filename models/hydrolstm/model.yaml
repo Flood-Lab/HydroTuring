@@ -1,5 +1,5 @@
 name: hydrolstm
-version: "0.1.0-local.1"
+version: "0.1.0-local.2"
 description: >
   Deterministic adapter of de la Fuente et al.'s single-catchment HydroLSTM.
   Pinned to the upstream source revision and zero-based member 6. Reports

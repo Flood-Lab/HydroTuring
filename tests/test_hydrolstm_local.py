@@ -124,33 +124,53 @@ def test_area_is_required(tmp_path):
         adapter.simulate(make_forcing(), {}, p)
 
 
-def test_io_request_writes_correct_schema(tmp_path, monkeypatch):
+@pytest.mark.parametrize("timestep", ["PT1D", "PT1H", "PT5M"])
+def test_io_request_writes_correct_schema(tmp_path, monkeypatch, timestep):
     assets = write_fake_assets(tmp_path)
     monkeypatch.setattr(adapter, "ASSET_DIR", assets)
     io_dir = tmp_path / "io"
     (io_dir / "input").mkdir(parents=True)
     (io_dir / "output").mkdir()
+    from datetime import datetime, timedelta
     forcing = make_forcing(n=50, pulse_at=33)
+    start = datetime(2001, 1, 1)
+    step = timedelta(days=1) if timestep == "PT1D" else timedelta(hours=1)
+    for i, row in enumerate(forcing):
+        row["time"] = (start + i * step).isoformat()
     with (io_dir / "input/forcing.csv").open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=["time", "pr", "tas", "pet"])
         writer.writeheader()
         writer.writerows(forcing)
     (io_dir / "input/static.json").write_text('{"area_km2": 250.0}')
     request = {
-        "timestep": "PT1D", "n_steps": len(forcing),
+        "timestep": timestep, "n_steps": len(forcing),
         "request": {"fluxes": ["mrro", "dis"], "states": []},
         "input": {"forcing": "input/forcing.csv", "static": "input/static.json"},
         "output": {"table": "output/result.csv", "run": "output/run.json"},
     }
     (io_dir / "request.json").write_text(json.dumps(request))
     monkeypatch.setattr("sys.argv", ["ht_adapter.py", "--request", str(io_dir / "request.json")])
+    if timestep == "PT5M":
+        with pytest.raises(ValueError, match="Unsupported HydroLSTM evaluation timestep"):
+            adapter.main()
+        assert not (io_dir / "output/result.csv").exists()
+        return
     assert adapter.main() == 0
     with (io_dir / "output/result.csv").open(newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert len(rows) == 50 and set(rows[0]) == {"time", "mrro", "dis"}
+    assert [row["time"] for row in rows] == [row["time"] for row in forcing]
     report = json.loads((io_dir / "output/run.json").read_text())
     assert report["status"] == "ok" and report["n_steps"] == 50
     assert report["notes"]["member_index_zero_based"] == 6
+    assert report["notes"]["native_timestep"] == "PT1D"
+    assert report["notes"]["request_timestep"] == timestep
+    assert report["notes"]["input_resampling"] == "none"
+    expected_mode = (
+        "native" if timestep == "PT1D"
+        else "non_native_resolution_stress_test"
+    )
+    assert report["notes"]["evaluation_mode"] == expected_mode
 
 
 def test_manifest_has_only_genuine_outputs():

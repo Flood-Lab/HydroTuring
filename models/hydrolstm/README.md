@@ -11,11 +11,12 @@
 
 ## What model predictions mean
 
-- Daily (`PT1D`) inputs: HydroTuring `pr` (precipitation, mm/day) and `pet` (potential ET, mm/day), in that order as 33 precipitation lags and 33 PET lags.
+- Native daily (`PT1D`) inputs: HydroTuring `pr` (precipitation, mm/day) and `pet` (potential ET, mm/day), in that order as 33 precipitation lags and 33 PET lags.
 - Output: `mrro` (model-predicted runoff depth, mm/day). `dis = mrro * area_km2 * 1000 / 86400` (m³/s). Catchment `area_km2` is **only** used in this conversion; the recurrent prediction does not use it.
 - **Not produced:** evaporation, soil water, snow water, canopy water, groundwater storage, or independently modeled water-budget states. Do not fabricate these: conservation probes requiring them must remain `N/A (INCOMPLETE)`.
 - Fixed normalization: training-period statistics from 1980-10-01 through 2000-09-30, computed from pinned CAMELS/USGS source files; no test-period data are included in normalization.
-- Chronological recurrence and determinism: one forward pass per supplied record; hidden/cell states initialized to zero at start of request; no output clipping. First 32 pre-record lags are raw-zero padded (adapter integration convention, not an upstream training claim); the scored probes include a spinup year.
+- Chronological recurrence and determinism: one forward pass per supplied record; hidden/cell states initialized to zero at start of request; no output clipping. First 32 pre-record lags are raw-zero padded (adapter integration convention, not an upstream training claim); spin-up duration depends on the probe configuration.
+- Non-native hourly (`PT1H`) requests are accepted for resolution-invariance stress testing only. Each supplied row is processed without resampling or parameter scaling. The pretrained recurrence and normalization remain unchanged. This does not establish hourly predictive validity.
 - Negative predicted runoff is preserved in `mrro` and consequently `dis`, so model behavior is not silently repaired.
 
 ## How build provenance works
@@ -43,9 +44,87 @@ Both the original local-asset implementation and the updated clean-build candida
 | `mass/response-nonnegativity` | FAIL (VIOLATION), seed `1206524823` | Native worst differential runoff decrease 1.755555 mm/day after adding 120 mm rain; allowed 0.12 mm/day. Reproduced with updated Docker build. |
 | `mass/dry-down` | FAIL (VIOLATION), seed `186927550` | Native minimum runoff −0.565880 mm/day and 7-day block rise 0.561917 against permitted 0.02 |
 
-Each VIOLATION was reproduced using native PyTorch and the **same official HydroTuring forcing**; it was not introduced by the NumPy/Docker adapter under the stated numerical tolerance. These are results for *this selected checkpoint under these synthetic scenarios*, not general statements about all HydroLSTM checkpoints or catchments. Daily impulse monotonicity is a benchmark criterion rather than a full conservation proof. The benchmark results do **not** establish physical validity or invalidity of the HydroLSTM family.
+Each VIOLATION reported in the 2026-12-03 results was reproduced using native PyTorch and the **same official HydroTuring forcing**; it was not introduced by the NumPy/Docker adapter under the stated numerical tolerance. These are results for *this selected checkpoint under these synthetic scenarios*, not general statements about all HydroLSTM checkpoints or catchments. Daily impulse monotonicity is a benchmark criterion rather than a full conservation proof. The benchmark results do **not** establish physical validity or invalidity of the HydroLSTM family.
 
 Machine-readable evidence resides outside the Git checkout under `HydroLSTM-Issue211-Preflight/evidence/` and is not included in this candidate; verified JSON can be attached in a later reviewer-approved PR without the model weights or raw hydrologic data.
+
+## Temporal resolution compatibility verification (2026-12-23)
+
+The original adapter rejected non-native hourly requests,
+preventing scientific evaluation by the resolution-invariance probe.
+The corrected adapter accepts PT1H for stress testing while retaining
+PT1D as its native timestep.
+
+### Regression and numerical verification
+
+| Check | Observed result |
+| --- | --- |
+| Original adapter unit tests | 12/12 passed |
+| RED regression | 12 passed, 1 expected hourly failure |
+| GREEN adapter and build tests | 18/18 passed |
+| Docker rebuild | Successful |
+| Native upstream vs local adapter, control | 1095 rows, max abs diff 9.209065798e-6 mm/day |
+| Native upstream vs local adapter, pulse | 1095 rows, max abs diff 9.209065798e-6 mm/day |
+
+### Resolution-invariance results
+
+| Seed | Normalized runoff deviation | Verdict |
+| --- | ---: | --- |
+| 1206524823 (controlled reproduction) | 39.1542% | FAIL (VIOLATION) |
+| 746687816 (gate) | 29.1730% | FAIL (VIOLATION) |
+| 1253639930 (gate) | 39.7066% | FAIL (VIOLATION) |
+| 1760592044 (gate) | 22.8483% | FAIL (VIOLATION) |
+
+All three official gate seeds completed without execution errors.
+All exceeded the 10% resolution-invariance tolerance and passed
+the non-degenerate criterion.
+
+The observed deviation is the absolute difference in integrated
+runoff between temporal resolutions, normalized by total
+precipitation. It is not a general mass-conservation verdict.
+
+These results characterize member 6 under the tested synthetic
+forcing scenarios. They do not establish hourly predictive
+accuracy or generalize to the full HydroLSTM ensemble.
+
+### Final candidate verification (0.1.0-local.2)
+
+- Adapter and build regression tests: 18/18 passed.
+- HydroTuring suite validation: 40 probes and 125 models.
+- Three-way numerical parity: upstream PyTorch, local NumPy adapter,
+  and Docker CLI runtime.
+- Control and +40 mm rainfall pulse: 1095 daily rows per scenario.
+- Maximum upstream-to-Docker absolute difference:
+  9.209065798e-6 mm/day in both scenarios.
+- Maximum local-to-Docker runoff difference: 0.0 mm/day.
+- Numerical tolerances: atol=2e-4 mm/day, rtol=1e-5.
+- Timestamp alignment, output length, and discharge conversion passed.
+- Docker inference executed without network access.
+
+The final candidate reproduced all three official resolution-invariance
+gate-seed criterion values from 0.1.0-local.1 exactly:
+
+| Gate seed | Normalized runoff deviation | Verdict |
+| --- | ---: | --- |
+| 746687816 | 29.1730% | FAIL (VIOLATION) |
+| 1253639930 | 39.7066% | FAIL (VIOLATION) |
+| 1760592044 | 22.8483% | FAIL (VIOLATION) |
+
+All three seeds completed without execution errors and passed the
+non-degenerate criterion. The resolution-invariance tolerance remains 10%.
+
+Local evidence files:
+
+- native_docker_parity_local2.json
+- resolution_gate_local2.json
+
+These results verify native daily numerical fidelity and reproducibility
+of the reported resolution-stress criterion values for member 6.
+They do not establish hourly predictive validity, general mass
+conservation, or ensemble-wide physical consistency.
+
+Independent CI verification and pretrained-weight redistribution
+licensing remain unresolved.
 
 ## Instructions for local reviewer
 

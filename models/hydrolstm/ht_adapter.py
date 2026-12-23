@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL = {"name": "hydrolstm", "version": "0.1.0-local.1"}
+MODEL = {"name": "hydrolstm", "version": "0.1.0-local.2"}
 COLUMNS = ["time", "mrro", "dis"]
 ASSET_DIR = Path(__file__).resolve().parent / "local_assets"
 MEMBER_INDEX = 6
@@ -142,8 +142,12 @@ def main() -> int:
     args = parser.parse_args()
     request_path = Path(args.request).resolve()
     request = json.loads(request_path.read_text(encoding="utf-8"))
-    if request.get("timestep") != "PT1D":
-        raise ValueError("HydroLSTM checkpoint is daily-only (PT1D)")
+    timestep = request.get("timestep")
+    if timestep not in ("PT1D", "PT1H"):
+        raise ValueError(f"Unsupported HydroLSTM evaluation timestep: {timestep!r}")
+    # PT1H is accepted for non-native resolution stress testing.
+    # Preserve the trained recurrence and forcing rates without
+    # resampling, parameter scaling, or claims of hourly validity.
     if set(request["request"]["fluxes"]) != {"mrro", "dis"} or request["request"]["states"]:
         raise ValueError("Requested outputs do not match HydroLSTM manifest")
     io_dir = request_path.parent
@@ -171,6 +175,13 @@ def main() -> int:
             "normalization": "training-only 1980-10-01 through 2000-09-30",
             "recurrent_initial_state": "zeros per adapter invocation",
             "prediction_clipping": "none",
+            "native_timestep": "PT1D",
+            "request_timestep": timestep,
+            "evaluation_mode": (
+                "native" if timestep == "PT1D"
+                else "non_native_resolution_stress_test"
+            ),
+            "input_resampling": "none",
             "outputs": "mrro mm/day; dis m3/s = mrro*area_km2*1000/86400",
         }
     }, indent=2), encoding="utf-8")
