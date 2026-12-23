@@ -39,6 +39,7 @@ long.
 | `mass/interception-response` | Yuanhang Liu (Independent Researcher) |
 | `mass/extreme-event-closure` | Taiqi Lian (Laboratory of Catchment Hydrology and Geomorphology, École Polytechnique Fédérale de Lausanne (EPFL), 1951 Sion, Switzerland) |
 | `mass/snowpack-mass-closure` | Jinlong Hu (State Key Laboratory of Earth Surface Processes and Disaster Risk Reduction, Faculty of Geographical Science, Beijing Normal University, Beijing, China) |
+| `mass/rain-on-snow-warming` | Dalei Hao (School of Resource and Environmental Sciences, Wuhan University, Wuhan, China) |
 | `mass/gw-sw-exchange-consistency` | Yaji Wang (University of Illinois Urbana-Champaign) |
 | `mass/routing-network-closure` | Jiao Wang (University of California Davis) |
 | `energy/pet-consistency` | Zhi Li (CU Boulder) |

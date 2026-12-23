@@ -133,6 +133,14 @@ sublimation and snow-water storage. Catches snowpack-internal leakage that
 can remain hidden in a whole-catchment water balance.
 Contributed by Jinlong Hu (BNU).
 
+### `mass/rain-on-snow-warming` &middot; **merged**
+Replays a seven-day rain-on-snow event at +1, +3 and +5 K with daily
+precipitation fixed. Each warmer run must start the storm with less snow
+than the control and still have snow on the ground. The probe checks
+storm rainfall when reported and closes the snow budget separately during
+accumulation, the storm and recovery. Event runoff can change either way.
+Contributed by Dalei Hao (Wuhan University).
+
 ### `mass/multi-decadal-drift` &middot; **merged**
 Fifty years of repeated warm weather expose a runoff reporting deficit hidden
 in accumulating storage: the budget closes, but physical capacity or repeated

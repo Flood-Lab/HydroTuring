@@ -127,6 +127,7 @@ are welcome too.
 | [`mass/human-abstraction`](probes/mass/human-abstraction) | mass | A prescribed net irrigation withdrawal must leave the budget: the same weather run with and without it, and the difference must account for exactly the abstracted volume. | `reference_abstraction_blind`, `reference_leaky` |
 | [`mass/interception-response`](probes/mass/interception-response) | mass | The same three-year weather with canopy capacity 2 mm and 10 mm: a larger canopy must not raise runoff or lower evaporation, the paired budget must account for the difference, and the evaporation response must exist. | `reference_interception_blind`, `reference_interception_wetter`, `reference_interception_drier`, `reference_interception_leaky` |
 | [`mass/snowpack-mass-closure`](probes/mass/snowpack-mass-closure) | mass | Does the internal snowpack water balance close across accumulation, storage and melt without stage cancellation? | `reference_snow_bypass`, `reference_snowless` |
+| [`mass/rain-on-snow-warming`](probes/mass/rain-on-snow-warming) | mass | At fixed precipitation, does warming leave less snow before a rain-on-snow event and at least as much rain during it? | `reference_snow_bypass`, `reference_snowless` |
 | [`mass/aquifer-recharge-ordering`](probes/mass/aquifer-recharge-ordering) | mass | A direct recharge pulse into a passive aquifer can never lower its storage or turn its exchange away from the river; the paired budget arm largely restates `groundwater_balance`, so the independent content is the ordering. | `reference_recharge_blind`, `reference_recharge_overshoot` |
 | [`mass/aquifer-equilibrium-bounds`](probes/mass/aquifer-equilibrium-bounds) | mass | A source-free confined aquifer stays inside the storage envelope set by its initial head, prescribed river head and supplied storativity, even when its own water ledger closes. | `reference_amplified_river_head`, `reference_inflated_aquifer_storage` |
 | [`mass/groundwater-datum-invariance`](probes/mass/groundwater-datum-invariance) | mass | A common vertical datum shift leaves the groundwater exchange trajectory unchanged. | `reference_datum_dependent`, `reference_zero_exchange` |
@@ -237,7 +238,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `mizuroute` | – | – | 1 / 1 | 1 / 1 |
 | `flex_lumped` | 20 / 20 | 1 / 1 | 5 / 5 | 26 / 26 |
 | `flex_topo` | 20 / 20 | 1 / 1 | 4 / 4 | 25 / 25 |
-| `sacsma_snow17` | 20 / 20 | 1 / 1 | 4 / 4 | 25 / 25 |
+| `sacsma_snow17` | 21 / 21 | 1 / 1 | 4 / 4 | 26 / 26 |
 
 </details>
 <!-- /law-numbers -->
@@ -299,7 +300,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_zero_exchange` | broken | frozen aquifer reporting no exchange | caught by `datum_flux_invariance` |
 | [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 26 of 26 |
 | [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 25 of 25 |
-| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 25 of 25 |
+| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 26 of 26 |
 | `reference_coupled` | exact | the bucket with snow sublimation and a surface energy budget: every kilogram converted at the latent heat of the phase it actually underwent | must pass every criterion of the three energy-flux probes; supports daily and hourly steps |
 | `reference_snow_energy` | exact | an energy-balance snowpack: melt bought with `max(0, Rn - H - LE - G) / lambda_f`, liquid held in the pore space and reported as `lwsnl`, cold content carried as an energy deficit and reported as `csnow` | must pass every criterion of `energy/snowmelt-energy-water`; supports daily and hourly steps |
 | `reference_degree_day` | broken | the same snowpack melted on air temperature through a degree-day factor, with a surface energy budget that closes around its evaporation alone, so nothing charges the fusion | caught by `melt_energy` |
@@ -337,7 +338,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_overshooting` | broken | a derivative term sharpens its hydrograph, so an added storm lowers later flow | caught by `response_nonnegativity` |
 | `reference_sublimating` | broken | loses 40% of every snowfall to an unreported sublimation | caught by `phase_invariance` |
 | `reference_snow_bypass` | broken | sends 15% of snowfall directly to the soil around the snowpack, preserving the catchment balance while breaking the internal snowpack balance; the 85% it keeps clears the probe's peak-fraction floor, so `closure` is the only criterion it trips | caught by `closure` |
-| `reference_snowless` | broken | stores no snow and passes all precipitation through the snow module | caught by `snowpack_response` |
+| `reference_snowless` | broken | stores no snow and passes all precipitation through the snow module | caught by `snowpack_response` and `rain_on_snow_response` |
 | `reference_thirsty` | broken | evaporates a fixed share of its soil store, never reading demand; conserves water exactly | caught by `demand_consistency` |
 | `reference_driven_exchange` | exact | a boundary exchange driven by the prescribed external head against a constant catchment head, so it answers the head raised or lowered with a sustained flux; a positive control for `mass/exchange-response` | must pass `mass/exchange-response` |
 | `reference_evolving_exchange` | exact | the same boundary against a catchment head that moves, `S dh/dt = C (H − h)` with a five-day time constant, so it is in equilibrium when scoring begins and answers a shift with the water that lifts its own head and little more; the positive control that fails if the shift begins during spinup, and the one the response floor is calibrated against | must pass `mass/exchange-response` |
