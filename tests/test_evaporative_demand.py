@@ -1,0 +1,155 @@
+"""Evaporative demand response: paired forcing counterfactual tests."""
+
+import pytest
+import pandas as pd
+
+from hydroturing import registry
+from hydroturing.criteria import get, is_paired
+from hydroturing.harness import run_probe
+from hydroturing.protocol import Case, RunResult
+from hydroturing.seeds import gate_seeds
+
+PROBE = "mass/evaporative-demand-response"
+POSITIVE = ("reference_bucket", "flex_lumped", "flex_topo", "sacsma_snow17")
+NEGATIVE = ("reference_thirsty", "reference_demand_leak")
+
+
+def _probe():
+    return registry.find_probe(PROBE)
+
+
+def _params():
+    return dict(_probe().criteria[0].params)
+
+
+def _forcing(pet_high: float = 4.0, pr_last: float = 1.0) -> pd.DataFrame:
+    return pd.DataFrame({
+        "time": ["2000-01-01", "2000-01-02"],
+        "pr": [0.0, pr_last],
+        "tas": [10.0, 10.0],
+        "pet": [2.0, pet_high],
+    })
+
+
+def _run(pet: float = 4.0, *, et: float = 0.0, mrro: float = 0.0,
+         gwex: float = 0.0, storage: float = 0.0,
+         forcing: pd.DataFrame | None = None) -> RunResult:
+    case = Case(
+        probe_id=PROBE, seed=1,
+        forcing=_forcing(pet) if forcing is None else forcing,
+        static={"soil_capacity_mm": 320.0}, spinup_steps=1, timestep="PT1D",
+    )
+    table = pd.DataFrame({
+        "evspsbl": [0.0, et], "mrro": [0.0, mrro], "gwex": [0.0, gwex],
+        "mrso": [0.0, storage], "snw": [0.0, 0.0], "canopy": [0.0, 0.0],
+    })
+    return RunResult(case=case, table=table, meta={}, wall_seconds=0.0)
+
+
+def _low(**kw):
+    return _run(pet=2.0, **kw)
+
+
+def _high(**kw):
+    return _run(pet=4.0, **kw)
+
+
+def _score(low: RunResult, high: RunResult):
+    return get("evaporative_demand_response")(
+        {"demand_low": low, "demand_high": high}, _probe(), _params())
+
+
+def test_the_criterion_is_paired():
+    assert is_paired("evaporative_demand_response")
+
+
+def test_the_probe_declares_the_pair_and_optional_stores():
+    probe = _probe()
+    assert probe.variants == ("demand_low", "demand_high")
+    assert probe.requires_states == ("mrso",)
+    assert [c.name for c in probe.criteria] == ["evaporative_demand_response"]
+
+
+@pytest.mark.parametrize("model", POSITIVE)
+def test_positive_references_respond_and_close(model):
+    outcome = run_probe(registry.find_model(model), _probe(),
+                        gate_seeds(PROBE, 1))
+    assert outcome.verdict == "PASS", outcome.failing
+
+
+@pytest.mark.parametrize("model", NEGATIVE)
+def test_negative_controls_fail(model):
+    outcome = run_probe(registry.find_model(model), _probe(),
+                        gate_seeds(PROBE, 1))
+    assert outcome.verdict == "FAIL"
+    assert "evaporative_demand_response" in outcome.failing
+
+
+def test_the_controls_trip_the_checks_they_are_built_for():
+    diagnostics = {}
+    for model in NEGATIVE:
+        outcome = run_probe(registry.find_model(model), _probe(),
+                            gate_seeds(PROBE, 1))
+        diagnostics[model] = outcome.criteria[0].diagnostics
+    assert diagnostics["reference_thirsty"]["failing_check"] == "evaporation_response"
+    assert diagnostics["reference_demand_leak"]["failing_check"] == "residual"
+
+
+def test_a_conserving_response_passes():
+    # dpet = 2 mm; dE = 1 mm, dQ = -1 mm, no other term: R = 0 and response = 0.5
+    result = _score(_low(et=0.0, mrro=0.0), _high(et=1.0, mrro=-1.0))
+    assert result.passed, result.message
+    assert result.diagnostics["residual_mm"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["evap_response_share"] == pytest.approx(0.5)
+
+
+def test_a_declared_gwex_is_a_source_in_the_paired_budget():
+    result = _score(_low(et=0.0, gwex=0.0), _high(et=1.0, gwex=1.0))
+    assert result.passed, result.message
+    assert result.diagnostics["residual_mm"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_a_demand_blind_model_fails_the_response_floor():
+    result = _score(_low(et=0.0, mrro=0.0), _high(et=0.0, mrro=0.0))
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "evaporation_response"
+
+
+def test_runoff_rising_with_demand_is_caught():
+    # dE = 1, dQ = +1, storage falls by 2: the budget closes, the direction does not.
+    result = _score(_low(et=0.0, mrro=0.0, storage=0.0),
+                    _high(et=1.0, mrro=1.0, storage=-2.0))
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "runoff_rise"
+
+
+def test_evaporation_falling_with_demand_is_caught():
+    result = _score(_low(et=1.0, mrro=0.0), _high(et=0.0, mrro=1.0))
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "evap_fall"
+
+
+def test_a_non_closing_response_is_caught_by_the_residual():
+    # dE = 2 mm, dQ = 0, no storage: R = 2 mm against the 1 mm allowance.
+    result = _score(_low(et=0.0), _high(et=2.0))
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "residual"
+
+
+def test_the_residual_allowance_uses_the_water_moved():
+    # dE = 25, dQ = -23.7: R = 1.3 mm; allowance = max(5% * 25, 1) = 1.25 mm.
+    result = _score(_low(et=0.0), _high(et=25.0, mrro=-23.7))
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "residual"
+    assert result.diagnostics["residual_allowance_mm"] == pytest.approx(1.25)
+
+
+def test_a_non_pet_forcing_column_may_not_change():
+    high = _run(forcing=_forcing(pet_high=4.0, pr_last=2.0))
+    with pytest.raises(ValueError, match="only the prescribed potential evaporation"):
+        _score(_low(), high)
+
+
+def test_the_demand_must_rise():
+    with pytest.raises(ValueError, match="must exceed"):
+        _score(_run(pet=4.0), _run(pet=4.0))

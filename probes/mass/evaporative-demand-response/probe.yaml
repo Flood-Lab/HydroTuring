@@ -1,0 +1,57 @@
+id: mass/evaporative-demand-response
+title: Higher potential evaporation must return more water to the atmosphere
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Yuanhang Liu
+    affiliation: Independent Researcher, Changchun, China
+    orcid: 0009-0005-9633-6004
+    github: kawh1111
+
+description: >
+  The same three years of weather twice: identical rain and air temperature,
+  with potential evaporation at half and at twice its drawn value. Higher
+  demand must not lower evaporation or raise runoff; the paired water budget
+  must account for the difference, and the evaporation response must exist.
+  A model that ignores `pet` produces identical runs and fails the response
+  floor, even though its own closure is perfect.
+
+requires:
+  fluxes: [pr, evspsbl, mrro]
+  # canopy and any other stores are counted automatically when reported
+  states: [mrso]
+
+case:
+  generator: generate.py
+  n_seeds: 3
+  timestep: PT1D
+  period_years: 3
+  spinup_days: 365
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  # The response is a statement about the integrated water balance over a
+  # multi-year record, not a single day's storage change.
+  min_window_days: 1095
+  # The first name is the low-demand control. Both variants carry identical
+  # rain and temperature; only potential evaporation differs.
+  variants: [demand_low, demand_high]
+
+criteria:
+  - evaporative_demand_response:
+      low: demand_low
+      high: demand_high
+      tolerance: 0.05
+      response_floor: 0.10
+      floor_mm: 1.0
+
+baselines:
+  must_pass: [reference_bucket, flex_lumped, flex_topo, sacsma_snow17]
+  must_fail:
+    reference_thirsty: evaporative_demand_response
+    reference_demand_leak: evaporative_demand_response
+
+provenance: >
+  Synthetic. Two paired forcing variants generated at run time from one
+  recorded seed. Nothing is committed as data.

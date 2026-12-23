@@ -1,0 +1,210 @@
+"""Evaporative demand response: higher potential evaporation must move water.
+
+A paired forcing counterfactual. The two runs carry identical weather except
+for `pet`: the high-demand run multiplies the low-demand potential evaporation
+by a fixed factor. Raising the atmospheric demand must not lower actual
+evaporation or raise runoff, the paired water budget must account for the
+difference, and the evaporation response must exist.
+
+`delta X` is `X(demand_high) - X(demand_low)` over the scored window, with
+fluxes integrated to depths in mm. The residual is
+
+    R = delta evspsbl + delta mrro - delta gwex + delta(stores)
+
+using every store the model reports. `gwex` is positive into the catchment,
+so it is subtracted. The residual allowance is twenty times wider than the
+5 percent direction rule's denominator would suggest: it is five percent of
+the water the demand change actually moved, with a 1 mm floor, not five
+percent of the prescribed potential evaporation. The direction checks are
+normalised by the prescribed change in `pet`, which is fixed by the generator
+and never chosen by the model.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from hydroturing.criteria.base import (
+    FAIL,
+    PASS,
+    CriterionResult,
+    criterion,
+    make_window,
+    reported_states,
+)
+from hydroturing.criteria.response import pick
+from hydroturing.protocol import RunResult
+from hydroturing.spec import ProbeSpec
+
+
+def _same_weather_except_pet(low, high) -> None:
+    """Only the prescribed pet may differ between the paired runs."""
+    if len(low.forcing) != len(high.forcing):
+        raise ValueError(
+            "the variants produced forcing records of different lengths "
+            f"({len(low.forcing)} against {len(high.forcing)})"
+        )
+    for column in low.forcing.columns:
+        if column not in high.forcing.columns:
+            raise ValueError(f"forcing column '{column}' is missing from the high variant")
+        if column == "pet":
+            continue
+        a = low.forcing[column].to_numpy()
+        b = high.forcing[column].to_numpy()
+        if a.dtype.kind in "fc" or b.dtype.kind in "fc":
+            if not np.allclose(
+                np.asarray(a, dtype=float), np.asarray(b, dtype=float),
+                rtol=0, atol=1e-9, equal_nan=True,
+            ):
+                raise ValueError(
+                    f"forcing column '{column}' differs between the variants; "
+                    "only the prescribed potential evaporation may change"
+                )
+        elif not np.array_equal(a.astype(str), b.astype(str)):
+            raise ValueError(
+                f"forcing column '{column}' differs between the variants; "
+                "only the prescribed potential evaporation may change"
+            )
+    for column in high.forcing.columns:
+        if column not in low.forcing.columns:
+            raise ValueError(f"forcing column '{column}' is missing from the low variant")
+
+
+@criterion("evaporative_demand_response", paired=True)
+def evaporative_demand_response(
+    runs: dict[str, RunResult], probe: ProbeSpec, params: dict
+) -> CriterionResult:
+    tolerance = float(params.get("tolerance", 0.05))
+    response_floor = float(params.get("response_floor", 0.15))
+    floor_mm = float(params.get("floor_mm", 1.0))
+    if not np.isfinite([tolerance, response_floor, floor_mm]).all() or tolerance < 0 or floor_mm < 0:
+        raise ValueError("evaporative_demand_response parameters must be finite and non-negative")
+
+    low_run = pick(runs, params, "low", "demand_low")
+    high_run = pick(runs, params, "high", "demand_high")
+    low = make_window(low_run, probe)
+    high = make_window(high_run, probe)
+    _same_weather_except_pet(low, high)
+
+    if "pet" not in low.forcing.columns or "pet" not in high.forcing.columns:
+        raise ValueError("evaporative_demand_response needs 'pet' in the forcing")
+    pet_low = low.forcing["pet"].to_numpy(dtype=float)
+    pet_high = high.forcing["pet"].to_numpy(dtype=float)
+    if not (np.isfinite(pet_low).all() and np.isfinite(pet_high).all()):
+        raise ValueError("the prescribed potential evaporation must be finite")
+    dpet = float(
+        high.volume(high.forcing["pet"]).sum()
+        - low.volume(low.forcing["pet"]).sum()
+    )
+    if not np.isfinite(dpet) or dpet <= 0.0:
+        raise ValueError(
+            f"the high variant's potential evaporation must exceed the low variant's "
+            f"(delta pet={dpet:g} mm); the generator has to make the two variants differ"
+        )
+
+    for var in ("evspsbl", "mrro"):
+        if var not in low.table.columns or var not in high.table.columns:
+            raise ValueError(f"evaporative_demand_response needs '{var}' in the model result")
+
+    d_evspsbl = float(
+        high.volume(high.table["evspsbl"]).sum()
+        - low.volume(low.table["evspsbl"]).sum()
+    )
+    d_mrro = float(
+        high.volume(high.table["mrro"]).sum()
+        - low.volume(low.table["mrro"]).sum()
+    )
+    d_gwex = 0.0
+    if "gwex" in low.table.columns and "gwex" in high.table.columns:
+        d_gwex = float(
+            high.volume(high.table["gwex"]).sum()
+            - low.volume(low.table["gwex"]).sum()
+        )
+
+    states = reported_states(low, probe)
+    if states:
+        d_storage = float(
+            high.storage(states)[-1] - high.storage_initial(states)
+        ) - float(
+            low.storage(states)[-1] - low.storage_initial(states)
+        )
+    else:
+        d_storage = 0.0
+
+    residual = d_evspsbl + d_mrro - d_gwex + d_storage
+    water_moved = max(abs(d_evspsbl), abs(d_mrro))
+    residual_allowance = max(tolerance * water_moved, floor_mm)
+
+    evap_fall = max(0.0, -d_evspsbl) / dpet
+    runoff_rise = max(0.0, d_mrro) / dpet
+    residual_share = abs(residual) / residual_allowance
+    evap_response = d_evspsbl / dpet
+
+    ranked: list[tuple[str, float, str]] = []
+    if evap_fall > tolerance:
+        ranked.append((
+            "evap_fall", evap_fall / tolerance - 1,
+            f"evaporation fell with the higher demand ({d_evspsbl:+.2f} mm, "
+            f"{evap_fall:.1%} of the prescribed pet increase, limit {tolerance:.1%})",
+        ))
+    if runoff_rise > tolerance:
+        ranked.append((
+            "runoff_rise", runoff_rise / tolerance - 1,
+            f"runoff rose with the higher demand ({d_mrro:+.2f} mm, "
+            f"{runoff_rise:.1%} of the prescribed pet increase, limit {tolerance:.1%})",
+        ))
+    if residual_share > 1.0:
+        ranked.append((
+            "residual", residual_share - 1,
+            f"the paired budget does not account for the demand response "
+            f"({residual:+.2f} mm against a {residual_allowance:.2f} mm allowance, "
+            f"{residual_share:.1%} of it)",
+        ))
+    if evap_response < response_floor:
+        ranked.append((
+            "evaporation_response", 1 - evap_response / response_floor,
+            f"the evaporation response is too small or absent ({d_evspsbl:+.2f} mm, "
+            f"{evap_response:.1%} of the prescribed pet increase, floor {response_floor:.0%})",
+        ))
+
+    ok = not ranked
+    if ok:
+        value, threshold = residual_share, 1.0
+        failing_check = None
+    else:
+        failing_check, value, _ = max(ranked, key=lambda item: item[1])
+        threshold = 0.0
+    message = (
+        f"pet increase {dpet:.2f} mm: evaporation {d_evspsbl:+.2f} mm, "
+        f"runoff {d_mrro:+.2f} mm, storage {d_storage:+.2f} mm, "
+        f"residual {residual:.2f} mm against a {residual_allowance:.2f} mm allowance"
+        if ok
+        else f"pet increase {dpet:.2f} mm: " + "; ".join(
+            message for _, _, message in ranked
+        )
+    )
+    return CriterionResult(
+        name="evaporative_demand_response",
+        status=PASS if ok else FAIL,
+        value=value,
+        threshold=threshold,
+        message=message,
+        diagnostics={
+            "dpet_mm": dpet,
+            "d_evspsbl_mm": d_evspsbl,
+            "d_mrro_mm": d_mrro,
+            "d_gwex_mm": d_gwex,
+            "d_storage_mm": d_storage,
+            "water_moved_mm": water_moved,
+            "residual_mm": residual,
+            "residual_allowance_mm": residual_allowance,
+            "evap_fall_share": evap_fall,
+            "runoff_rise_share": runoff_rise,
+            "residual_share": residual_share,
+            "evap_response_share": evap_response,
+            "tolerance": tolerance,
+            "response_floor": response_floor,
+            "floor_mm": floor_mm,
+            "failing_check": failing_check,
+        },
+    )

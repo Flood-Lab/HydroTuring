@@ -44,7 +44,7 @@
 <path d="M281 56 l6 -8 l6 8 a6 6 0 1 1 -12 0 z" fill="#54C6D1"/>
 <text x="296" y="67" class="brand">HydroTuring</text>
 <text x="417" y="86" class="note" text-anchor="middle">does it conserve what physics says it must?</text>
-<rect x="272" y="100" width="92" height="392" rx="6" fill="#16242A"/>
+<rect x="272" y="100" width="92" height="404" rx="6" fill="#16242A"/>
 <text x="318" y="121" class="pillar" text-anchor="middle">MASS</text>
 <text x="318" y="138" class="note" text-anchor="middle">water budget</text>
 <text x="318" y="151" class="note" text-anchor="middle">closes</text>
@@ -103,6 +103,8 @@
 <text x="296" y="473.00" class="probe">head bounds</text>
 <circle cx="288" cy="481.50" r="2.4" fill="#63C193"/>
 <text x="296" y="485.00" class="probe">interception</text>
+<circle cx="288" cy="493.50" r="2.4" fill="#63C193"/>
+<text x="296" y="497.00" class="probe">demand</text>
 <rect x="372" y="100" width="92" height="392" rx="6" fill="#16242A"/>
 <text x="418" y="121" class="pillar" text-anchor="middle">ENERGY</text>
 <text x="418" y="138" class="note" text-anchor="middle">energy budget</text>

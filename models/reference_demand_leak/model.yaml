@@ -1,0 +1,24 @@
+name: reference_demand_leak
+version: "1.0.0"
+description: >
+  Synthetic negative control for mass/evaporative-demand-response. A bucket
+  like reference_bucket, except that it adds extra evaporation proportional
+  to potential evaporation without taking that water from any store. Its
+  paired budget therefore shows the demand response but fails residual closure.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H, PT15M, PT5M, PT1M]
+emits:
+  fluxes: [pr, snm, evspsbl, mrro, dis, gwex]
+  states: [mrso, snw, canopy, channel]
+  diagnostics: [stage]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
+
+# Existing adapter mappings; no change to model equations.
+needs_static: [soil_capacity_mm, canopy_capacity_mm]
+uses_static: [area_km2, width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
