@@ -156,22 +156,34 @@ def test_the_leaky_model_cannot_blank_the_store_its_budget_opens_on(leaky, value
     assert _verdicts({**runs, "capacity_low": early}, probe)["interception_response"] == whole
 
 
-def test_a_blank_gwex_written_by_the_model_is_a_violation_with_the_scorecard_kept(monkeypatch):
+@pytest.mark.parametrize("value", BAD)
+@pytest.mark.parametrize("probe_id, name, column, criterion", [
+    ("mass/interception-response", "reference_interception_leaky", "gwex", "interception_response"),
+    ("energy/latent-heat-et-consistency", "reference_coupled", "sbl", "flux_identity"),
+    ("energy/evaporative-partition", "reference_coupled", "sbl", "flux_identity"),
+])
+def test_a_bad_optional_value_written_by_the_model_is_a_violation_with_the_scorecard_kept(
+    monkeypatch, probe_id, name, column, criterion, value
+):
     """The whole way through the output file, the reader and the harness."""
-    probe = registry.find_probe("mass/interception-response")
-    model = registry.find_model("reference_interception_leaky")
+    probe = registry.find_probe(probe_id)
+    model = registry.find_model(name)
     runner = get_runner(model)
+    assert column not in probe.required_vars
 
     class Blanking:
         def run(self, model, probe, case, io_dir):
-            run = _spoil(_table(runner.run(model, probe, case, io_dir), gwex=0.0), "gwex", np.nan)
+            run = runner.run(model, probe, case, io_dir)
+            if column not in run.table:
+                run = _table(run, **{column: 0.0})
+            run = _spoil(run, column, value)
             run.table.to_csv(io_dir / "output/result.csv", index=False)
             return read_result(io_dir, case, probe, 0.0)
 
     monkeypatch.setattr("hydroturing.harness.get_runner", lambda model: Blanking())
     outcome = run_probe(model, probe, [gate_seeds(probe.id, 1)[0]])
     assert outcome.verdict == FAIL and outcome.reason == VIOLATION, outcome.error
-    assert "interception_response" in outcome.failing
+    assert criterion in outcome.failing
     assert {c.name for c in outcome.criteria} == {c.name for c in probe.criteria}
     json.dumps(asdict(outcome), allow_nan=False)
 
@@ -323,8 +335,9 @@ def _spoil_in(runs, names, column, where, value, add=False):
 @pytest.mark.parametrize("probe_id, c", _sites())
 def test_a_criterion_never_passes_over_a_value_it_reads(probe_id, c):
     """A column is read when a finite change to its values changes what the
-    criterion says. It must then not pass when they are missing instead, which
-    in a column the probe requires means infinite: the reader refuses a blank."""
+    criterion says. It must then fail when they are missing instead, which in a
+    column the probe requires means infinite: the reader refuses a blank. An
+    error is no better than a pass, because it costs the whole scorecard."""
     probe, runs = registry.find_probe(probe_id), _reference_runs(probe_id)
     whole = _outcome(runs, probe, c)
     names = list(runs)
@@ -347,7 +360,7 @@ def test_a_criterion_never_passes_over_a_value_it_reads(probe_id, c):
         slipped += [
             (*place, value)
             for value in (BAD[1:] if place[1] in probe.required_vars else BAD)
-            if _outcome(_spoil_in(runs, *place, value), probe, c)[0] == "pass"
+            if _outcome(_spoil_in(runs, *place, value), probe, c)[0] != "fail"
         ]
     assert not slipped, f"{c.name} passes over {slipped}"
     # A criterion on the routing table reads none of these, and the reader checks that table.

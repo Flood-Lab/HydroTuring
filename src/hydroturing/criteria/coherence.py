@@ -51,7 +51,6 @@ same-instant residual.
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 from hydroturing.criteria.base import (
     FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite, segments,
@@ -97,7 +96,8 @@ def flux_identity(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
             "generator does not produce it"
         )
     pack = [str(phase_state)] if phase_state else []
-    refused = refuse_non_finite("flux_identity", w, [flux, water, *pack], initial=pack)
+    split = [str(sublimation_var)] if sublimation_var else []
+    refused = refuse_non_finite("flux_identity", w, [flux, water, *pack, *split], initial=pack)
     if refused:
         return refused
 
@@ -130,10 +130,7 @@ def flux_identity(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
     subl = np.zeros_like(et_mass)
     reported_split = bool(sublimation_var) and sublimation_var in w.table.columns
     if reported_split:
-        column = pd.to_numeric(w.table[sublimation_var], errors="coerce").to_numpy(dtype=float)
-        if not np.isfinite(column).all():
-            raise ValueError(f"column {sublimation_var!r} has non-finite values")
-        subl = column * dt
+        subl = w.table[sublimation_var].to_numpy(dtype=float) * dt
 
     pack_possible = np.ones_like(et_mass, dtype=bool)
     if phase_state and phase_state in w.table.columns and snowfall_var in w.forcing.columns:
