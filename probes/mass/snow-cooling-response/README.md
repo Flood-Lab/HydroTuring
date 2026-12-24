@@ -51,10 +51,11 @@ frozen soil, moves up to 2.9 days earlier between two steps on some seeds. At
 caught: the three temperature-blind ones move by exactly nothing and fail
 both floors. The snowpack checks hold at every step.
 
-Only the mean over the water years is scored, not each year. In a dry year a later melt can lose part of the spring peak to evaporation while
-the autumn runoff stays put, so that year's centre moves earlier although the
-snow behaves correctly. SAC-SMA does this between steps on 4 of 595 fresh seeds, by up
-to 7 days, and CWatM on every gate seed, by up to 9 days.
+Only the mean over the water years is scored, not each year. In a dry year a
+later melt can lose part of the spring peak to evaporation while the autumn
+runoff stays put, so that year's centre moves earlier although the snow
+behaves correctly. SAC-SMA does this between steps on 4 of 595 fresh seeds, by
+up to 7 days, and CWatM on every gate seed, by up to 9 days.
 
 Only runoff is required, plus consuming `tas`, so a model that reports
 streamflow and nothing else is scored on the timing. A model that declares
