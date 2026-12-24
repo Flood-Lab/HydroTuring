@@ -165,8 +165,8 @@ Contributed by Yuanhang Liu.
 
 ### `mass/snow-cooling-response` &middot; **merged**
 The same precipitation under winters 1, 2 and 4 degrees colder: more of it is
-held as snow and released later, so each water year's runoff must move later
-and the winter runoff fall, and a reported snowpack may not shrink or melt out
+held as snow and released later, so averaged over the water years the runoff
+must move later and the winter runoff fall, and a reported snowpack may not shrink or melt out
 earlier along the ladder.
 *Discriminates:* models whose snow, or whose runoff seasonality, comes from
 the calendar or from climatology rather than from the air; they pass

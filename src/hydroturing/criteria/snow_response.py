@@ -5,8 +5,8 @@ volumes alone, and a model that ignores the temperature passes it trivially,
 because nothing changes. Warming-response uses a snow-free catchment. So no
 probe asks the snow to respond to the air at all. This one cools the winters
 over the same precipitation, a degree at a time, and asks for what must
-follow: more of the water held as snow and released later, so each water
-year's runoff moves later and its winter runoff falls.
+follow: more of the water held as snow and released later, so averaged over
+the water years the runoff moves later and the winter runoff falls.
 """
 
 from __future__ import annotations
