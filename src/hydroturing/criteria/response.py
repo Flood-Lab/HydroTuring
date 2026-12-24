@@ -394,7 +394,9 @@ def rain_timing_response(
 
     rain = float(control.volume(pr_a).sum())
     checked = [expect_more] + [
-        v for v in ("evspsbl",) if v in control.table.columns and v in shifted.table.columns
+        v
+        for v in ("evspsbl", "gwex")
+        if v in control.table.columns and v in shifted.table.columns
     ]
     for name, window in (("control", control), ("shifted", shifted)):
         for var in checked:
@@ -412,14 +414,31 @@ def rain_timing_response(
         shifted.volume(shifted.table[expect_more]).sum()
         - control.volume(control.table[expect_more]).sum()
     )
-    share = change / rain
+    # Water a model declares as imported (`gwex`) is a legitimate source in
+    # the budget probes, but here it is not a response to the timing of the
+    # rain: a model blind to the timing could otherwise pass by importing more
+    # in the season the shifted rain now falls in. Extra import comes out of
+    # the response; less import is not credited.
+    imported = 0.0
+    if "gwex" in control.table.columns and "gwex" in shifted.table.columns:
+        imported = max(
+            0.0,
+            float(
+                shifted.volume(shifted.table["gwex"]).sum()
+                - control.volume(control.table["gwex"]).sum()
+            ),
+        )
+    share = (change - imported) / rain
     failures: list[str] = []
+    import_text = (
+        f", {imported:.1f} mm of it extra imported groundwater" if imported > 0 else ""
+    )
     if share < min_share:
         moved = "fell" if change < 0 else ("rose" if change > 0 else "did not move")
         failures.append(
-            f"{expect_more} {moved} by {abs(change):.1f} mm ({share:+.2%} of the "
-            f"{rain:.0f} mm of rain) when the same rain fell out of step with demand; "
-            f"at least {min_share:.0%} more is expected"
+            f"{expect_more} {moved} by {abs(change):.1f} mm{import_text} ({share:+.2%} "
+            f"of the {rain:.0f} mm of rain net of imports) when the same rain fell out "
+            f"of step with demand; at least {min_share:.0%} more is expected"
         )
     elif share > max_share:
         failures.append(
@@ -452,13 +471,14 @@ def rain_timing_response(
         threshold=min_share,
         message=(
             f"the same rain out of step with demand runs off {share:+.1%} of the "
-            f"rain more ({change:+.0f} mm{evap_text})"
+            f"rain more ({change:+.0f} mm{import_text}{evap_text})"
             if ok
             else "; ".join(failures)
         ),
         diagnostics={
             "rain_mm": rain,
             "runoff_change_mm": change,
+            "imported_change_mm": imported,
             "share": share,
             "evaporation_change_mm": evaporation_change,
         },

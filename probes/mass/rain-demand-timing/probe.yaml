@@ -45,8 +45,8 @@ case:
 
 criteria:
   # The shifted rain must run off at least 2% of the rain more, and not more
-  # than half of it. In the prototype the physical references sit between
-  # 6% and 14%; models blind to the timing sit within 0.5% of zero.
+  # than half of it. Over 100 seeds the physical references sit between
+  # 4.8% and 17.9%; models blind to the timing sit within 1.5% of zero.
   - rain_timing_response:
       control: in_phase
       perturbed: anti_phase

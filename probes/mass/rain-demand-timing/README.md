@@ -55,29 +55,44 @@ leap days move the timestamps and nothing else.
 
 | Criterion | What it asserts |
 | --- | --- |
-| `rain_timing_response` | over the scored record, runoff in `anti_phase` exceeds `in_phase` by at least 2% and at most 50% of the rain, and evaporation, where reported, does not rise by more than 0.5% of the rain; the reported value is the runoff change as a share of the rain |
+| `rain_timing_response` | over the scored record, runoff in `anti_phase` exceeds `in_phase` by at least 2% and at most 50% of the rain, net of any extra declared import (`gwex`), and evaporation, where reported, does not rise by more than 0.5% of the rain; the reported value is that net runoff change as a share of the rain |
 | `non_degenerate` | runoff varies with the weather, so a constant cannot pass |
 
 The criterion checks the forcing before it scores: demand and temperature
 identical step by step, the rain the same set of daily values, and the rain
-actually moved. Only runoff is required, so a model that reports streamflow
+actually moved.
+
+Water a model declares as imported (`gwex`) is a legitimate source in the
+budget probes, but it is not a response to the timing of the rain. A model
+that sees only annual totals could otherwise pass by importing more
+groundwater in the cool season, where the shifted rain now falls, so any
+extra import in `anti_phase` is subtracted from the runoff change, and less
+import is not credited. The accepted proposal also had a paired budget
+(`|R| <= 0.05 |dQ|`); it is not used, because closure is already scored for
+every model by `mass/catchment-closure`, and a declared import was the way a
+closed budget could still fake a response here. Only runoff is required, so a model that reports streamflow
 and nothing else is measured here; its evaluation window is the whole scored
 record (`min_window_days: 3650`), because the response is a statement about
 seasons and years.
 
 ## Baselines
 
-On the gate seeds:
+Range over the three gate seeds:
 
 | Model | Runoff change, share of rain |
 | --- | --- |
-| `reference_bucket` | +9.6% |
-| `flex_lumped` | +11.5% |
-| `flex_topo` | +8.8% |
-| `sacsma_snow17` | +15.6% |
-| `reference_annual_budyko` | +0.3% (must fail) |
-| `reference_thirsty` | +0.1% (must fail) |
-| `reference_streamflow_only` | -0.8% (must fail) |
+| `reference_bucket` | +6.6% to +9.6% |
+| `flex_lumped` | +9.0% to +11.5% |
+| `flex_topo` | +7.2% to +8.8% |
+| `sacsma_snow17` | +10.8% to +15.6% |
+| `reference_annual_budyko` | -0.1% to +0.3% (must fail) |
+| `reference_thirsty` | 0.0% to +0.1% (must fail) |
+| `reference_streamflow_only` | -0.8% to -0.6% (must fail) |
+
+Over 100 further seeds (900001 to 900100) the four physical models range
+from +4.8% to +17.9% and never fail; the smallest, `reference_bucket`, stays
+more than twice the 2% floor. The three broken models range from -1.4% to
++0.7% and fail on every seed.
 
 In every physical model the extra runoff is most of the evaporation that did
 not happen; the remainder is still in storage at the end of the record,
@@ -93,6 +108,15 @@ because the last year's shifted rain falls late in it.
   demand, so the season of the demand cannot reach it.
 - `reference_streamflow_only` runs off a fixed share of a store that never
   reads the demand.
+
+## What the probe cannot tell apart
+
+Only the rain moves, so the probe shows that a model's evaporation follows
+the season, not that it reads the demand it is given. A model that sets its
+evaporative share from the day of year passes too: a 15% seasonal swing
+around the same annual Budyko share scores +7.7% to +8.8% on the gate seeds.
+Telling the two apart would need a case that moves the demand against the
+calendar, which this probe does not do.
 
 ## Adapting a model to this probe
 

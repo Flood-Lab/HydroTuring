@@ -150,3 +150,46 @@ def test_criterion_fails_on_nonfinite_evaporation(probe):
     result = get("rain_timing_response")(runs, probe, {})
     assert result.status == CRIT_FAIL
     assert "evspsbl" in result.message
+
+
+def _with_gwex(runs, n, control, shifted):
+    for name, value in (("in_phase", control), ("anti_phase", shifted)):
+        runs[name].table["gwex"] = np.r_[0.0, np.full(n, value)]
+    return runs
+
+
+def test_extra_imported_groundwater_does_not_count_as_a_response(probe):
+    """A model blind to the timing must not pass by importing more water."""
+    pr = np.array([10.0, 0.0, 0.0, 5.0] * 25)
+    n = len(pr)
+    base = np.full(n, 0.2)
+    extra = 0.10 * pr.sum() / n
+    # All of the shifted run's extra runoff is extra imported groundwater.
+    runs = _with_gwex(_runs(probe, pr, np.roll(pr, 2), base, base + extra), n, 0.0, extra)
+    result = get("rain_timing_response")(runs, probe, {"min_share": 0.02})
+    assert result.status == CRIT_FAIL
+    assert result.value == pytest.approx(0.0, abs=1e-9)
+    assert result.diagnostics["imported_change_mm"] == pytest.approx(extra * n)
+    assert "imported groundwater" in result.message
+
+
+def test_less_imported_groundwater_is_not_credited(probe):
+    pr = np.array([10.0, 0.0, 0.0, 5.0] * 25)
+    n = len(pr)
+    base = np.full(n, 0.2)
+    extra = 0.10 * pr.sum() / n
+    runs = _with_gwex(_runs(probe, pr, np.roll(pr, 2), base, base + extra), n, 0.5, 0.0)
+    result = get("rain_timing_response")(runs, probe, {"min_share": 0.02})
+    assert result.status == CRIT_PASS
+    assert result.value == pytest.approx(0.10, abs=1e-9)
+    assert result.diagnostics["imported_change_mm"] == 0.0
+
+
+def test_criterion_fails_on_nonfinite_import(probe):
+    pr = np.array([10.0, 0.0, 0.0, 5.0] * 25)
+    n = len(pr)
+    q = np.full(n, 0.2)
+    runs = _with_gwex(_runs(probe, pr, np.roll(pr, 2), q, q + 0.1 * pr.sum() / n), n, 0.0, np.nan)
+    result = get("rain_timing_response")(runs, probe, {})
+    assert result.status == CRIT_FAIL
+    assert "gwex" in result.message
