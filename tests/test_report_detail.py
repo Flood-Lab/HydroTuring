@@ -56,6 +56,7 @@ HEADLINES = {
     "mass/phase-counterfactual": ("phase_invariance",),
     "mass/precipitation-counterfactual": ("counterfactual_response", "monotone_response"),
     "mass/resolution-invariance": ("resolution_invariance",),
+    "mass/rain-on-snow-warming": ("rain_on_snow_response",),
     "mass/response-nonnegativity": ("response_nonnegativity",),
     "mass/routing-network-closure": ("routing_input_fidelity", "routing_reach_closure",
         "routing_junction_closure",  "routing_recession_bound","routing_state_bounds",),

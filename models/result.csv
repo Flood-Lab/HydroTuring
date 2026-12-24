@@ -10182,3 +10182,30 @@ run_date,model,version,suite_version,runner,probe,verdict,reason,window,seeds,de
 2026-11-19,hbvec_raven,4.12-81011f0-alouette2.1,0.1.0,docker,momentum/stage-discharge-monotonic,N/A,INCOMPLETE,not run,,does not report stage; model does not declare that it consumes static bed_elevation_m,8d27274310f81fe6fc4778b777be1e54c18de474
 2026-11-19,hbvec_raven,4.12-81011f0-alouette2.1,0.1.0,docker,momentum/uniform-flow-friction-consistency,N/A,INCOMPLETE,not run,,"does not report stage; model does not declare that it consumes static width_m, cross_section_shape, bed_elevation_m, slope, manning_n",8d27274310f81fe6fc4778b777be1e54c18de474
 2026-11-19,hbvec_raven,4.12-81011f0-alouette2.1,0.1.0,docker,momentum/wave-celerity-bounds,N/A,INCOMPATIBLE,not run,,"model does not declare that it consumes forcing q_in; model does not declare that it consumes static width_m, cross_section_shape, slope, manning_n, reach_length_m",8d27274310f81fe6fc4778b777be1e54c18de474
+2026-12-23,cfe,f9182df-ht.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm; model timestep PT1H does not cover the probe's PT1D,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,cwatm,1.11-5baaadd.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,dhbv2,0.5.4-hbv2ep100.6,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,flex_lumped,1.2.0,0.1.0,subprocess,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,flex_topo,1.1.0,0.1.0,subprocess,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,google_flood_forecast,0.1.0-828dfc5.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,"does not report snm, snw",ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,gr4j,1.7.9-4bb401c.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,hymod,0.4.0-89d7a8e.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,lisflood,5.0.0-onecell.5,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,mcp1,5944b5f-epoch27.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,mcp2,5944b5f-epoch3.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,mcp3,5944b5f-epoch619.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,mcp4,5944b5f-epoch2707.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,mcp5,5944b5f-epoch2999.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,mizuroute,3.1.1-ht.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,"does not report snm, snw; model timestep PT1H/PT15M does not cover the probe's PT1D",ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,modflow6,6.7.0-adapter.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,"does not report snm, snw",ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,rvic,1.1.1-ht.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,"does not report snm, snw; model timestep PT1H does not cover the probe's PT1D",ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,sacsma_snow17,1.1.0,0.1.0,subprocess,mass/rain-on-snow-warming,PASS,OK,full record,416010527 922962641 1429914755 1936866869 296335336,"rain_on_snow_response: prestorm SWE [control=86.4408, plus1k=78.2212, plus3k=50.4840, plus5k=28.6860] mm (each warmed run must be above zero and below control). liquid precipitation by warming level [63.5, 87.8, 106.2, 106.2] mm (pass)",ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,shud,2.2-851fb8c.1,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,simhyd,2.1.2-ht.3,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,summa,4.0.0-f787fa5.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,tank,3.0.0b3-aea105c.2,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,topkapi,0.4.0-f7b953e.3,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,topmodel,0.7.5-f60752c.3,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,vic,5.1.0-14a371a.4,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,wflow_sbm,1.0.4-ht.6,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c
+2026-12-23,xaj,0.4.0-89d7a8e.3,0.1.0,docker,mass/rain-on-snow-warming,N/A,INCOMPLETE,not run,,does not report snm,ab1700a2864ace5f387c11ae934257a83dbe984c

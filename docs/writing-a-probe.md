@@ -122,6 +122,7 @@ Every one is binary.
 | `et_plausible` | cumulative ET is non-negative and bounded by potential ET; a row may be net of condensation | one run |
 | `non_degenerate` | the partition and the response are non-trivial | one run |
 | `snowpack_response` | snow storage grows to a material fraction of integrated cold-stage precipitation and is depleted during the following melt stage | complete accumulation-storage-melt cycles in one run |
+| `rain_on_snow_response` | pre-storm SWE stays positive and below the control in each warmer run. If all runs report `prra`, storm rainfall cannot decrease with warming and must rise by +5 K if the control storm includes snow | control and +1, +3 and +5 K runs with identical precipitation and a marked storm phase |
 | `forcing_fidelity` | the model reports back the forcing it was given | one run |
 | `regime_transfer` | closure holds out of range as well as in range | labelled stretches |
 | `counterfactual_response` | added or removed water is partitioned, not absorbed; `perturbed` may name one variant or a list, each scored against the control | paired runs |
@@ -464,7 +465,7 @@ The reference models available today:
 | `reference_air_emitter` | reports the skin's temperature but emits at the air's, reflected sky unchanged | `radiative_identity` |
 | `reference_no_reflection` | reports emission alone as the total upward longwave, the reflected sky left out | `radiative_identity` |
 | `reference_snow_bypass` | sends part of snowfall directly to soil around the snowpack while preserving catchment mass | `closure` |
-| `reference_snowless` | stores no snow and passes precipitation directly through the snow module | `snowpack_response` |
+| `reference_snowless` | stores no snow and passes precipitation directly through the snow module | `snowpack_response`, `rain_on_snow_response` |
 
 The three soil-heat references require incoming `rsds` and `rlds`, `tas`,
 `pr`, and explicit layer depth, areal heat capacity and initial temperature.

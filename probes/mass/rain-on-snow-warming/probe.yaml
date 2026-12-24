@@ -1,0 +1,65 @@
+id: mass/rain-on-snow-warming
+title: Rain-on-snow response to warming
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Dalei Hao
+    affiliation: "School of Resource and Environmental Sciences, Wuhan University, Wuhan, China"
+    orcid: 0000-0003-3497-9774
+
+description: >
+  Replay a seeded winter storm after a scenario-specific antecedent year,
+  holding daily precipitation fixed and recomputing potential evaporation
+  from each scenario’s temperature.
+  Check snow-module mass closure and whether warming reduces the supply
+  of stored snow in a transition-zone catchment. Report changes in storm
+  snow-module delivery and event runoff when available.
+citation: "https://doi.org/10.1038/s43247-025-02354-6"
+
+requires:
+  fluxes: [snm]
+  states: [snw]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_days: 58
+  spinup_days: 337
+  min_window_days: 58
+  max_output_mb: 2.0
+  max_runtime_s: 120
+  variants: [control, plus1k, plus3k, plus5k]
+
+criteria:
+  - closure:
+      all_variants: true
+      segment_column: _phase
+      # Follow snowpack-mass-closure's 5% tolerance. Accumulation and
+      # the storm supply at least 70 + 90.1 mm, so the denominator stays
+      # positive. Absolute phase residuals prevent cancellation.
+      denominator: sum_pr
+      threshold: 0.05
+      sources: []
+      sinks: [snm, sbl]
+      optional_sinks: [sbl]
+      states: [snw]
+  - state_bounds:
+      all_variants: true
+      snw: [0.0, null]
+  - rain_on_snow_response:
+      phase: storm
+
+baselines:
+  must_pass: [reference_bucket, sacsma_snow17]
+  must_fail:
+    reference_snowless: rain_on_snow_response
+    reference_snow_bypass: closure
+
+provenance: >
+  Synthetic winter storm and antecedent weather generated at runtime.
+  Inspired by the fixed-precipitation warming sensitivity of Hao et al.
+  (2025). Potential evaporation follows a synthetic temperature rule
+  applied separately to each scenario, including spinup.

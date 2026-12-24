@@ -12,6 +12,7 @@
 
 output:
   pr: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Precipitation, echoed exactly as the forcing gave it"}
+  prra: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Liquid portion of total precipitation (pr)"}
   evspsbl: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Evapotranspiration, including sublimation; net of dew and frost where the model nets them"}
   mrro: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Total runoff"}
   dis: {group: flux, units: m3 s-1, over_the_row: mean, meaning: "River discharge"}
@@ -193,6 +194,7 @@ crosswalk:
     sw_to_gw: "max(RIV, 0)"
     gw: "specific_yield * max(initial_head - botm, 0) - sum(sto_ss + sto_sy)"
   sacsma_snow17:
+    prra: "(pcp - snowfall) / dt_days"
     snm: "raim"
     evspsbl: "tet"
     mrro: "routed"
