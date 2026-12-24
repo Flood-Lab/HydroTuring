@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HydroLSTM #211 model adapter; no runtime pickle, network, or output clipping.
 
-See README.md for provenance, benchmark results, and known limitations.
+See README.md for provenance, reproduction steps, and limitations.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL = {"name": "hydrolstm", "version": "0.1.0-local.2"}
+MODEL = {"name": "hydrolstm", "version": "0.1.0-5b753b6.m6.1"}
 COLUMNS = ["time", "mrro", "dis"]
 ASSET_DIR = Path(__file__).resolve().parent / "local_assets"
 MEMBER_INDEX = 6
@@ -74,7 +74,7 @@ def _sigmoid_float32(x: np.float32) -> np.float32:
 
 
 def predict_runoff(pr: np.ndarray, pet: np.ndarray, p: dict) -> np.ndarray:
-    """33-day causal features (PP[0..32], PET[0..32]) and zero-state LSTM.
+    """33-row causal features (PP[0..32], PET[0..32]) and zero-state LSTM.
 
     For missing history preceding the first supplied forcing row, use raw
     zero precipitation and PET. This cold-start convention MUST be stated
@@ -143,11 +143,11 @@ def main() -> int:
     request_path = Path(args.request).resolve()
     request = json.loads(request_path.read_text(encoding="utf-8"))
     timestep = request.get("timestep")
-    if timestep not in ("PT1D", "PT1H"):
+    if timestep not in ("PT1D", "PT1H", "PT15M", "PT5M", "PT1M"):
         raise ValueError(f"Unsupported HydroLSTM evaluation timestep: {timestep!r}")
-    # PT1H is accepted for non-native resolution stress testing.
+    # Non-daily requests only stress the daily network at the supplied step.
     # Preserve the trained recurrence and forcing rates without
-    # resampling, parameter scaling, or claims of hourly validity.
+    # resampling, parameter scaling, or claims of subdaily validity.
     if set(request["request"]["fluxes"]) != {"mrro", "dis"} or request["request"]["states"]:
         raise ValueError("Requested outputs do not match HydroLSTM manifest")
     io_dir = request_path.parent
@@ -182,6 +182,7 @@ def main() -> int:
                 else "non_native_resolution_stress_test"
             ),
             "input_resampling": "none",
+            "trained_at_request_step": timestep == "PT1D",
             "outputs": "mrro mm/day; dis m3/s = mrro*area_km2*1000/86400",
         }
     }, indent=2), encoding="utf-8")

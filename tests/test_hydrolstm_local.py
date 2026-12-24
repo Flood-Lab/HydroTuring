@@ -124,7 +124,7 @@ def test_area_is_required(tmp_path):
         adapter.simulate(make_forcing(), {}, p)
 
 
-@pytest.mark.parametrize("timestep", ["PT1D", "PT1H", "PT5M"])
+@pytest.mark.parametrize("timestep", ["PT1D", "PT1H", "PT15M", "PT5M", "PT1M", "PT0H"])
 def test_io_request_writes_correct_schema(tmp_path, monkeypatch, timestep):
     assets = write_fake_assets(tmp_path)
     monkeypatch.setattr(adapter, "ASSET_DIR", assets)
@@ -134,7 +134,8 @@ def test_io_request_writes_correct_schema(tmp_path, monkeypatch, timestep):
     from datetime import datetime, timedelta
     forcing = make_forcing(n=50, pulse_at=33)
     start = datetime(2001, 1, 1)
-    step = timedelta(days=1) if timestep == "PT1D" else timedelta(hours=1)
+    minutes = {"PT1D": 1440, "PT1H": 60, "PT15M": 15, "PT5M": 5, "PT1M": 1, "PT0H": 0}
+    step = timedelta(minutes=minutes[timestep])
     for i, row in enumerate(forcing):
         row["time"] = (start + i * step).isoformat()
     with (io_dir / "input/forcing.csv").open("w", newline="") as fh:
@@ -150,7 +151,7 @@ def test_io_request_writes_correct_schema(tmp_path, monkeypatch, timestep):
     }
     (io_dir / "request.json").write_text(json.dumps(request))
     monkeypatch.setattr("sys.argv", ["ht_adapter.py", "--request", str(io_dir / "request.json")])
-    if timestep == "PT5M":
+    if timestep == "PT0H":
         with pytest.raises(ValueError, match="Unsupported HydroLSTM evaluation timestep"):
             adapter.main()
         assert not (io_dir / "output/result.csv").exists()
@@ -171,6 +172,12 @@ def test_io_request_writes_correct_schema(tmp_path, monkeypatch, timestep):
         else "non_native_resolution_stress_test"
     )
     assert report["notes"]["evaluation_mode"] == expected_mode
+    assert report["notes"]["trained_at_request_step"] == (timestep == "PT1D")
+    expected = adapter.simulate(forcing, {"area_km2": 250.0}, adapter.load_assets(assets))
+    for key in ("mrro", "dis"):
+        np.testing.assert_array_equal(
+            [float(r[key]) for r in rows], [r[key] for r in expected]
+        )
 
 
 def test_manifest_has_only_genuine_outputs():
