@@ -19,8 +19,8 @@ model that never reads the temperature satisfies by doing nothing:
 `reference_climatology` passes it. `mass/warming-response` uses a snow-free
 catchment on purpose. So a model whose snowpack, or whose runoff seasonality,
 comes from the calendar or from learned climatology rather than from the air
-passes every snow probe there is. This one cools the winters a degree at a
-time and asks for the response the physics requires.
+passes every snow probe there is. This one cools the winters in
+three steps and asks for the response the physics requires.
 
 ## The case
 
@@ -37,18 +37,24 @@ the precipitation and the timing of melt can change. Rows define the years
 
 | Criterion | What it asserts |
 | --- | --- |
-| `cooling_response` | the runoff centre of timing, averaged over the water years, never moves earlier along the ladder (0.5 day tolerance); at `cool2` the timing moves at least a day later and November to March runoff falls by at least 1%; where `snw` is reported, no season's peak shrinks (1 mm) and the last day with snow on the ground never comes earlier (1 day) |
+| `cooling_response` | at `cool4` the runoff centre of timing, averaged over the water years, moves at least 3 days later and November to March runoff falls by at least 5%; where `snw` is reported, from each variant to the next colder one no season's peak shrinks (1 mm) and the last day with snow on the ground never comes earlier (1 day) |
 | `non_degenerate` | runoff varies with the weather, so a constant cannot pass |
 
-Only the mean over the water years is held to the ladder, not each year. In
-a dry year a later melt can lose part of the spring peak to evaporation while
+Runoff is scored only at `cool4`. The accepted proposal also asked that its
+timing never move earlier from one step to the next, but frozen ground breaks
+that rule for a physical reason. These winters average close to 0 degC and
+still bring rain, so one or two degrees of cooling can freeze the soil while
+rain is falling, and that rain runs off at once instead of reaching
+groundwater and leaving in spring. CWatM, which stops infiltration into
+frozen soil, moves up to 2.9 days earlier between two steps on some seeds. At
+4 degrees the snow outweighs this. No broken reference needs the rule to be
+caught: the three temperature-blind ones move by exactly nothing and fail
+both floors. The snowpack checks hold at every step.
+
+Only the mean over the water years is scored, not each year. In a dry year a later melt can lose part of the spring peak to evaporation while
 the autumn runoff stays put, so that year's centre moves earlier although the
-snow behaves correctly. SAC-SMA does this on 4 of 595 fresh seeds, by up to
-7 days, and CWatM on every gate seed, by up to 9 days, while both move later on
-average. The three temperature-blind references fail the two floors on their
-own, moving by exactly nothing, so a per-year check would catch nothing more.
-In the driest winters the bucket's winter runoff falls by only 2%, which sets
-the 1% floor.
+snow behaves correctly. SAC-SMA does this between steps on 4 of 595 fresh seeds, by up
+to 7 days, and CWatM on every gate seed, by up to 9 days.
 
 Only runoff is required, plus consuming `tas`, so a model that reports
 streamflow and nothing else is scored on the timing. A model that declares
@@ -65,10 +71,10 @@ since it would switch off the snow checks.
 
 Range over the gate seeds:
 
-| Model | Timing shift at `cool2` | Winter runoff at `cool2` | Verdict |
+| Model | Timing shift at `cool4` | Winter runoff at `cool4` | Verdict |
 | --- | --- | --- | --- |
-| `reference_bucket` | +6.1 to +13.5 d | -15% to -44% | pass |
-| `sacsma_snow17` | +10.2 to +17.6 d | -48% to -60% | pass |
+| `reference_bucket` | +12.3 to +24.9 d | -40% to -73% | pass |
+| `sacsma_snow17` | +16.0 to +33.3 d | -68% to -87% | pass |
 | `reference_climatology` | 0.0 d | 0% | fail |
 | `reference_streamflow_only` | 0.0 d | 0% | fail |
 | `reference_snowless` | 0.0 d | 0% | fail |
@@ -78,13 +84,16 @@ N/A. Off the gate, `reference_snow_bypass`, `reference_calendar` and
 `reference_sublimating` pass, because their snow is driven by the air.
 
 Over 100 further seeds (900001 to 900100) all three pass on every one: the
-timing shift at `cool2` ranges from 4.3 to 13.6 days for `reference_bucket`,
-6.2 to 21.0 for `sacsma_snow17` and 1.1 to 9.8 for `reference_sublimating`.
+timing shift at `cool4` ranges from 11.2 to 27.8 days for `reference_bucket`,
+14.4 to 38.0 for `sacsma_snow17` and 6.4 to 20.2 for `reference_sublimating`,
+and winter runoff falls by at least 29%. The smallest shift seen on any seed
+is 4.6 days, for `reference_sublimating` on seed 950074.
 
 ## Adapting a model to this probe
 
 The probe changes `tas` only, and only in the cold season; `pr` and `pet` are
 held. An adapter that derives inputs from temperature should let them move;
-one that recomputes demand from the cooler air will see slightly less demand
-in winter, which only adds to the delay. If the model has no snow module,
+one that recomputes demand from the cooler air will see less demand in winter,
+which adds to the delay but leaves more water to run off, so its winter runoff
+can rise slightly at `cool1` or `cool2`. If the model has no snow module,
 say so with `zero_stores` in run.json and the probe reads N/A.

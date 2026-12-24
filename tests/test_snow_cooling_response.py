@@ -49,15 +49,13 @@ def test_exact_model_delays_its_runoff(probe):
     outcome = run_probe(registry.find_model("reference_bucket"), probe, gate_seeds(probe.id, 1))
     assert outcome.verdict == PASS, outcome.failing
     result = next(c for c in outcome.criteria if c.name == "cooling_response")
-    assert result.value > 3.0
+    assert result.value > 6.0
     d = result.diagnostics
-    assert d["winter_runoff_drop"] > 0.01
+    assert d["winter_runoff_drop"] > 0.05
     assert d["reports_snow"] is True
     assert d["water_years"] == 4
     ct = d["centre_of_timing"]
-    # Later and later down the ladder on average.
-    means = [np.mean(ct[n]) for n in ("control", "cool1", "cool2", "cool4")]
-    assert all(b >= a - 0.5 for a, b in zip(means, means[1:]))
+    assert result.value == pytest.approx(np.mean(ct["cool4"]) - np.mean(ct["control"]))
 
 
 def test_temperature_blind_model_is_caught_here_and_not_by_phase(probe):
@@ -169,7 +167,7 @@ def test_non_finite_snow_fails(probe):
 
 def test_one_dry_year_moving_earlier_is_not_a_failure(probe):
     """A later melt can lose part of one dry year's spring peak to evaporation,
-    so that year's centre moves earlier; only the mean is held to the ladder."""
+    so that year's centre moves earlier; only the mean is scored."""
     from hydroturing.criteria import PASS as CRIT_PASS
     from hydroturing.criteria import get
 
@@ -184,7 +182,38 @@ def test_one_dry_year_moving_earlier_is_not_a_failure(probe):
     result = get("cooling_response")(_synthetic_runs(probe, q), probe, {})
     assert result.status == CRIT_PASS, result.message
     ct = result.diagnostics["centre_of_timing"]
-    assert ct["cool2"][0] < ct["control"][0] - 2.0
+    assert ct["cool4"][0] < ct["control"][0] - 2.0
+
+
+def test_a_mild_step_moving_earlier_is_not_a_failure(probe):
+    """Cooling by a degree can freeze the soil under winter rain, which then
+    runs off at once; only the coldest variant's runoff is scored."""
+    from hydroturing.criteria import PASS as CRIT_PASS
+    from hydroturing.criteria import get
+
+    q, n = _ladder(probe)
+    doy = np.arange(n) % 365
+    q["cool1"] = q["control"].copy()
+    q["cool1"][(doy >= 304) | (doy < 90)] += 0.2  # more winter runoff
+    params = next(c.params for c in probe.criteria if c.name == "cooling_response")
+    result = get("cooling_response")(_synthetic_runs(probe, q), probe, params)
+    assert result.status == CRIT_PASS, result.message
+    ct = result.diagnostics["centre_of_timing"]
+    assert np.mean(ct["cool1"]) < np.mean(ct["control"]) - 3.0
+    assert result.value > 10.0
+
+
+def test_a_response_only_at_a_mild_step_fails(probe):
+    """What counts is the coldest variant, not any one of them."""
+    from hydroturing.criteria import FAIL as CRIT_FAIL
+    from hydroturing.criteria import get
+
+    q, _ = _ladder(probe)
+    q["cool4"] = q["control"].copy()
+    params = next(c.params for c in probe.criteria if c.name == "cooling_response")
+    result = get("cooling_response")(_synthetic_runs(probe, q), probe, params)
+    assert result.status == CRIT_FAIL
+    assert "cool4" in result.message and "days on average" in result.message
 
 
 def test_a_water_year_without_runoff_fails(probe):

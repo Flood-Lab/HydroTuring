@@ -14,9 +14,10 @@ description: >
   Five years of continental weather four times: as drawn, and with every
   cold-season day 1, 2 and 4 degrees colder, the precipitation and the demand
   unchanged. Colder winters turn more of the same water into snow and hold it
-  longer, so averaged over the water years the runoff must move later and the winter runoff
-  must fall, and where the model reports snow, its peak may not shrink and its
-  melt-out may not come earlier along the ladder. Phase-counterfactual asks
+  longer, so with 4 degrees of cooling the runoff, averaged over the water
+  years, must move later and the winter runoff must fall. Where the model
+  reports snow, its peak may not shrink and its melt-out may not come earlier
+  at any step. Phase-counterfactual asks
   only that turning snow into rain leave the volumes alone, which a model
   blind to the temperature passes by doing nothing; this asks the snow to
   answer the air.
@@ -44,18 +45,18 @@ case:
   variants: [control, cool1, cool2, cool4]
 
 criteria:
-  # Mean timing may never move earlier along the ladder (0.5 day), and at
-  # 2 degrees it must move at least a day later with winter runoff at least 1%
-  # lower. On the gate seeds reference_bucket moves 6.1 to 13.5 days (winter
-  # runoff 15% to 44% lower) and sacsma_snow17 10.2 to 17.6 days (48% to 60%);
-  # temperature-blind models move by nothing.
+  # At 4 degrees the mean timing must move at least 3 days later, with winter
+  # runoff at least 5% lower. On the gate seeds reference_bucket moves 12.3 to 24.9
+  # days (winter runoff 40% to 73% lower) and sacsma_snow17 16.0 to 33.3 days
+  # (68% to 87%);
+  # temperature-blind models move by nothing. The runoff is not scored at 1 and
+  # 2 degrees, where rain on newly frozen soil can run off early.
   - cooling_response:
       control: control
       ladder: [cool1, cool2, cool4]
-      floor_variant: cool2
-      min_timing_shift_days: 1.0
-      min_winter_drop: 0.01
-      timing_tolerance_days: 0.5
+      floor_variant: cool4
+      min_timing_shift_days: 3.0
+      min_winter_drop: 0.05
       snow_tolerance_mm: 1.0
       meltout_tolerance_days: 1
 

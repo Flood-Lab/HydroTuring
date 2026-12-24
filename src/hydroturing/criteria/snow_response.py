@@ -5,8 +5,8 @@ volumes alone, and a model that ignores the temperature passes it trivially,
 because nothing changes. Warming-response uses a snow-free catchment. So no
 probe asks the snow to respond to the air at all. This one cools the winters
 over the same precipitation, a degree at a time, and asks for what must
-follow: more of the water held as snow and released later, so averaged over
-the water years the runoff moves later and the winter runoff falls.
+follow at the coldest: more of the water held as snow and released later, so
+averaged over the water years the runoff moves later and the winter runoff falls.
 """
 
 from __future__ import annotations
@@ -75,18 +75,18 @@ def cooling_response(
 ) -> CriterionResult:
     """Colder winters over the same precipitation must delay the runoff.
 
-    Along the ladder of cooler variants, the runoff centre of timing (Stewart
-    et al. 2005), averaged over the water years, must not move earlier, within
-    `timing_tolerance_days`. Single water years are not held to this: in a
-    dry year a later melt can lose part of the spring peak to evaporation, so
-    that year's centre moves earlier while the snow behaves correctly. At
-    `floor_variant`, the mean shift must be at
-    least `min_timing_shift_days` later and the November to March runoff
-    must fall by at least `min_winter_drop` of the control's, because a
-    response of nothing is what a model blind to the temperature gives.
-    Where the model reports snow, each season's peak may not fall (within
-    `snow_tolerance_mm`) and its melt-out may not come earlier (within
-    `meltout_tolerance_days`) as the winters cool.
+    At `floor_variant`, the coldest by default, the runoff centre of timing
+    (Stewart et al. 2005), averaged over the water years, must be at least
+    `min_timing_shift_days` later than in the control, and the November to
+    March runoff must be lower by at least `min_winter_drop` of the control's.
+    A model blind to the temperature moves by nothing. The runoff is not
+    scored at the milder rungs: a degree or two of cooling can freeze the soil
+    while rain still falls, and that rain runs off at once. Single water years
+    are not scored either: in a dry year a later melt can lose part of the
+    spring peak to evaporation, so that year's centre moves earlier while the
+    snow behaves correctly. Where the model reports snow, each season's peak
+    may not fall (within `snow_tolerance_mm`) and its melt-out may not come
+    earlier (within `meltout_tolerance_days`) from any rung to the next.
 
     A model that declares it has no snow store (`snw` under `zero_stores` in
     its run.json, or a note saying so) and reports `snw` as zero in every
@@ -98,10 +98,9 @@ def cooling_response(
     """
     control_name = str(params.get("control", "control"))
     ladder = list(params.get("ladder", ["cool1", "cool2", "cool4"]))
-    floor_variant = str(params.get("floor_variant", ladder[len(ladder) // 2]))
-    min_shift = float(params.get("min_timing_shift_days", 1.0))
+    floor_variant = str(params.get("floor_variant", ladder[-1]))
+    min_shift = float(params.get("min_timing_shift_days", 3.0))
     min_winter_drop = float(params.get("min_winter_drop", 0.05))
-    timing_tol = float(params.get("timing_tolerance_days", 0.5))
     snow_tol = float(params.get("snow_tolerance_mm", 1.0))
     meltout_tol = int(params.get("meltout_tolerance_days", 1))
 
@@ -174,14 +173,7 @@ def cooling_response(
                 f"{name}: water year(s) {undefined} have no runoff, so their timing is undefined"
             )
     for lower, colder in zip(names, names[1:]):
-        ct_a, _, snow_a = stats[lower]
-        ct_b, _, snow_b = stats[colder]
-        mean_a, mean_b = float(np.mean(ct_a)), float(np.mean(ct_b))
-        if mean_b < mean_a - timing_tol:
-            failures.append(
-                f"runoff moved {mean_a - mean_b:.1f} days earlier on average from "
-                f"{lower} to {colder}, under colder winters"
-            )
+        snow_a, snow_b = stats[lower][2], stats[colder][2]
         if snow_a is not None:
             for k, ((pa, ma), (pb, mb)) in enumerate(zip(snow_a, snow_b)):
                 if pb < pa - snow_tol:
@@ -202,7 +194,7 @@ def cooling_response(
     if not shift >= min_shift:
         failures.append(
             f"{floor_variant}: runoff moved {shift:+.1f} days on average; at least "
-            f"{min_shift:g} day later is expected when the winters are colder"
+            f"{min_shift:g} days later is expected when the winters are colder"
         )
     if not drop >= min_winter_drop:
         failures.append(
