@@ -89,6 +89,7 @@ evaluation is archived in [models/result.csv](models/result.csv).
 | `mcp5` | Yuan-Heng Wang (University of Arizona), [#93](../../issues/93) | HydroTuring maintainers |
 | `hbvec_raven` | Yan Chen (Colorado State University), [#116](../../issues/116); configuration and name from [#207](../../issues/207) | HydroTuring maintainers |
 | `hype` | Yan Chen (Colorado State University), [#113](../../issues/113) | HydroTuring maintainers |
+| `ihacres` | Valmik Nahata (University of California San Diego), [#222](../../issues/222) | Valmik Nahata (University of California San Diego) |
 | `prms` | Yan Chen (Colorado State University), [#109](../../issues/109) | HydroTuring maintainers |
 | `vic` | Valmik Nahata (University of California San Diego), [#60](../../issues/60) | HydroTuring maintainers |
 | `mhm` | Valmik Nahata (University of California San Diego), [#58](../../issues/58) | HydroTuring maintainers |

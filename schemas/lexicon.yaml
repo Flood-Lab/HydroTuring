@@ -386,3 +386,11 @@ crosswalk:
   mizuroute:
     dis: "routedRunoff[TESTED_SEG]"
     channel: "(volume[SOURCE_SEG] + volume[TESTED_SEG]) / area_km2"
+  ihacres:
+    evspsbl: "Ea"
+    mrro: "Q"
+    mrso: "soil_capacity_mm - S1"
+    snw: "0"
+    canopy: "0"
+    gw: "0"
+    channel: "sum(uhs{1}(2,:)) + sum(uhs{2}(2,:)) + sum(uhs{3}(2,:))"
