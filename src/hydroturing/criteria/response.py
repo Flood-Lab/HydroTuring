@@ -431,7 +431,7 @@ def rain_timing_response(
     share = (change - imported) / rain
     failures: list[str] = []
     import_text = (
-        f", {imported:.1f} mm of it extra imported groundwater" if imported > 0 else ""
+        f", with {imported:.1f} mm more imported groundwater" if imported > 0 else ""
     )
     if share < min_share:
         moved = "fell" if change < 0 else ("rose" if change > 0 else "did not move")
