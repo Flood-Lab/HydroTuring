@@ -56,7 +56,15 @@ leap days move the timestamps and nothing else.
 | Criterion | What it asserts |
 | --- | --- |
 | `rain_timing_response` | over the scored record, runoff in `anti_phase` exceeds `in_phase` by at least 2% and at most 50% of the rain, net of any extra declared import (`gwex`), and evaporation, where reported, does not rise by more than 0.5% of the rain; the reported value is that net runoff change as a share of the rain |
-| `non_degenerate` | runoff varies with the weather, so a constant cannot pass |
+| `non_degenerate` | in both variants runoff varies over the record, so a constant cannot pass, and is between 0.5% and 98% of the rain |
+
+`non_degenerate` does not check that runoff correlates with the last week's
+rain, as it does on most probes. In `in_phase` the rain falls when demand is
+highest, so most of it evaporates and what runs off comes mainly from stored
+water. A weak correlation or a runoff ratio just under 2% is then correct:
+SUMMA shows both on some fresh seeds, TOPMODEL the first and SAC-SMA the
+second. The check isn't needed to catch a constant or a timing-blind model,
+which fail the 2% floor of `rain_timing_response`.
 
 The criterion checks the forcing before it scores: demand and temperature
 identical step by step, the rain the same set of daily values, and the rain

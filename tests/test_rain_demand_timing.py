@@ -193,3 +193,30 @@ def test_criterion_fails_on_nonfinite_import(probe):
     result = get("rain_timing_response")(runs, probe, {})
     assert result.status == CRIT_FAIL
     assert "gwex" in result.message
+
+
+def test_little_runoff_unrelated_to_recent_rain_is_not_degenerate(probe):
+    """With the rain in step with demand most of it evaporates, so runoff is a
+    small share of the rain and drains storage rather than following the week."""
+    from hydroturing.protocol import RunResult
+
+    case = build_case(probe, 1, "in_phase")
+    n, spinup = len(case.forcing), case.spinup_steps
+    pr = case.forcing["pr"].to_numpy()[spinup:]
+    # Highest in midwinter, when the in-phase rain is lowest: 1% of the rain.
+    shape = 1.0 + np.cos(2 * np.pi * (np.arange(n) % 365 - 15) / 365)
+    q = shape * 0.01 * pr.sum() / shape[spinup:].sum()
+    table = pd.DataFrame({"time": case.forcing["time"], "mrro": q})
+    run = RunResult(case=case, table=table, meta={}, wall_seconds=0.0)
+    params = next(c.params for c in probe.criteria if c.name == "non_degenerate")
+
+    result = get("non_degenerate")(run, probe, params)
+    assert result.status == CRIT_PASS, result.message
+    assert result.value == pytest.approx(0.01)
+    # The default settings would have failed it on both counts.
+    default = get("non_degenerate")(run, probe, {"cv_variables": ["mrro"]})
+    assert "runoff ratio" in default.message and "barely responds" in default.message
+
+    flat = run.table.assign(mrro=0.01 * pr.mean())
+    constant = RunResult(case=case, table=flat, meta={}, wall_seconds=0.0)
+    assert get("non_degenerate")(constant, probe, params).status == CRIT_FAIL

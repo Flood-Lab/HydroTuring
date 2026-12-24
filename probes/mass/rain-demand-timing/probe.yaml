@@ -56,11 +56,14 @@ criteria:
       evaporation_tolerance: 0.005
 
   # A response without variability is satisfiable by a constant, in either
-  # arrangement of the rain, so both variants are checked.
+  # arrangement of the rain, so both variants are checked. In `in_phase` most
+  # of the rain evaporates, so little runs off and it follows stored water
+  # rather than the last week's rain: the ratio floor is low, and the
+  # correlation with recent rain is not checked.
   - non_degenerate:
-      runoff_ratio: [0.02, 0.98]
+      runoff_ratio: [0.005, 0.98]
       min_flux_cv: 0.1
-      min_response: 0.05
+      min_response: null
       cv_variables: [mrro]
       all_variants: true
 
