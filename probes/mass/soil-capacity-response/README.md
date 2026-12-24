@@ -95,19 +95,21 @@ root-accessible storage. A model whose adapter scales total column depth with
 `soil_capacity_mm` while keeping its rooting depth fixed — for example
 `wflow_sbm`, where `RootingDepth` stays at 387 mm while `SoilThickness` grows
 from 370 mm to 1184 mm — stores the extra water below the root zone (only
-`+16.49 mm` cumulative $\Delta E$, `7.5%` of $\Delta C_{\text{soil}}$, and
-`+3.28 mm` drydown carryover) and therefore fails both cumulative and drydown
-evaporation floors by construction rather than by losing water mass.
+`+17.35 mm` cumulative $\Delta E$, `7.9%` of $\Delta C_{\text{soil}}$, and
+`-17.60 mm` runoff drop, `8.0%`) and therefore fails the cumulative
+evaporation and runoff reduction floors by construction rather than by losing
+water mass.
 
 `lisflood` behaves differently and **passes**: its deeper column cuts storm
-runoff, raises cumulative evaporation by more than $\Delta C_{\text{soil}}$,
-closes its paired water budget, and carries extra `mrso` into each wetted
-drydown, releasing that stored surplus slowly during the 75-day rainless
-spells. Because the probe has no physical reason to require a fast drydown
+runoff, raises cumulative evaporation (`1.19–1.58` of $\Delta C_{\text{soil}}$
+across seeds), closes its paired water budget, and carries extra `mrso` into
+each wetted drydown, releasing that stored surplus slowly during the 75-day
+rainless spells (`0.099–0.186` of $\Delta C_{\text{soil}}$ across 25 fresh
+seeds). Because the probe has no physical reason to require a fast drydown
 release rate, wetting both columns before each drydown and setting the drydown
 carryover/drawdown floors to `0.05` lets slow-releasing columns like
-`lisflood` pass reliably across seeds while still catching every unbuffered
-and fixed-storage control (which carry over `0%`).
+`lisflood` pass reliably across seeds (`25/25` fresh seeds) while still
+catching every unbuffered and fixed-storage control (which carry over `0%`).
 
 ## Why 100 -> 320 mm and water-year drydown boundaries
 
