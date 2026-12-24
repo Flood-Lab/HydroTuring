@@ -7,7 +7,8 @@ on every step, failed by twice the night-time radiation. These tests build
 that surface and hold the suite to the signed budget. The last ones hold
 `regime_transfer` to the same denominators, the same conversion of routed
 inflow and routed outflow to catchment depth, the same refusal of missing
-inflow, and the same declared sources as `closure`.
+inflow, and the same declared sources as `closure`, and check that a hole in
+the budget a model reports fails it rather than switching the comparison off.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import pandas as pd
 import pytest
 
 from hydroturing.criteria import get
-from hydroturing.criteria.base import PASS
+from hydroturing.criteria.base import FAIL, PASS
 from hydroturing.protocol import Case, RunResult
 
 SPINUP = 24
@@ -173,6 +174,105 @@ def test_non_finite_inflow_is_refused_before_scoring(name, row, value):
     run.case.forcing.loc[row, "q_in"] = value
     with pytest.raises(ValueError, match=f"{name} denominator 'sum_inflow' has 1 non-finite 'q_in'"):
         get(name)(run, ROUTED, routing_params(name))
+
+
+def lossy_when_high(outflow: str = "mrro") -> RunResult:
+    """A reach that closes at ordinary flow and loses 1 % of it at high flow."""
+    run = routed_stretches(outflow=outflow)
+    run.table.loc[150:, outflow] *= 0.99
+    return run
+
+
+@pytest.mark.parametrize("gwex", [None, 0.0], ids=["left out", "all zero"])
+@pytest.mark.parametrize("outflow", ["mrro", "dis"])
+def test_a_loss_confined_to_the_high_flow_stretch_fails(outflow, gwex):
+    run = lossy_when_high(outflow)
+    if gwex is not None:
+        run.table["gwex"] = gwex
+    r = get("regime_transfer")(
+        run, ROUTED, routing_params("regime_transfer", sinks=[outflow])
+    )
+    assert r.status == FAIL
+    assert r.value == pytest.approx(0.01, rel=1e-9)
+    assert r.threshold == pytest.approx(0.005)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+@pytest.mark.parametrize("row", [50, 170], ids=["reference", "extrapolation"])
+@pytest.mark.parametrize("outflow", ["mrro", "dis"])
+@pytest.mark.parametrize("name", ["closure", "regime_transfer"])
+def test_a_hole_in_a_declared_exchange_fails(name, outflow, row, value):
+    # gwex is optional, so the harness does not check it. A blank in the
+    # reference stretch once made regime_transfer's 0.5 % limit NaN and passed
+    # this 1 % loss, and one in the high-flow stretch passed with a NaN score.
+    run = lossy_when_high(outflow)
+    run.table["gwex"] = 0.0
+    run.table.loc[row, "gwex"] = value
+    r = get(name)(run, ROUTED, routing_params(name, sinks=[outflow]))
+    assert r.status == FAIL, r.message
+    if name == "regime_transfer":
+        day = run.table["time"].iloc[row]
+        assert r.value is None
+        assert f"'gwex' (1, the first on {day})" in r.message
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+@pytest.mark.parametrize("var, row", [
+    ("gw", 9),        # the state carried in from the spinup
+    ("gw", 60),       # inside a stretch, where the budget does not read it
+    ("gw", 149),      # the end of one stretch and the start of the next
+    ("gw", 199),      # the end of the record
+    ("channel", 149),
+    ("mrro", 50),
+])
+def test_a_hole_in_a_store_or_a_sink_fails_regime_transfer(var, row, value):
+    run = lossy_when_high()
+    if var not in run.table:
+        run.table[var] = 0.0
+    run.table.loc[row, var] = value
+    r = get("regime_transfer")(run, ROUTED, routing_params("regime_transfer"))
+    assert r.status == FAIL, r.message
+    assert r.value is None
+    assert f"'{var}'" in r.message
+    assert ("end of the spinup" in r.message) == (row == 9)
+
+
+def test_a_hole_in_a_store_just_before_the_high_flow_stretch_fails():
+    # The stretch the blank sits in is not scored, so both residuals stay finite,
+    # but storage_at reads the blank as an empty store. Sized to the 10 % loss,
+    # that store hides it exactly, and only a check of the column can see it.
+    run = routed_stretches()
+    run.case.forcing.loc[140:149, "_regime"] = "unscored"
+    run.table.loc[150:, "mrro"] *= 0.90
+    run.table["gw"] = 0.10 * 3.0 * 0.864 * 50
+    params = routing_params("regime_transfer")
+    whole = get("regime_transfer")(run, ROUTED, params)
+    assert whole.status == FAIL
+    assert whole.value == pytest.approx(0.10, rel=1e-9)
+    run.table.loc[149, "gw"] = float("nan")
+    r = get("regime_transfer")(run, ROUTED, params)
+    assert r.status == FAIL, r.message
+    assert "'gw'" in r.message
+
+
+def test_a_hole_in_the_spinup_before_its_last_row_is_not_scored():
+    run = routed_stretches()
+    run.table["gwex"] = 0.0
+    run.table.loc[5, "gwex"] = float("nan")
+    r = get("regime_transfer")(run, ROUTED, routing_params("regime_transfer"))
+    assert r.status == PASS, r.message
+
+
+def test_terms_that_overflow_when_summed_fail_regime_transfer():
+    # Each value is finite, but the sums are infinite on both sides and their
+    # difference is NaN.
+    run = lossy_when_high()
+    run.table["gwex"] = 0.0
+    run.table.loc[[50, 51], ["gwex", "mrro"]] = 1.5e308
+    with np.errstate(over="ignore", invalid="ignore"):
+        r = get("regime_transfer")(run, ROUTED, routing_params("regime_transfer"))
+    assert r.status == FAIL, r.message
+    assert "overflow" in r.message
 
 
 @pytest.mark.parametrize("name", ["closure", "regime_transfer"])

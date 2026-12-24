@@ -60,6 +60,28 @@ def _block_residual(w, states, depth, declared, outflow, start, stop):
     return residual, float(drive.sum())
 
 
+def _gaps(w, fluxes, states) -> list[str]:
+    """Reported budget terms with a missing or infinite value, each with its
+    count and first date.
+
+    The harness checks only the columns a probe requires, so a blank in an
+    optional one, a declared `gwex` or a store the probe did not ask for, gets
+    this far. Leaving such a term out is allowed; reporting it with a hole in
+    it is not.
+    """
+    found = []
+    for var in dict.fromkeys((*fluxes, *states)):
+        if var not in w.table.columns:
+            continue
+        bad = ~np.isfinite(np.asarray(w.table[var], dtype=float))
+        if bad.any():
+            first = w.table["time"].iloc[int(np.flatnonzero(bad)[0])]
+            found.append(f"'{var}' ({int(bad.sum())}, the first on {first})")
+        elif var in states and not np.isfinite(float(w.state0[var])):
+            found.append(f"'{var}' (at the end of the spinup)")
+    return found
+
+
 @criterion("regime_transfer")
 def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     """The budget must close out of range as well as it closes in range."""
@@ -110,6 +132,17 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
             raise ValueError(f"regime_transfer needs '{var}' in the model result")
         outflow += term_depth(run, w, var, w.table[var], f"regime_transfer sink '{var}'")
 
+    # A NaN compares false against every limit, and one in the reference stretch
+    # makes the degradation limit itself NaN, so a hole in the reported budget
+    # would switch the comparison off and read as a pass.
+    gaps = _gaps(w, (*sinks, *sources), states)
+    if gaps:
+        return CriterionResult(
+            name="regime_transfer", status=FAIL,
+            message=f"the model reports non-finite budget terms: {', '.join(gaps)}",
+            diagnostics={"non_finite_terms": gaps},
+        )
+
     totals = {reference_label: [0.0, 0.0], extrapolation_label: [0.0, 0.0]}
     for label, start, stop in blocks:
         if label not in totals:
@@ -125,6 +158,13 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
 
     ref_residual, ref_drive = totals[reference_label]
     ext_residual, ext_drive = totals[extrapolation_label]
+
+    if not np.isfinite([ref_residual, ext_residual]).all():
+        # Finite values can still overflow when they are summed.
+        return CriterionResult(
+            name="regime_transfer", status=FAIL,
+            message="the model's budget terms overflow when summed over a stretch",
+        )
 
     if ext_drive <= 0:
         return CriterionResult(

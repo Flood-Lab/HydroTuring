@@ -209,7 +209,9 @@ which is how a failure confined to a rare stretch is kept from being diluted
 by an ordinary one. The generator marks each step with a `_regime` column.
 Like `closure`, it counts a declared exchange with the outside (`gwex` unless
 `sources` names others) as a source in each stretch's budget and leaves it out
-of the denominator.
+of the denominator. A model may leave an optional term out, but one it reports
+with a missing or infinite value fails the criterion, which names the column.
+That covers the scored window and, for a store, the state carried into it.
 
 Any column whose name begins with `_` is an annotation: the criteria see it and
 the harness strips it before staging, so the model never receives it. That is
