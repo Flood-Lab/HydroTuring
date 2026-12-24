@@ -1,0 +1,3 @@
+# Never accidentally commit locally exported checkpoint parameters.
+local_assets/
+__pycache__/

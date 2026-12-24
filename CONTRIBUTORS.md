@@ -68,6 +68,7 @@ evaluation is archived in [models/result.csv](models/result.csv).
 | Model | Proposed by | Packaged by |
 | --- | --- | --- |
 | `google_flood_forecast` | Zhi Li (CU Boulder), [#1](../../issues/1) | HydroTuring maintainers |
+| `hydrolstm` | Muhamad Galuh Nugraha (National Chung Cheng University), [#211](../../issues/211) | Muhamad Galuh Nugraha |
 | `dhbv2` | Zhi Li (CU Boulder), [#2](../../issues/2) | HydroTuring maintainers |
 | `wflow_sbm` | Yuanhang Liu (Independent Researcher), [#29](../../issues/29) | HydroTuring maintainers |
 | `summa` | Yuanhang Liu (Independent Researcher), [#30](../../issues/30) | HydroTuring maintainers |
