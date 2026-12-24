@@ -138,7 +138,7 @@ from __future__ import annotations
 import numpy as np
 
 from hydroturing.criteria.base import (FAIL, PASS, CriterionResult, Window,
-                                       criterion, make_window, segments)
+                                       criterion, make_window, refuse_non_finite, segments)
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
 from hydroturing.spec import STATE_VARS, ProbeSpec
@@ -306,6 +306,15 @@ def exchange_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
             f"over the scored record (got {shift_up:+.3g} and {shift_down:+.3g})"
         )
 
+    windows = {
+        str(params.get("control", "control")): control,
+        str(params.get("raised", "raised")): raised,
+        str(params.get("lowered", "lowered")): lowered,
+    }
+    refused = refuse_non_finite("exchange_response", windows, [var])
+    if refused:
+        return refused
+
     g0 = control.volume(control.table[var])
     gross = float(np.abs(g0).sum())
     net = float(g0.sum())
@@ -325,6 +334,11 @@ def exchange_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
             diagnostics={"gross_mm": gross, "net_mm": net, "outcome": "negligible",
                          "gross_share_of_pr": (gross / rain) if rain else None},
         )
+    # The stores are read only to judge an exchange there is.
+    if check_avail:
+        refused = refuse_non_finite("exchange_response", windows, STATE_VARS, initial=STATE_VARS)
+        if refused:
+            return refused
 
     up = float(raised.volume(raised.table[var]).sum() - net)
     down = float(lowered.volume(lowered.table[var]).sum() - net)

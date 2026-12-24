@@ -54,7 +54,7 @@ import numpy as np
 import pandas as pd
 
 from hydroturing.criteria.base import (
-    FAIL, PASS, CriterionResult, criterion, make_window, segments,
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite, segments,
 )
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
@@ -96,6 +96,10 @@ def flux_identity(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
             f"flux_identity needs forcing column '{temperature}'; this probe's "
             "generator does not produce it"
         )
+    pack = [str(phase_state)] if phase_state else []
+    refused = refuse_non_finite("flux_identity", w, [flux, water, *pack], initial=pack)
+    if refused:
+        return refused
 
     dt = w.dt_days
     tas = w.forcing[temperature].to_numpy(dtype=float)
@@ -488,6 +492,17 @@ def partition_shift(
             f"the variants differ in {driver} by {drift:.4g} over the window; "
             "this criterion is an identity only while the driver is held fixed"
         )
+
+    refused = refuse_non_finite(
+        "partition_shift",
+        {
+            str(params.get("control", "control")): control,
+            str(params.get("perturbed", "perturbed")): perturbed,
+        },
+        [latent, sensible, ground],
+    )
+    if refused:
+        return refused
 
     def total(w, var: str, over) -> float:
         if var not in w.table.columns:

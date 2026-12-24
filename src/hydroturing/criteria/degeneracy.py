@@ -21,6 +21,7 @@ from hydroturing.criteria.base import (
     criterion,
     depth_series,
     make_window,
+    refuse_non_finite,
     segments,
 )
 from hydroturing.protocol import RunResult
@@ -44,6 +45,16 @@ def non_degenerate(
     cv_vars = params.get("cv_variables", ["mrro", "evspsbl"])
 
     w = make_window(run, probe)
+    # Read first: a stage on the wrong datum makes the probe N/A, and a blank
+    # in the same column must not turn that into a violation.
+    depth = (
+        depth_series(run)[run.case.spinup_steps:]
+        if "stage" in cv_vars and "stage" in w.table.columns
+        else None
+    )
+    refused = refuse_non_finite("non_degenerate", w, ["mrro", "gwex", *cv_vars])
+    if refused:
+        return refused
     failures = []
     diagnostics: dict[str, float] = {}
 
@@ -83,8 +94,7 @@ def non_degenerate(
         if var not in w.table.columns:
             continue
         values = (
-            depth_series(run)[run.case.spinup_steps:]
-            if var == "stage"
+            depth if var == "stage"
             else np.asarray(w.table[var], dtype=float)
         )
         mean = float(values.mean())
@@ -157,6 +167,9 @@ def snowpack_response(
         raise ValueError(
             f"snowpack_response needs forcing column '{precipitation}'"
         )
+    refused = refuse_non_finite("snowpack_response", w, [state])
+    if refused:
+        return refused
 
     snow = np.asarray(w.table[state], dtype=float)
     pr = w.volume(w.forcing[precipitation])

@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import (
+    FAIL, PASS, CriterionResult, Window, criterion, make_window, refuse_non_finite,
+)
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
 from hydroturing.spec import STATE_VARS as STEADY_STORES
@@ -36,6 +38,14 @@ def _capacity(run: RunResult, keys: list[str]) -> float:
         raise ValueError(f"the catchment attributes lack {missing}, needed for the storage bound")
     bound = float(sum(float(static[k]) for k in keys))
     return bound
+
+
+def _pair(params: dict, defaults: tuple[str, str], control: Window, other: Window) -> dict:
+    """The two windows of a paired probe under the names its variants go by."""
+    return {
+        str(params.get("control", defaults[0])): control,
+        str(params.get("perturbed", defaults[1])): other,
+    }
 
 
 @criterion("causality", paired=True)
@@ -79,6 +89,11 @@ def causality(runs: dict[str, RunResult], probe: ProbeSpec, params: dict) -> Cri
     present = [v for v in variables if v in control.table.columns and v in pulsed.table.columns]
     if not present:
         raise ValueError(f"causality found none of {variables} in the model result")
+    refused = refuse_non_finite(
+        "causality", _pair(params, ("control", "pulse"), control, pulsed), present
+    )
+    if refused:
+        return refused
 
     deviations: dict[str, float] = {}
     for var in present:
@@ -158,6 +173,11 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
         raise ValueError("dry_down needs a rainless scored record; the generator let rain in")
     if "mrro" not in w.table.columns:
         raise ValueError("dry_down needs 'mrro' in the model result")
+    bound = _capacity(run, keys)
+    unbounded = ("snw", "gw", "channel")
+    refused = refuse_non_finite("dry_down", w, ["mrro", *STATE_VARS], initial=unbounded)
+    if refused:
+        return refused
 
     runoff = w.table["mrro"].to_numpy(dtype=float)
     total = float(w.volume(runoff).sum())
@@ -167,8 +187,7 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     # groundwater reservoir can legitimately hold and drain more than the
     # soil column's capacity; a model that reports it is not penalised for
     # having it, and one that does not report it is held to the capacities.
-    bound = _capacity(run, keys)
-    for var in ("snw", "gw", "channel"):
+    for var in unbounded:
         if var in w.state0.index:
             bound += max(0.0, float(w.state0[var]))
     days = len(runoff) * w.dt_days
@@ -283,6 +302,9 @@ def steady_state(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRes
         raise ValueError(
             "settling_days must cover the judged stretch and fit inside the scored record"
         )
+    refused = refuse_non_finite("steady_state", w, ["mrro", "evspsbl", "gwex", *STEADY_STORES])
+    if refused:
+        return refused
 
     ranges: dict[str, float] = {}
     means: dict[str, float] = {}
@@ -405,8 +427,12 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
     if len(runs) < 2:
         raise ValueError("monotone_response needs at least two rungs")
     ladder = []
+    windows = {name: make_window(run, probe) for name, run in runs.items()}
+    refused = refuse_non_finite("monotone_response", windows, [var], initial=["snw"])
+    if refused:
+        return refused
     for name, run in runs.items():
-        w = make_window(run, probe)
+        w = windows[name]
         if driver not in w.forcing.columns or var not in w.table.columns:
             raise ValueError(f"monotone_response needs '{driver}' in the forcing and '{var}' in the result")
         ladder.append((name, float(w.volume(w.forcing[driver]).sum()), float(w.volume(w.table[var]).sum()), run))
@@ -431,9 +457,9 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
             )
     for name, p_total, q_total, run in ladder:
         bound = p_total + _capacity(run, keys)
-        w0 = make_window(run, probe)
-        if "snw" in w0.state0.index:
-            bound += max(0.0, float(w0.state0["snw"]))
+        state0 = windows[name].state0
+        if "snw" in state0.index:
+            bound += max(0.0, float(state0["snw"]))
         if q_total > bound * (1.0 + slack):
             failures.append(
                 f"'{name}' runs off {q_total:.0f} mm, more than the {p_total:.0f} mm that fell "
@@ -495,6 +521,11 @@ def response_nonnegativity(runs: dict[str, RunResult], probe: ProbeSpec, params:
     added = float(control.volume(diff).sum())
     if added <= 0:
         raise ValueError(f"the perturbed variant removes {driver}; it must add it")
+    refused = refuse_non_finite(
+        "response_nonnegativity", _pair(params, ("control", "pulse"), control, pulsed), [var]
+    )
+    if refused:
+        return refused
 
     a = control.table[var].to_numpy(dtype=float)[cause:]
     b = pulsed.table[var].to_numpy(dtype=float)[cause:]
@@ -563,6 +594,11 @@ def antecedent_monotonicity(runs: dict[str, RunResult], probe: ProbeSpec, params
     falls = np.nonzero(rain[after:] > 1e-9)[0]
     if len(falls) == 0:
         raise ValueError("no storm follows the antecedent rain in the scored window")
+    refused = refuse_non_finite(
+        "antecedent_monotonicity", _pair(params, ("dry", "wet"), dry, wet), [var]
+    )
+    if refused:
+        return refused
     storm = after + int(falls[0])
     n = max(1, int(round(window_days / dry.dt_days)))
     stop = min(len(dry.table), storm + n)
@@ -623,14 +659,17 @@ def phase_invariance(runs: dict[str, RunResult], probe: ProbeSpec, params: dict)
     rain = float(control.volume(control.forcing["pr"]).sum())
     if rain <= 0:
         raise ValueError("no rain fell")
-    shares = {}
-    for var in volumes:
-        if var in control.table.columns and var in warm.table.columns:
-            a = float(control.volume(control.table[var]).sum())
-            b = float(warm.volume(warm.table[var]).sum())
-            shares[var] = (b - a) / rain
-    if not shares:
+    present = [v for v in volumes if v in control.table.columns and v in warm.table.columns]
+    if not present:
         raise ValueError(f"phase_invariance found none of {volumes} in the model result")
+    refused = refuse_non_finite("phase_invariance", _pair(params, ("control", "warm"), control, warm), present)
+    if refused:
+        return refused
+    shares = {}
+    for var in present:
+        a = float(control.volume(control.table[var]).sum())
+        b = float(warm.volume(warm.table[var]).sum())
+        shares[var] = (b - a) / rain
     worst_var, worst = max(shares.items(), key=lambda kv: abs(kv[1]))
     ok = abs(worst) <= threshold
     return CriterionResult(

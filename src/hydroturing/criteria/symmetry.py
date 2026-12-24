@@ -29,6 +29,7 @@ from hydroturing.criteria.base import (
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
 )
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
@@ -182,6 +183,14 @@ def resolution_invariance(
             name="resolution_invariance", status=FAIL,
             message=f"no {driver} fell in the scored window; case is degenerate",
         )
+
+    refused = refuse_non_finite(
+        "resolution_invariance",
+        {name: make_window(run, probe) for name, run in ordered},
+        [*volumes, *states],
+    )
+    if refused:
+        return refused
 
     def integrated(w, var):
         return float(w.volume(w.table[var]).sum())
