@@ -55,11 +55,9 @@ def test_exact_model_delays_its_runoff(probe):
     assert d["reports_snow"] is True
     assert d["water_years"] == 4
     ct = d["centre_of_timing"]
-    # Later and later down the ladder on average, and no year earlier than the control.
+    # Later and later down the ladder on average.
     means = [np.mean(ct[n]) for n in ("control", "cool1", "cool2", "cool4")]
     assert all(b >= a - 0.5 for a, b in zip(means, means[1:]))
-    for n in ("cool1", "cool2", "cool4"):
-        assert all(y >= x - 2.0 for x, y in zip(ct["control"], ct[n]))
 
 
 def test_temperature_blind_model_is_caught_here_and_not_by_phase(probe):
@@ -85,15 +83,31 @@ def test_zero_snow_without_a_declaration_is_scored(probe):
     assert "cooling_response" in outcome.failing
 
 
-def _synthetic_runs(probe, q_by_variant, meta=None):
+def _synthetic_runs(probe, q_by_variant, meta=None, snw_by_variant=None):
     from hydroturing.protocol import RunResult
 
     runs = {}
     for name, q in q_by_variant.items():
         case = build_case(probe, 3, name)
         table = pd.DataFrame({"time": case.forcing["time"], "mrro": q})
+        if snw_by_variant is not None:
+            table["snw"] = snw_by_variant[name]
         runs[name] = RunResult(case=case, table=table, meta=meta or {}, wall_seconds=0.0)
     return runs
+
+
+def _ladder(probe):
+    """Runoff that moves later down the ladder, by adding spring runoff."""
+    n = len(build_case(probe, 3, "control").forcing)
+    doy = np.arange(n) % 365
+    spring = (doy >= 120) & (doy < 200)
+    winter = (doy >= 304) | (doy < 90)
+    q = {}
+    for k, name in enumerate(("control", "cool1", "cool2", "cool4")):
+        q[name] = np.full(n, 0.5)
+        q[name][spring] += 0.5 * k
+        q[name][winter] -= 0.1 * k
+    return q, n
 
 
 def test_notes_that_are_not_an_object_are_ignored():
@@ -107,6 +121,69 @@ def test_notes_that_are_not_an_object_are_ignored():
     assert _declares_no_snow(run({"zero_stores": {"snw": "no snow module"}})) is True
     assert _declares_no_snow(run({"zero_stores": ["snw", "canopy"]})) is True
     assert _declares_no_snow(run({"notes": {"snw": "identically zero; no snow module"}})) is True
+
+
+@pytest.mark.parametrize("meta", [
+    {"zero_stores": {"snw": "none"}},
+    {"notes": {"snw": "no snow is lost to sublimation"}},
+])
+def test_a_declaration_the_reported_snow_contradicts_is_scored(probe, meta):
+    """A declaration may only cost a model: with snow on the ground it is ignored."""
+    from hydroturing.criteria import FAIL as CRIT_FAIL
+    from hydroturing.criteria import get
+
+    n = len(build_case(probe, 3, "control").forcing)
+    flat = {name: np.full(n, 0.5) for name in ("control", "cool1", "cool2", "cool4")}
+    pack = {name: np.full(n, 50.0) for name in flat}
+    runs = _synthetic_runs(probe, flat, meta=meta, snw_by_variant=pack)
+    result = get("cooling_response")(runs, probe, {})
+    assert result.status == CRIT_FAIL
+    assert "days on average" in result.message
+
+
+def test_a_declaration_with_zero_snow_is_not_applicable(probe):
+    from hydroturing.criteria import get
+    from hydroturing.criteria.base import CriterionIncompatibleError
+
+    n = len(build_case(probe, 3, "control").forcing)
+    flat = {name: np.full(n, 0.5) for name in ("control", "cool1", "cool2", "cool4")}
+    zero = {name: np.zeros(n) for name in flat}
+    runs = _synthetic_runs(probe, flat, meta={"zero_stores": ["snw"]}, snw_by_variant=zero)
+    with pytest.raises(CriterionIncompatibleError):
+        get("cooling_response")(runs, probe, {})
+
+
+def test_non_finite_snow_fails(probe):
+    """A NaN peak would make every snow comparison false and switch the checks off."""
+    from hydroturing.criteria import FAIL as CRIT_FAIL
+    from hydroturing.criteria import get
+
+    q, n = _ladder(probe)
+    snw = {name: np.full(n, 10.0) for name in q}
+    snw["cool2"][n // 2] = np.nan
+    result = get("cooling_response")(_synthetic_runs(probe, q, snw_by_variant=snw), probe, {})
+    assert result.status == CRIT_FAIL
+    assert "not finite" in result.message
+
+
+def test_one_dry_year_moving_earlier_is_not_a_failure(probe):
+    """A later melt can lose part of one dry year's spring peak to evaporation,
+    so that year's centre moves earlier; only the mean is held to the ladder."""
+    from hydroturing.criteria import PASS as CRIT_PASS
+    from hydroturing.criteria import get
+
+    q, n = _ladder(probe)
+    spinup = build_case(probe, 3, "control").spinup_steps
+    first = spinup + int(np.flatnonzero((np.arange(spinup, n) % 365) == 273)[0])
+    year = slice(first, first + 365)
+    doy = np.arange(n)[year] % 365
+    for name in ("cool1", "cool2", "cool4"):
+        q[name][year] = q["control"][year]
+        q[name][year][(doy >= 120) & (doy < 200)] = 0.0  # spring peak lost
+    result = get("cooling_response")(_synthetic_runs(probe, q), probe, {})
+    assert result.status == CRIT_PASS, result.message
+    ct = result.diagnostics["centre_of_timing"]
+    assert ct["cool2"][0] < ct["control"][0] - 2.0
 
 
 def test_a_water_year_without_runoff_fails(probe):

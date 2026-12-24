@@ -40,8 +40,9 @@ def _declares_no_snow(run: RunResult) -> bool:
     """True when run.json says the model has no snow store.
 
     The contract's way is `zero_stores`; a model may also say it in its notes.
-    Snow that is merely zero is not a declaration: a model with a snow module
-    that never builds any in this climate is what the probe is looking for.
+    This reads only the declaration. The criterion accepts it only when the
+    reported snow is zero in every variant, because a declaration must never
+    help a model.
     """
     meta = run.meta if isinstance(run.meta, dict) else {}
     zero = meta.get("zero_stores")
@@ -76,10 +77,10 @@ def cooling_response(
 
     Along the ladder of cooler variants, the runoff centre of timing (Stewart
     et al. 2005), averaged over the water years, must not move earlier, within
-    `timing_tolerance_days`, and in no single water year may a cooler variant's
-    runoff come earlier than the control's by more than `year_tolerance_days`.
-    Between neighbouring rungs a single year may wobble by a day: a little
-    more snow can melt in one pulse rather than two. At `floor_variant`, the mean shift must be at
+    `timing_tolerance_days`. Single water years are not held to this: in a
+    dry year a later melt can lose part of the spring peak to evaporation, so
+    that year's centre moves earlier while the snow behaves correctly. At
+    `floor_variant`, the mean shift must be at
     least `min_timing_shift_days` later and the November to March runoff
     must fall by at least `min_winter_drop` of the control's, because a
     response of nothing is what a model blind to the temperature gives.
@@ -88,9 +89,12 @@ def cooling_response(
     `meltout_tolerance_days`) as the winters cool.
 
     A model that declares it has no snow store (`snw` under `zero_stores` in
-    its run.json) is N/A: without snow, cooling winters does not have to move
-    its runoff. Snow that is merely zero is not a declaration. A model that
-    reports runoff only is scored on the timing.
+    its run.json, or a note saying so) and reports `snw` as zero in every
+    variant is N/A: without snow, cooling winters does not have to move its
+    runoff. A declaration the reported snow contradicts is ignored and the
+    model is scored, and snow that is merely zero is not a declaration.
+    Non-finite `snw` fails. A model that reports runoff only is scored on the
+    timing.
     """
     control_name = str(params.get("control", "control"))
     ladder = list(params.get("ladder", ["cool1", "cool2", "cool4"]))
@@ -98,7 +102,6 @@ def cooling_response(
     min_shift = float(params.get("min_timing_shift_days", 1.0))
     min_winter_drop = float(params.get("min_winter_drop", 0.05))
     timing_tol = float(params.get("timing_tolerance_days", 0.5))
-    year_tol = float(params.get("year_tolerance_days", 2.0))
     snow_tol = float(params.get("snow_tolerance_mm", 1.0))
     meltout_tol = int(params.get("meltout_tolerance_days", 1))
 
@@ -121,14 +124,33 @@ def cooling_response(
         if np.allclose(control.forcing["tas"], windows[name].forcing["tas"], rtol=0, atol=1e-9):
             raise ValueError(f"variant '{name}' does not change the temperature")
 
-    if _declares_no_snow(runs[control_name]):
-        raise CriterionIncompatibleError(
-            "the model declares it has no snow module (snw under zero_stores), so "
-            "colder winters do not have to move its runoff"
-        )
     # Snow is checked whenever it is reported: a pack that appears only in a
     # cooler variant must still grow and last along the rest of the ladder.
     has_snow = all("snw" in windows[name].table.columns for name in names)
+    snw = {
+        name: np.asarray(windows[name].table["snw"], dtype=float) for name in names
+    } if has_snow else {}
+    bad_snow = [name for name in names if has_snow and not np.isfinite(snw[name]).all()]
+    if bad_snow:
+        return CriterionResult(
+            name="cooling_response",
+            status=FAIL,
+            value=float("nan"),
+            threshold=min_shift,
+            message=f"snw is not finite in {bad_snow}, so the snow checks cannot be made",
+            diagnostics={"reports_snow": True, "non_finite_snw": bad_snow},
+        )
+    # The declaration is accepted only when the reported snow bears it out,
+    # because it may only cost the model (AGENTS.md, zero_stores).
+    if (
+        _declares_no_snow(runs[control_name])
+        and has_snow
+        and all(not snw[name].any() for name in names)
+    ):
+        raise CriterionIncompatibleError(
+            "the model declares it has no snow module and reports no snow in any "
+            "variant, so colder winters do not have to move its runoff"
+        )
 
     years = _water_years(runs[control_name], len(control.table))
     if not years:
@@ -140,8 +162,7 @@ def cooling_response(
         winter = sum(float(q[y][WINTER[0]:WINTER[1]].sum()) for y in years)
         snow = None
         if has_snow:
-            s = np.asarray(windows[name].table["snw"], dtype=float)
-            snow = [_snow_season(s[y]) for y in years]
+            snow = [_snow_season(snw[name][y]) for y in years]
         return ct, winter, snow
 
     stats = {name: per_year(name) for name in names}
@@ -152,14 +173,6 @@ def cooling_response(
             failures.append(
                 f"{name}: water year(s) {undefined} have no runoff, so their timing is undefined"
             )
-    ct_control = stats[control_name][0]
-    for name in ladder:
-        for k, (a, b) in enumerate(zip(ct_control, stats[name][0])):
-            if b < a - year_tol:
-                failures.append(
-                    f"water year {k + 1}: runoff came {a - b:.1f} days earlier under "
-                    f"{name} than under the control, with colder winters"
-                )
     for lower, colder in zip(names, names[1:]):
         ct_a, _, snow_a = stats[lower]
         ct_b, _, snow_b = stats[colder]

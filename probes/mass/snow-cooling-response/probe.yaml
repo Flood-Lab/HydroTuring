@@ -44,12 +44,11 @@ case:
   variants: [control, cool1, cool2, cool4]
 
 criteria:
-  # Mean timing may never move earlier along the ladder (0.5 day), no water
-  # year may come earlier than the control by more than 2 days, and at
+  # Mean timing may never move earlier along the ladder (0.5 day), and at
   # 2 degrees it must move at least a day later with winter runoff at least 1%
-  # lower. On the gate seeds reference_bucket moves 13.5 days (winter runoff
-  # -44%) and sacsma_snow17 17.6 days (-48%); temperature-blind models move by
-  # nothing.
+  # lower. On the gate seeds reference_bucket moves 6.1 to 13.5 days (winter
+  # runoff 15% to 44% lower) and sacsma_snow17 10.2 to 17.6 days (48% to 60%);
+  # temperature-blind models move by nothing.
   - cooling_response:
       control: control
       ladder: [cool1, cool2, cool4]
@@ -57,7 +56,6 @@ criteria:
       min_timing_shift_days: 1.0
       min_winter_drop: 0.01
       timing_tolerance_days: 0.5
-      year_tolerance_days: 2.0
       snow_tolerance_mm: 1.0
       meltout_tolerance_days: 1
 

@@ -37,40 +37,49 @@ the precipitation and the timing of melt can change. Rows define the years
 
 | Criterion | What it asserts |
 | --- | --- |
-| `cooling_response` | the runoff centre of timing, averaged over the water years, never moves earlier along the ladder (0.5 day tolerance), and no water year under a cooler variant comes more than 2 days earlier than the control; at `cool2` the timing moves at least a day later and November to March runoff falls by at least 1%; where `snw` is reported, no season's peak shrinks (1 mm) and the last day with snow on the ground never comes earlier (1 day) |
+| `cooling_response` | the runoff centre of timing, averaged over the water years, never moves earlier along the ladder (0.5 day tolerance); at `cool2` the timing moves at least a day later and November to March runoff falls by at least 1%; where `snw` is reported, no season's peak shrinks (1 mm) and the last day with snow on the ground never comes earlier (1 day) |
 | `non_degenerate` | runoff varies with the weather, so a constant cannot pass |
 
-The tolerances come from running the two physical references on 47 seeds
-beyond the gate's (and, on the five-year record, 30 more): between neighbouring rungs a single water year can wobble
-by a day or so (a little more snow can melt in one pulse rather than two), and
-in the driest winters the bucket's winter runoff falls by only 2%. On every
-seed both pass, the smallest timing shift at `cool2` being 2.4 days (4.7 on
-the five-year record); the
-temperature-blind references move by exactly nothing.
+Only the mean over the water years is held to the ladder, not each year. In
+a dry year a later melt can lose part of the spring peak to evaporation while
+the autumn runoff stays put, so that year's centre moves earlier although the
+snow behaves correctly. SAC-SMA does this on 4 of 595 fresh seeds, by up to
+7 days, and CWatM on every gate seed, by up to 9 days, while both move later on
+average. The three temperature-blind references fail the two floors on their
+own, moving by exactly nothing, so a per-year check would catch nothing more.
+In the driest winters the bucket's winter runoff falls by only 2%, which sets
+the 1% floor.
 
 Only runoff is required, plus consuming `tas`, so a model that reports
 streamflow and nothing else is scored on the timing. A model that declares
 it has no snow store (`snw` under `zero_stores`, or a note in run.json saying
-so) is N/A: cooling winters does not have to move its runoff. Snow that is
-merely zero is not a declaration, because a model with a snow module that
-never builds any snow in this climate is exactly what the probe looks for.
+so) and reports `snw` as zero in every variant is N/A: cooling winters does
+not have to move its runoff. A declaration is accepted only when the reported
+snow bears it out, because it may only cost the model; with snow on the
+ground it is ignored and the model is scored. Snow that is merely zero is not
+a declaration, because a model with a snow module that never builds any snow
+in this climate is exactly what the probe looks for. Non-finite `snw` fails,
+since it would switch off the snow checks.
 
 ## Baselines
 
-On the gate seeds:
+Range over the gate seeds:
 
 | Model | Timing shift at `cool2` | Winter runoff at `cool2` | Verdict |
 | --- | --- | --- | --- |
-| `reference_bucket` | +13.5 d | -44% | pass |
-| `sacsma_snow17` | +17.6 d | -48% | pass |
+| `reference_bucket` | +6.1 to +13.5 d | -15% to -44% | pass |
+| `sacsma_snow17` | +10.2 to +17.6 d | -48% to -60% | pass |
 | `reference_climatology` | 0.0 d | 0% | fail |
 | `reference_streamflow_only` | 0.0 d | 0% | fail |
 | `reference_snowless` | 0.0 d | 0% | fail |
 
 `flex_lumped` and `flex_topo` declare that they have no snow module and are
-N/A. Off the gate, `reference_snow_bypass` and `reference_calendar` pass
-(their snow is driven by the air), and `reference_sublimating` fails because
-in one water year its runoff moves earlier as the winter cools.
+N/A. Off the gate, `reference_snow_bypass`, `reference_calendar` and
+`reference_sublimating` pass, because their snow is driven by the air.
+
+Over 100 further seeds (900001 to 900100) all three pass on every one: the
+timing shift at `cool2` ranges from 4.3 to 13.6 days for `reference_bucket`,
+6.2 to 21.0 for `sacsma_snow17` and 1.1 to 9.8 for `reference_sublimating`.
 
 ## Adapting a model to this probe
 
