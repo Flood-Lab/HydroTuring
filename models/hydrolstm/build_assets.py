@@ -31,6 +31,7 @@ ASSETS = {
     "data/basin_mean_forcing/maurer_extended/18/11473900_lump_maurer_forcing_leap.txt": "b0f401c1b1808c2bf80cc0c851d86fd3e5ca7802",
     "data/usgs_streamflow/18/11473900_streamflow_qc.txt": "c25b4c6cfb7a6c357277498b28cfb12a79cf479f",
     "data/camels_attributes_v2.0/camels_topo.txt": "037daa38c4c6d8f6e13fc654d1bb18644da7c093",
+    "LICENSE": "8a5e1ee3f11392e62b7a19b8ab0eae10a2845424",
 }
 
 
@@ -72,7 +73,7 @@ def _normalization(source: Path) -> tuple[np.ndarray, np.ndarray, float, float, 
 
     topo = pd.read_csv(topo_file, sep=";")
     latitude = float(topo.loc[topo.gauge_id == 11473900, "gauge_lat"].iloc[0]) * np.pi / 180
-    doy = forcing.index.dayofyear.to_numpy(dtype=np.float64)
+    doy = forcing.index.day_of_year.to_numpy(dtype=np.float64)
     gamma = 0.4093 * np.sin(2 * np.pi * doy / 365 - 1.405)
     hs = np.arccos(-np.tan(latitude) * np.tan(gamma))
     tmax = forcing["tmax(C)"].to_numpy(dtype=np.float64)
@@ -89,6 +90,27 @@ def _normalization(source: Path) -> tuple[np.ndarray, np.ndarray, float, float, 
     index = pd.Series(np.arange(len(forcing.index)), index=forcing.index)
     start = int(index.loc[pd.Timestamp("1980-10-01")])
     end = int(index.loc[pd.Timestamp("2000-09-30")])
+
+    # Fail closed on invalid training observations. Finite negative
+    # sentinels and missing-data flags must not enter normalization.
+    # Do not drop, clip, or impute records: preserve upstream statistics
+    # for valid data and restrict validation to the training period.
+    training_dates = forcing.index[start:end+1]
+    training_obs = obs.reindex(training_dates)
+    negative_q = training_obs["q_cfs"].lt(0).fillna(False)
+    missing_flag = training_obs["flag"].eq("M").fillna(False)
+    invalid = negative_q | missing_flag
+
+    if invalid.any():
+        first_date = training_obs.index[invalid][0]
+        raise ValueError(
+            "Invalid training streamflow: "
+            f"{int(invalid.sum())} invalid record(s); "
+            f"negative discharge={int(negative_q.sum())}, "
+            f"missing flag M={int(missing_flag.sum())}; "
+            f"first invalid date={first_date.date()}"
+        )
+
     raw_x = np.column_stack([pp[start-k:end-k+1] for k in range(33)]
                             + [pet[start-k:end-k+1] for k in range(33)])
     x_mean = raw_x.mean(axis=0)
@@ -130,6 +152,10 @@ def export(source: Path, output: Path) -> None:
 
     x_mean, x_range, y_mean, y_range, meta = _normalization(source)
     output.mkdir(parents=True, exist_ok=True)
+    notice = (source / "LICENSE").read_bytes()
+    if blob_oid(notice) != ASSETS["LICENSE"]:
+        raise ValueError("Upstream LICENSE mismatch")
+    (output / "LICENSE").write_bytes(notice)
     runtime = output / "member6_runtime.npz"
     np.savez_compressed(runtime,
         weight_input=weight("hydro_lstm.weight_input", (4, 66)),
@@ -144,7 +170,9 @@ def export(source: Path, output: Path) -> None:
     )
     sha = hashlib.sha256(runtime.read_bytes()).hexdigest()
     manifest = {
-        "purpose": "pinned HydroTuring adapter runtime (license review pending)",
+        "purpose": "HydroTuring member-6 inference",
+        "source_license_git_blob_sha1": ASSETS["LICENSE"],
+        "adapter_version": "0.1.0-5b753b6.m6.1",
         "upstream_revision": REV,
         "member_index_zero_based": MEMBER,
         "source_checkpoint_git_blob_sha1": ASSETS["Results/hydro/11473900_C1_L32_hydro_models.pkl"],
