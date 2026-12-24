@@ -6,11 +6,11 @@ precipitation and the potential evaporation exactly; `cool1`, `cool2` and
 `cool4` take 1, 2 and 4 degrees off every scored cold-season day (day of
 year 305 to 119, early November to April). Colder winters over the same
 precipitation turn more of it into snow and hold it longer, so the water
-leaves later in the year: the runoff of each water year has to move later,
+leaves later in the year: averaged over the water years, the runoff has to move later,
 and the winter runoff has to fall.
 
-The weather is phase-counterfactual's continental climate, about 830 mm of
-precipitation a year with three months below freezing. Demand is not
+The weather is phase-counterfactual's continental climate, about 850 mm of
+precipitation a year with a fifth of the days below freezing. Demand is not
 recomputed from the cooler air, so that only the phase and the melt can
 change. Rows define the years (`day % 365`), as in the other synthetic probes.
 """

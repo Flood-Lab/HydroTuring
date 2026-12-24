@@ -135,7 +135,7 @@ def cooling_response(
         return CriterionResult(
             name="cooling_response",
             status=FAIL,
-            value=float("nan"),
+            value=None,
             threshold=min_shift,
             message=f"snw is not finite in {bad_snow}, so the snow checks cannot be made",
             diagnostics={"reports_snow": True, "non_finite_snw": bad_snow},

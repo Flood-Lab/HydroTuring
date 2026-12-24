@@ -163,6 +163,7 @@ def test_non_finite_snow_fails(probe):
     snw["cool2"][n // 2] = np.nan
     result = get("cooling_response")(_synthetic_runs(probe, q, snw_by_variant=snw), probe, {})
     assert result.status == CRIT_FAIL
+    assert result.value is None  # NaN is not valid JSON in a report
     assert "not finite" in result.message
 
 
