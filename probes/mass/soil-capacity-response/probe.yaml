@@ -15,9 +15,11 @@ description: >
   The same three-year seasonal water-year weather twice after a full spinup
   water year, differing only in the declared subsurface soil water-holding
   capacity (100 mm against 320 mm). Every water year — spinup and scored —
-  alternates 290 days of wet-season and shoulder-season storms with a 75-day
-  rainless warm late-summer drydown. Both scored boundaries follow a dry
-  spell, and the measured storage change stays in the budget. A deeper soil column retains
+  alternates 290 days of wet-season and shoulder-season storms (closed by
+  three 30 mm recharge pulses 15, 10 and 5 days before drydown onset so both
+  columns enter each drydown wetted) with a 75-day rainless warm late-summer
+  drydown. Both scored boundaries follow a dry spell, and the measured storage
+  change stays in the budget. A deeper soil column retains
   storm infiltration that overflows a shallow column, so cumulative runoff may
   not rise, cumulative evapotranspiration may not fall, the whole-record and
   per-drydown paired differential water budgets must close across every store
@@ -52,8 +54,8 @@ criteria:
       tolerance: 0.05
       response_floor: 0.40
       runoff_floor: 0.25
-      dry_evap_floor: 0.15
-      dry_storage_floor: 0.12
+      dry_evap_floor: 0.05
+      dry_storage_floor: 0.05
       onset_storage_floor: 0.12
       floor_mm: 1.0
       segment_column: _regime

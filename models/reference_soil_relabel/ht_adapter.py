@@ -75,7 +75,7 @@ def simulate(forcing: list[dict], static: dict, dt_days: float = 1.0) -> list[di
 
         # On the deeper variant, report half of `gw` under `mrso` (within
         # declared soil capacity) while keeping `mrso + gw` identical, and
-        # divert up to half of daily runoff to evaporation within PET.
+        # divert up to 60% of daily runoff to evaporation within PET.
         relabelled = min(
             RELABEL_FRACTION * relabel_scale * gw,
             max(0.0, declared - soil),

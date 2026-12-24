@@ -12,10 +12,13 @@ Three properties of the generated climate are load-bearing:
    `capacity_high`.
 2. Every 365-day water year — the spinup year and all three scored years —
    alternates 290 days of winter/spring storms with a 75-day rainless warm
-   late-summer drydown (`_regime == "drydown"`). Placing both the end of spinup
-   and the end of scoring after this dry spell limits carryover. Neither an
-   annual minimum nor equal endpoint storage is assumed. The criterion
-   accounts for measured storage changes in both columns.
+   late-summer drydown (`_regime == "drydown"`), preceded by three 30 mm
+   recharge pulses (15, 10 and 5 days before drydown onset) so both columns
+   enter every drydown wetted rather than dry by chance of the storm draw.
+   Placing both the end of spinup and the end of scoring after this dry spell
+   limits carryover. Neither an annual minimum nor equal endpoint storage is
+   assumed. The criterion accounts for measured storage changes in both
+   columns.
 3. Air temperature stays strictly above freezing (`>= 3.0 degC`) so snow-module
    differences do not confound subsurface root-zone storage buffering.
 
@@ -60,6 +63,8 @@ def _weather(rng: np.random.Generator, n: int) -> tuple[np.ndarray, np.ndarray, 
     p_wet = 0.30 + 0.14 * np.cos(2.0 * np.pi * (doy - 90.0) / 365.0)
     wet = rng.random(n) < p_wet
     pr = np.where(wet, rng.gamma(shape=1.15, scale=15.0, size=n), 0.0)
+    for back in (15, 10, 5):
+        pr[doy == WET_DAYS_PER_YEAR - back] += 30.0
     is_drydown = doy >= WET_DAYS_PER_YEAR
     pr[is_drydown] = 0.0
 

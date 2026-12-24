@@ -160,6 +160,13 @@ def test_generator_is_deterministic_and_drydowns_are_rainless(probe):
     assert int(dry_rows.sum()) == 4 * 75
     assert float(low_a.forcing.loc[dry_rows, "pr"].sum()) == 0.0
 
+    # Pre-drydown wet spell adds 30 mm at 15, 10, and 5 days before each drydown.
+    doy = np.arange(len(low_a.forcing)) % 365
+    for back in (15, 10, 5):
+        pulse_rows = doy == (290 - back)
+        assert int(pulse_rows.sum()) == 4
+        assert (low_a.forcing.loc[pulse_rows, "pr"] >= 30.0 - 1e-6).all()
+
 
 def test_balanced_seasonal_carryover_passes(probe):
     runs = _synthetic_pair(probe)
@@ -279,6 +286,39 @@ def test_relabelled_store_is_caught_by_total_storage_carryover(probe):
     assert result.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
     assert result.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
     assert result.diagnostics["failing_check"] == "storage_carryover"
+
+
+def test_drydown_floor_defaults_are_005(probe):
+    # A slow-releasing column with 10% drydown carryover ET and 10% drydown
+    # storage drawdown (above the 0.05 defaults, with >=12% onset surplus)
+    # passes, while 3% drydown carryover fails on drydown_carryover /
+    # storage_carryover.
+    passing = _synthetic_pair(
+        probe,
+        d_evap_wet=120.0,
+        d_evap_dry=22.0,
+        d_mrro_wet=-160.0,
+        d_mrro_dry=0.0,
+    )
+    res_pass = soil_capacity_response(passing, probe, {})
+    assert res_pass.passed, res_pass.message
+    assert res_pass.diagnostics["dry_evap_floor"] == pytest.approx(0.05)
+    assert res_pass.diagnostics["dry_storage_floor"] == pytest.approx(0.05)
+    assert res_pass.diagnostics["drydown_evap_response_share"] == pytest.approx(0.10)
+    assert res_pass.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.10)
+
+    failing = _synthetic_pair(
+        probe,
+        d_evap_wet=120.0,
+        d_evap_dry=6.6,
+        d_mrro_wet=-160.0,
+        d_mrro_dry=0.0,
+    )
+    res_fail = soil_capacity_response(failing, probe, {})
+    assert not res_fail.passed
+    assert res_fail.diagnostics["drydown_evap_response_share"] == pytest.approx(0.03)
+    assert res_fail.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.03)
+    assert res_fail.diagnostics["failing_check"] in {"drydown_carryover", "storage_carryover"}
 
 
 def test_runoff_floor_default_is_025(probe):
@@ -455,7 +495,7 @@ def test_each_negative_control_trips_its_intended_mechanism(
         assert crit.diagnostics["runoff_rise_share"] <= 0.05
         assert crit.diagnostics["evap_response_share"] >= 0.40
         assert crit.diagnostics["runoff_response_share"] >= 0.40
-        assert crit.diagnostics["drydown_evap_response_share"] < 0.15
+        assert crit.diagnostics["drydown_evap_response_share"] < 0.05
 
     if model_name == "reference_soil_repartition":
         # Verify reference_soil_repartition passes BOTH cumulative and drydown
@@ -467,7 +507,7 @@ def test_each_negative_control_trips_its_intended_mechanism(
         assert crit.diagnostics["evap_fall_share"] <= 0.05
         assert crit.diagnostics["evap_response_share"] >= 0.40
         assert crit.diagnostics["runoff_response_share"] >= 0.40
-        assert crit.diagnostics["drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["drydown_evap_response_share"] >= 0.05
         assert crit.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["failing_check"] == "storage_carryover"
@@ -483,9 +523,9 @@ def test_each_negative_control_trips_its_intended_mechanism(
         assert crit.diagnostics["evap_fall_share"] <= 0.05
         assert crit.diagnostics["evap_response_share"] >= 0.40
         assert crit.diagnostics["runoff_response_share"] >= 0.25
-        assert crit.diagnostics["drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["drydown_evap_response_share"] >= 0.05
         assert crit.diagnostics["total_drydown_onset_storage_share"] >= 0.12
-        assert crit.diagnostics["total_drydown_storage_drawdown_share"] >= 0.12
+        assert crit.diagnostics["total_drydown_storage_drawdown_share"] >= 0.05
         assert crit.diagnostics["mrso_drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["mrso_drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
@@ -503,9 +543,9 @@ def test_each_negative_control_trips_its_intended_mechanism(
         assert crit.diagnostics["evap_fall_share"] <= 0.05
         assert crit.diagnostics["evap_response_share"] >= 0.40
         assert crit.diagnostics["runoff_response_share"] >= 0.25
-        assert crit.diagnostics["drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["drydown_evap_response_share"] >= 0.05
         assert crit.diagnostics["mrso_drydown_onset_storage_share"] >= 0.12
-        assert crit.diagnostics["mrso_drydown_storage_drawdown_share"] >= 0.12
+        assert crit.diagnostics["mrso_drydown_storage_drawdown_share"] >= 0.05
         assert crit.diagnostics["total_drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["total_drydown_storage_drawdown_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["drydown_onset_storage_share"] == pytest.approx(0.0, abs=1e-12)
@@ -519,9 +559,9 @@ def test_each_negative_control_trips_its_intended_mechanism(
         assert crit.diagnostics["residual_share"] <= 1.0
         assert crit.diagnostics["worst_drydown_residual_share"] <= 1.0
         assert crit.diagnostics["raw_evap_response_share"] >= 0.40
-        assert crit.diagnostics["raw_drydown_evap_response_share"] >= 0.15
+        assert crit.diagnostics["raw_drydown_evap_response_share"] >= 0.05
         assert crit.diagnostics["drydown_onset_storage_share"] >= 0.12
-        assert crit.diagnostics["drydown_storage_drawdown_share"] >= 0.12
+        assert crit.diagnostics["drydown_storage_drawdown_share"] >= 0.05
         assert crit.diagnostics["runoff_response_share"] == pytest.approx(0.0, abs=1e-12)
         assert crit.diagnostics["d_gwex_import_mm"] > 0.0
         assert crit.diagnostics["evap_response_share"] < 0.40

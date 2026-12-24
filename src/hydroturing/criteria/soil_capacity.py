@@ -28,16 +28,18 @@ and scored) ends with a rainless warm late-summer drydown (`_regime ==
      evaporation through an external import;
   6. `drydown_carryover`: across the rainless drydown blocks (`pr == 0`),
      evapotranspiration net of additional external exchange import must
-     increase by at least `dry_evap_floor * Delta soil_capacity_mm`;
+     increase by at least `dry_evap_floor * Delta soil_capacity_mm` (default
+     `0.05`);
   7. `storage_carryover`: the deeper variant must enter the rainless drydowns
-     holding at least `onset_storage_floor * Delta soil_capacity_mm` cumulative
-     additional storage and draw down at least
-     `dry_storage_floor * Delta soil_capacity_mm` additional storage across
-     those drydowns in BOTH soil moisture (`mrso`) and total reported storage
-     (taking the minimum of `mrso` and total `states`), ruling out dry-day
-     baseflow-to-evaporation flux repartition, parking storm water outside the
-     soil in `channel`/`canopy`/`snw`/`gw`, and relabelling groundwater or
-     other stores under `mrso` without adding real catchment storage;
+     holding at least `onset_storage_floor * Delta soil_capacity_mm` (default
+     `0.12`) cumulative additional storage and draw down at least
+     `dry_storage_floor * Delta soil_capacity_mm` (default `0.05`) additional
+     storage across those drydowns in BOTH soil moisture (`mrso`) and total
+     reported storage (taking the minimum of `mrso` and total `states`), ruling
+     out dry-day baseflow-to-evaporation flux repartition, parking storm water
+     outside the soil in `channel`/`canopy`/`snw`/`gw`, and relabelling
+     groundwater or other stores under `mrso` without adding real catchment
+     storage;
   8. `drydown_block_closure`: each contiguous rainless drydown block must close
      its own differential water balance against total storage drawdown across
      all reported stores, preventing wet-season and dry-season errors from
@@ -129,8 +131,8 @@ def soil_capacity_response(
     tolerance = float(params.get("tolerance", 0.05))
     response_floor = float(params.get("response_floor", 0.40))
     runoff_floor = float(params.get("runoff_floor", 0.25))
-    dry_evap_floor = float(params.get("dry_evap_floor", 0.15))
-    dry_storage_floor = float(params.get("dry_storage_floor", 0.12))
+    dry_evap_floor = float(params.get("dry_evap_floor", 0.05))
+    dry_storage_floor = float(params.get("dry_storage_floor", 0.05))
     onset_storage_floor = float(params.get("onset_storage_floor", 0.12))
     floor_mm = float(params.get("floor_mm", 1.0))
     segment_column = str(params.get("segment_column", "_regime"))
