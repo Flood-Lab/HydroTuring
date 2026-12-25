@@ -33,6 +33,8 @@ needs_static:
 - aquifer_bottom_m
 - river_conductance_m2_per_day
 - river_bottom_offset_m
+uses_static:
+- aquifer_well_mixed
 supports:
   perturbation: true
 resources:
