@@ -1,0 +1,25 @@
+name: reference_soil_channel_park
+version: "1.0.0"
+description: >
+  Synthetic negative control for mass/soil-capacity-response. Runs a fixed 80 mm
+  soil bucket that ignores soil_capacity_mm on its soil store (mrso is
+  bit-identical on 100 mm and 320 mm), while parking 12% of each storm's
+  overflow into channel storage on the 320 mm variant and evaporating that
+  channel water once the soil drops below 10% full. Conserves water exactly on
+  every step, keeps all states in bounds, respects PET, lowers runoff and raises
+  cumulative and drydown evaporation above every flux floor, and would pass a
+  total-storage carryover check — caught specifically by restricting
+  storage_carryover to soil moisture (mrso).
+authors: ["Junwei He"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy, channel]
+needs_forcing: [pr, tas, pet]
+needs_static: [soil_capacity_mm, canopy_capacity_mm]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
