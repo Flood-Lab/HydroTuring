@@ -91,6 +91,7 @@ criteria:
       max_degradation: 3.0
       degradation_floor: 0.005
       sinks: [evspsbl, mrro]
+      sources: [gwex]   # a declared exchange with the outside, as in closure
 
   # Storages must stay physical through the anomaly too. This is where a model
   # that closes by construction usually gives itself away: the invented

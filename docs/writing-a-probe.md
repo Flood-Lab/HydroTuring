@@ -140,6 +140,7 @@ Every one is binary.
 | `antecedent_monotonicity` | the same storm after more rain runs off more, and no more than the extra rain | paired runs |
 | `phase_invariance` | the same water as rain instead of snow leaves the integrated volumes within a share of the rain | paired runs |
 | `demand_consistency` | evaporation reaches demand when the model's own soil is wettest, never exceeds it, and falls when driest | one run |
+| `energy_closure` | net radiation is accounted for by the heat fluxes leaving the surface: the cumulative residual of signed `rn` against the `sinks` stays within `threshold` of accumulated `abs(rn)`, or the mean step residual within the absolute `floor` | one run |
 | `energy_closure_by_phase` | the mean absolute surface-energy residual in each contiguous day or night stays within the larger of the relative radiation tolerance and the absolute flux floor | one run, contiguous day/night blocks |
 | `radiative_identity` | upward longwave equals what the reported surface temperature emits plus the reflected downward longwave, at every step, within the larger of a relative tolerance and an absolute floor; emissivity comes from `static.json` | one run, instantaneous values |
 | `soil_heat_storage` | interval boundary heat input agrees with fixed-layer temperature change and prescribed heat capacity | one run, separate heating/recovery phases |
@@ -148,6 +149,7 @@ Every one is binary.
 | `lag_time_bounds` | rainfall-to-runoff peak lag lies inside a broad duration-corrected Snyder envelope derived from public catchment geometry | paired runs, a geometry ladder |
 | `scaling_monotonicity` | peak lag does not materially reverse and grows by a resolvable amount across catchment scales | paired runs, a geometry ladder |
 | `interception_response` | a declared static capacity change must not raise runoff or lower evaporation, the paired budget must account for the difference, and the evaporation response must exist; the residual allowance scales with the water moved | paired runs, two capacity variants |
+| `soil_capacity_response` | a declared root-zone `soil_capacity_mm` increase may not raise cumulative runoff or lower cumulative evaporation, must reduce cumulative runoff by `runoff_floor`, must raise cumulative and rainless-drydown evaporation (net of any additional positive `gwex` import) by `response_floor` and `dry_evap_floor`, must enter drydowns with `onset_storage_floor` additional `mrso` and draw down `dry_storage_floor` of `mrso` across them, and must close both whole-record and per-drydown paired budgets across all reported stores | paired runs, two capacity variants |
 | `rating_monotonic` | stage does not fall against its running maximum as the abscissa rises: equal-count bin medians are taken over the abscissa and the summed running-maximum deficit is compared with an explicit `tolerance` when one is given, and otherwise with 8% of the rating's span. The share is that large because a stage read off a store is hysteretic by construction, and its binned rating dips below its own running maximum by a visible fraction of the span for that reason alone | one run |
 | `rating_loop` | where the gauge loops against the reach's store, the loop must be small enough to be noise or run the right way: at the same storage the rising limb sits lower than the falling one. A single-valued rating, or a loop below `min_loop_m` with an inconsistent sign across bins, is read as "no loop" and passes | one run |
 | `uniform_flow_friction` | on each labelled low, medium and high steady plateau, the reported discharge and stage must make Manning friction slope agree with the declared bed slope for the explicit rectangular section; CV and first-to-last-quarter trend gates reject blocks that have not converged | one run, three labelled plateaus |
@@ -165,14 +167,25 @@ Picking a denominator for `closure` and `regime_transfer`:
 | Denominator | Use for | Floor |
 | --- | --- | --- |
 | `sum_pr` | water budgets | not needed, precipitation is non-negative |
-| `sum_abs_rn` | energy budgets | required, net radiation crosses zero nightly |
-| `sum_inflow` | routing | not needed |
+| `sum_inflow` | routing, `closure` only | not needed |
+
+Both are non-negative, so the same series is the budget's source and its
+denominator. An energy budget is not a denominator of `closure`: net
+radiation changes sign every night, so the budget needs the signed `rn`
+while the denominator needs its absolute value. Score it with
+`energy_closure`, which divides by accumulated `abs(rn)`, carries the absolute
+floor the night needs, and does not difference the water stores. An older
+`sum_abs_rn` denominator put `abs(rn)` into the budget itself, failing a budget
+that closed exactly on every step by twice the night-time radiation; both
+criteria now refuse it by name.
 
 `sum_inflow` reads the public forcing column `q_in`: prescribed river inflow
 in m3/s, positive into the routing control volume. Before comparing it with
 the suite's mm/day water fluxes and mm storages, `closure` converts each row
 to catchment-equivalent depth using `area_km2`; a probe using this denominator
-therefore also needs that static area. The probe must list `q_in` under
+therefore also needs that static area. `regime_transfer` does not make that
+conversion yet, so it would read 1 m3/s as 1 mm/day and report a balanced
+routing budget as leaking; it refuses `sum_inflow` until it does. The probe must list `q_in` under
 `requires.forcing`, and an eligible model must actually consume it through
 `needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`.
 
@@ -181,6 +194,9 @@ therefore also needs that static area. The probe must list `q_in` under
 `regime_transfer` scores parts of one record separately and compares them,
 which is how a failure confined to a rare stretch is kept from being diluted
 by an ordinary one. The generator marks each step with a `_regime` column.
+Like `closure`, it counts a declared exchange with the outside (`gwex` unless
+`sources` names others) as a source in each stretch's budget and leaves it out
+of the denominator.
 
 Any column whose name begins with `_` is an annotation: the criteria see it and
 the harness strips it before staging, so the model never receives it. That is
