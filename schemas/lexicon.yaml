@@ -386,3 +386,10 @@ crosswalk:
   mizuroute:
     dis: "routedRunoff[TESTED_SEG]"
     channel: "(volume[SOURCE_SEG] + volume[TESTED_SEG]) / area_km2"
+    exphydro:
+      evspsbl: "et"
+      mrro: "qsim"
+      snm: "rain + melt"
+      mrso: "state[1]"
+      snw: "state[0]"
+      canopy: "0"
