@@ -69,6 +69,9 @@ HEADLINES = {
     "mass/warming-response": ("response_sign",),
     "mass/snowpack-mass-closure": ("closure", "snowpack_response",),
     "momentum/froude-regime": ("froude_subcritical",),
+    "momentum/passive-reach-attenuation": (
+        "flood_peak_growth", "flood_dip", "flood_peak_length_order",
+    ),
     "momentum/routing-conservation": ("routing_conservation",),
     "momentum/routing-lag-consistency": (
         "lag_time_bounds",

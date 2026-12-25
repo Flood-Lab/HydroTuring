@@ -1,0 +1,74 @@
+id: momentum/passive-reach-attenuation
+title: A flood wave neither grows nor dips in a reach that adds no water
+law: momentum
+track: synthetic
+version: 1
+
+authors:
+  - name: Yao Zhao
+    github: hydro-zy
+    affiliation: State Key Laboratory of Water Cycle and Water Security, Beijing, China
+    orcid: "0009-0006-2733-7553"
+
+description: >
+  One flood on a settled base flow enters a short and a long reach that differ
+  in length alone. With inertia neglected the reach obeys the diffusive wave
+  equation, whose maximum principle keeps the outflow between the lowest and
+  the highest inflow. The outlet peak may not exceed the inlet peak, the
+  outflow may not fall below base flow, and the longer reach may not have the
+  higher peak. Translation without attenuation is the kinematic limit and
+  passes.
+
+citation: https://doi.org/10.1080/00221686909500264
+
+requires:
+  fluxes: [dis]
+  forcing: [q_in]
+  static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1H
+  period_days: 6
+  spinup_days: 20
+  min_window_days: 6
+  max_output_mb: 1.0
+  max_runtime_s: 300
+  variants: [short, long]
+
+criteria:
+  # Precondition on both reaches: the outlet has settled on the prescribed base
+  # flow and the whole flood comes out. The denominator is the prescribed flood
+  # volume, positive by construction.
+  - flood_volume:
+      all_variants: true
+      relative_tolerance: 0.05
+      base_flow_relative_tolerance: 0.01
+  # The other three divide by the prescribed flood amplitude, 20 to 45 m3/s.
+  - flood_peak_growth:
+      relative_tolerance: 0.05
+  # Wider than the rest by measurement. Over 20 000 draws of the sampling box,
+  # Muskingum-Cunge with sub-reaches of an hour's travel or less dips by at most
+  # 0.0504 of the amplitude, and the same scheme taken as one step by at least 0.0912.
+  - flood_dip:
+      relative_tolerance: 0.07
+  - flood_peak_length_order:
+      relative_tolerance: 0.05
+
+baselines:
+  must_pass:
+    - reference_saint_venant
+  must_fail:
+    reference_single_step_muskingum: flood_dip
+    reference_sharpening_router: flood_peak_growth
+    reference_inverse_attenuation: flood_peak_length_order
+    reference_frozen_router: flood_volume
+  must_fail_only:
+    - reference_single_step_muskingum
+    - reference_inverse_attenuation
+    - reference_frozen_router
+
+provenance: >
+  Synthetic hourly river inflow and seeded rectangular reach geometry,
+  generated at run time. Implements proposal #248.

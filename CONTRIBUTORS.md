@@ -56,6 +56,7 @@ long.
 | `momentum/froude-regime` | Yuanhang Liu (Independent Researcher) |
 
 | `momentum/wave-celerity-bounds` | Jingzhi Chen (Department of Computer Science and Engineering, State University of New York at Buffalo, Buffalo, NY, USA) |
+| `momentum/passive-reach-attenuation` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, Beijing, China) |
 
 ## Models
 
