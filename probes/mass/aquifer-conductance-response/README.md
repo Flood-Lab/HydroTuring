@@ -48,7 +48,9 @@ exchange-versus-storage guard prevents a false trajectory unsupported by
 the reported river flux; the standard per-interval balance and component
 checks run independently on all arms. A declared active additional
 boundary is out of this isolated experiment's domain. Missing output is
-handled by the harness's ordinary compatibility checks.
+handled by the harness's ordinary compatibility checks. At equilibrium, the
+net exchange and both directional components are independently bounded
+by the existing 0.001 mm per-interval tolerance, including both spinup rows.
 
 The shipped gate uses five seeds, six arms per seed, 240 scored daily rows,
 two spinup rows, and the existing 60-second per-run timeout. Historical

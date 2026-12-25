@@ -115,12 +115,15 @@ def aquifer_conductance_response(runs: dict[str, RunResult], probe: ProbeSpec, p
                 raise CriterionIncompatibleError(f"{variant}: additional aquifer boundary active; isolated volume required")
         gw = run.table.gw.to_numpy(float)
         start = run.case.spinup_steps
-        # At the prescribed equilibrium all arms share the same state, and
-        # neither directional component should be active.
+        # At the prescribed equilibrium all arms share the same state. Net
+        # exchange and both directional components must each be inactive;
+        # independently check their absolute per-interval volumes so neither
+        # inconsistent fields nor cancellation can conceal spinup exchange.
         if initial is None:
             initial = gw[0]
         spinup_delta = float(np.max(np.abs(gw[:start] - initial)))
-        spinup_flux = float(np.max(np.abs(run.table[["gw_to_sw", "sw_to_gw"]].to_numpy(float)[:start])) * run.case.dt_days)
+        spinup_exchange = run.table[["gw_sw_exchange", "gw_to_sw", "sw_to_gw"]].to_numpy(float)[:start]
+        spinup_flux = float(np.max(np.abs(spinup_exchange)) * run.case.dt_days)
         if not np.isfinite((spinup_delta, spinup_flux)).all() or max(spinup_delta, spinup_flux) > 0.001:
             return invalid(f"{variant}: inconsistent equilibrium spinup")
         with np.errstate(over="ignore", invalid="ignore"):

@@ -65,6 +65,36 @@ def test_storage_tamper_without_exchange_fails():
     assert not score(probe, runs).passed
 
 
+@pytest.mark.parametrize("column", ["gw_sw_exchange", "gw_to_sw", "sw_to_gw"])
+@pytest.mark.parametrize("step", [0, 1])
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_spinup_rejects_any_nonzero_reported_exchange(column, step, sign):
+    probe, runs = runs_for()
+    run = runs["double_lowered"]
+    # The equilibrium storage and all other reported exchange fields remain
+    # unchanged. A single active channel must independently invalidate spinup.
+    run.table.loc[step, column] = sign * 0.002 / run.case.dt_days
+    result = score(probe, runs)
+    assert not result.passed
+    assert "inconsistent equilibrium spinup" in result.message
+
+
+def test_spinup_accepts_roundoff_below_existing_tolerance():
+    probe, runs = runs_for()
+    run = runs["base_raised"]
+    run.table.loc[:1, "gw_sw_exchange"] = [0.0005, -0.0005]
+    assert score(probe, runs).passed
+
+
+def test_spinup_exchange_cannot_cancel_across_intervals():
+    probe, runs = runs_for()
+    run = runs["half_raised"]
+    run.table.loc[:1, "gw_sw_exchange"] = [0.002, -0.002]
+    result = score(probe, runs)
+    assert not result.passed
+    assert "inconsistent equilibrium spinup" in result.message
+
+
 def test_nonfinite_results_fail():
     probe, runs = runs_for()
     runs["double_lowered"].table.loc[30, "gw"] = float("nan")
