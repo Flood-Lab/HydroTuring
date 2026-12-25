@@ -14,6 +14,10 @@ from hydroturing.spec import ProbeSpec
 
 VARIANTS = ("baseline", "steep", "rough")
 PULSE = "_pulse"
+# An outflow pulse below this share of the inflow pulse has no centroid worth
+# timing. Rounding a constant outflow to three decimals already leaves 0.5 percent.
+# `pulse_volume` fails such a run anyway.
+MIN_VOLUME_SHARE = 0.01
 
 
 @dataclass(frozen=True)
@@ -49,10 +53,10 @@ def _measure(run: RunResult, probe: ProbeSpec) -> _Pulse | str:
     volume_in, volume_out = float(pulse_in.sum()), float(pulse_out.sum())
     hours = np.arange(len(outflow)) * window.dt_days * 24.0
     travel_time = None
-    if volume_out > 0:
-        travel_time = float(
-            hours @ pulse_out / volume_out - hours @ pulse_in / volume_in
-        )
+    if volume_out > MIN_VOLUME_SHARE * volume_in:
+        delay = float(hours @ pulse_out / volume_out - hours @ pulse_in / volume_in)
+        # Finite but enormous discharges can still overflow the sums.
+        travel_time = delay if np.isfinite(delay) else None
     return _Pulse(
         base_in=base_in,
         base_error=abs(base_out - base_in) / base_in,

@@ -70,7 +70,9 @@ case where they are not. Over the sampled reaches the flow stays subcritical
    the base flow before the pulse, and the volume of the pulse leaves the reach
    to within 5 percent.
 2. `slope_roughness_ordering`. `tau_steep < tau_baseline < tau_rough`. A travel
-   time of 0.25 h or less fails, because it cannot be a divisor.
+   time of 0.25 h or less fails, because it cannot be a divisor. So does an
+   outflow pulse below 1 percent of the inflow pulse: rounding noise alone can
+   have that volume, and its centroid means nothing.
 3. `slope_roughness_scaling`. Both ratios above match to within 5 percent.
 
 The outflow pulse is measured from the model's own settled outflow, not from the

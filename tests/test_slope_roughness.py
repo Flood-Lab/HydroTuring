@@ -84,21 +84,40 @@ def test_a_missing_pulse_fails_without_a_division():
         assert not result.passed and "no pulse" in result.message
 
 
+def _score_outflows(name: str, centres: dict[str, float], height: float):
+    """Score a constant outflow carrying a symmetric bump at the given hour."""
+    runs = {}
+    for variant in PROBE.variants:
+        run = _run(variant, kept=0.0)
+        hours = np.arange(len(run.table), dtype=float)
+        run.table["dis"] += height * np.exp(-0.5 * ((hours - centres[variant]) / 4.0) ** 2)
+        runs[variant] = run
+    params = next(c.params for c in PROBE.criteria if c.name == name)
+    return get(name)(runs, PROBE, dict(params))
+
+
+@pytest.mark.parametrize("name", ["slope_roughness_ordering", "slope_roughness_scaling"])
+@pytest.mark.parametrize("height", [1e-12, 1e-6, 1e-3, 1e307])
+def test_a_pulse_of_noise_or_overflow_is_not_timed(name, height):
+    """In the right order, so only the refusal to time it can fail the ordering."""
+    centres = {"baseline": 250.0, "steep": 240.0, "rough": 260.0}
+    with np.errstate(over="ignore", invalid="ignore"):
+        result = _score_outflows(name, centres, height)
+    assert not result.passed and "no pulse" in result.message
+
+
 def test_non_finite_discharge_fails():
     run = _run("baseline")
     run.table.loc[300, "dis"] = np.nan
     assert not get("pulse_volume")(run, PROBE, {}).passed
 
 
-@pytest.mark.parametrize("name, tripped", [
-    ("reference_fixed_celerity", {"slope_roughness_ordering", "slope_roughness_scaling"}),
-    ("reference_inverted_friction", {"slope_roughness_ordering", "slope_roughness_scaling"}),
-    ("reference_fixed_depth_celerity", {"slope_roughness_scaling"}),
-    ("reference_pulse_leak", {"pulse_volume"}),
-])
-def test_broken_routers_trip_what_they_are_built_to_trip(name, tripped):
-    outcome = run_probe(registry.find_model(name), PROBE, [SEED])
-    assert set(outcome.failing) == tripped
+@pytest.mark.parametrize("name, criterion", sorted(PROBE.must_fail.items()))
+def test_broken_routers_trip_what_they_are_built_to_trip(name, criterion):
+    failing = set(run_probe(registry.find_model(name), PROBE, [SEED]).failing)
+    assert criterion in failing
+    if name in PROBE.must_fail_only:
+        assert failing == {criterion}
 
 
 @pytest.mark.parametrize("name", ["reference_bucket", "flex_lumped", "flex_topo", "sacsma_snow17"])
