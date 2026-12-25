@@ -7,8 +7,10 @@ version: 1
 authors:
   - name: Yao Zhao
     github: hydro-zy
-    affiliation: State Key Laboratory of Water Cycle and Water Security, Beijing, China
+    affiliation: State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China
     orcid: "0009-0006-2733-7553"
+  - name: JinCheng Xie
+    affiliation: State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China
 
 description: >
   One flood on a settled base flow enters a short and a long reach that differ

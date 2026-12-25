@@ -381,5 +381,6 @@ longer reach may not have the higher peak. Translation without attenuation
 passes.
 *Discriminates:* routers that conserve volume and still draw an impossible
 hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
-Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
-Beijing, China; GitHub: hydro-zy).
+Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
+Laboratory of Water Cycle and Water Security, China Institute of Water Resources
+and Hydropower Research, Beijing, China).
