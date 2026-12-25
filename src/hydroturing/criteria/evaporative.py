@@ -22,12 +22,16 @@ and never chosen by the model.
 
 from __future__ import annotations
 
+from typing import Iterable, Mapping
+
 import numpy as np
+import pandas as pd
 
 from hydroturing.criteria.base import (
     FAIL,
     PASS,
     CriterionResult,
+    Window,
     criterion,
     make_window,
     reported_states,
@@ -35,6 +39,56 @@ from hydroturing.criteria.base import (
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
+
+
+def _non_finite_terms(
+    window: Window, series: Iterable[str], initial: Iterable[str] = ()
+) -> list[str]:
+    """Return columns read by the criterion that contain NaN, blank, or inf."""
+    found: dict[str, str] = {}
+    for var in dict.fromkeys(series):
+        if var not in window.table.columns:
+            continue
+        values = pd.to_numeric(window.table[var], errors="coerce").to_numpy(dtype=float)
+        bad = np.flatnonzero(~np.isfinite(values))
+        if len(bad):
+            first = int(bad[0])
+            when = (
+                window.forcing["time"].iloc[first]
+                if "time" in window.forcing.columns
+                else f"step {first}"
+            )
+            found[var] = f"'{var}' ({len(bad)}, the first on {when})"
+    for var in dict.fromkeys(initial):
+        if var in found or var not in window.state0.index:
+            continue
+        value = pd.to_numeric(pd.Series([window.state0[var]]), errors="coerce").iloc[0]
+        if not np.isfinite(value):
+            found[var] = f"'{var}' (at the end of the spinup)"
+    return list(found.values())
+
+
+def _refuse_non_finite(
+    name: str,
+    windows: Mapping[str, Window],
+    series: Iterable[str],
+    initial: Iterable[str] = (),
+) -> CriterionResult | None:
+    """Fail when any column read by the criterion has a blank, NaN, or infinity."""
+    series_t, initial_t = tuple(series), tuple(initial)
+    found = [
+        f"{term} in variant '{label}'" if label else term
+        for label, window in windows.items()
+        for term in _non_finite_terms(window, series_t, initial_t)
+    ]
+    if not found:
+        return None
+    return CriterionResult(
+        name=name,
+        status=FAIL,
+        message=f"the model reports non-finite values in {', '.join(found)}",
+        diagnostics={"non_finite_terms": found},
+    )
 
 
 def _same_weather_except_pet(low, high) -> None:
@@ -106,6 +160,19 @@ def evaporative_demand_response(
         if var not in low.table.columns or var not in high.table.columns:
             raise ValueError(f"evaporative_demand_response needs '{var}' in the model result")
 
+    states = reported_states(low, probe)
+    refused = _refuse_non_finite(
+        "evaporative_demand_response",
+        {
+            str(params.get("low", "demand_low")): low,
+            str(params.get("high", "demand_high")): high,
+        },
+        ["evspsbl", "mrro", "gwex", *states],
+        initial=states,
+    )
+    if refused:
+        return refused
+
     d_evspsbl = float(
         high.volume(high.table["evspsbl"]).sum()
         - low.volume(low.table["evspsbl"]).sum()
@@ -121,7 +188,6 @@ def evaporative_demand_response(
             - low.volume(low.table["gwex"]).sum()
         )
 
-    states = reported_states(low, probe)
     if states:
         d_storage = float(
             high.storage(states)[-1] - high.storage_initial(states)
@@ -132,6 +198,13 @@ def evaporative_demand_response(
         d_storage = 0.0
 
     residual = d_evspsbl + d_mrro - d_gwex + d_storage
+    if not np.isfinite([d_evspsbl, d_mrro, d_gwex, d_storage, residual]).all():
+        return CriterionResult(
+            name="evaporative_demand_response",
+            status=FAIL,
+            message="the paired budget terms overflowed to a non-finite value",
+            diagnostics={"non_finite_terms": ["paired budget overflow"]},
+        )
     water_moved = max(abs(d_evspsbl), abs(d_mrro))
     residual_allowance = max(tolerance * water_moved, floor_mm)
 

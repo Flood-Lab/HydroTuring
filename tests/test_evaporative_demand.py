@@ -153,3 +153,57 @@ def test_a_non_pet_forcing_column_may_not_change():
 def test_the_demand_must_rise():
     with pytest.raises(ValueError, match="must exceed"):
         _score(_run(pet=4.0), _run(pet=4.0))
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("variant", ["demand_low", "demand_high"])
+def test_non_finite_optional_gwex_cannot_bypass_residual_failure(bad, variant):
+    # A non-closing response (dE=2, R=2 mm > 1 mm allowance) must still fail
+    # even when optional gwex carries a blank/NaN or infinity.
+    low = _low(et=0.0, gwex=bad if variant == "demand_low" else 0.0)
+    high = _high(et=2.0, gwex=bad if variant == "demand_high" else 0.0)
+    result = _score(low, high)
+    assert not result.passed
+    assert "gwex" in result.message
+    assert variant in result.message
+    assert result.diagnostics["non_finite_terms"]
+
+
+@pytest.mark.parametrize("col", ["evspsbl", "mrro", "mrso", "canopy"])
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_non_finite_flux_or_store_in_scored_window_fails(col, bad):
+    low = _low(et=0.0, mrro=0.0)
+    high = _high(et=2.0, mrro=0.0)
+    high.table.loc[1, col] = bad
+    result = _score(low, high)
+    assert not result.passed
+    assert col in result.message
+    assert "demand_high" in result.message
+
+
+@pytest.mark.parametrize("col", ["mrso", "canopy"])
+def test_non_finite_spinup_end_state_fails(col):
+    low = _low(et=0.0, mrro=0.0)
+    high = _high(et=2.0, mrro=0.0)
+    high.table.loc[0, col] = float("nan")
+    result = _score(low, high)
+    assert not result.passed
+    assert col in result.message
+    assert "spinup" in result.message
+
+
+def test_omitted_optional_gwex_still_passes():
+    low = _low(et=0.0, mrro=0.0)
+    high = _high(et=1.0, mrro=-1.0)
+    low.table = low.table.drop(columns=["gwex"])
+    high.table = high.table.drop(columns=["gwex"])
+    result = _score(low, high)
+    assert result.passed, result.message
+
+
+def test_paired_budget_overflow_fails():
+    low = _low(et=0.0, mrro=0.0)
+    high = _high(et=1e308, mrro=1e308)
+    result = _score(low, high)
+    assert not result.passed
+    assert "non-finite" in result.message
