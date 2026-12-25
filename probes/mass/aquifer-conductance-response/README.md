@@ -69,3 +69,14 @@ The general bucket, FLEX and SAC-SMA reference models do not contain this
 river-aquifer process, so the positive controls are domain-specific.
 MODFLOW6.7.0 supplies an independent native physical check; local native
 diagnostics are distinct from the official container archive.
+
+## Validation
+
+The [fixed-seed MODFLOW Docker evaluation](https://github.com/2018cx/HydroTuring/actions/runs/51701121215)
+ran all 30 new cases (six arms at each of five gate seeds); all four
+criteria passed. The worst normalized transient error was 0.00876968
+against the 0.05 limit. The complete MODFLOW suite passed 5/5 applicable
+probes; the unchanged native solver is MODFLOW 6.7.0. The run's checked
+archive is appended in `models/result.csv`. Other existing model entries
+without the required isolated aquifer forcing/output contract are recorded
+as harness-reported N/A, not as scientific failures.
