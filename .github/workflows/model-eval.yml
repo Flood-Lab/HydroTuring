@@ -81,8 +81,9 @@ jobs:
           status=0
           : > scorecard.md
           for model in ${{ steps.select.outputs.models }}; do
-            if ht run --model "$model" \
+            if ht run --model "$model" --gate-seeds \
                       --json "results/$model/report.json" \
+                      --csv "results/$model/archive.csv" \
                       --markdown >> scorecard.md; then
               code=0
             else
@@ -97,6 +98,21 @@ jobs:
             echo >> scorecard.md
           done
           cat scorecard.md
+          # Fork-only archive verification: public checksummed receipts.
+          python - <<'PYDATA'
+          import base64, hashlib, io, zipfile
+          from pathlib import Path
+          buf = io.BytesIO()
+          with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+              for p in sorted(Path('results').rglob('*')):
+                  if p.is_file():
+                      z.write(p, p.relative_to('results'))
+          data=buf.getvalue()
+          print('HYDRO252_RECEIPT_SHA256='+hashlib.sha256(data).hexdigest())
+          encoded=base64.b64encode(data).decode()
+          for i in range(0,len(encoded),120):
+              print(f'HYDRO252_RECEIPT_{i//120:04d}='+encoded[i:i+120])
+          PYDATA
           # A FAIL verdict is information, not a broken build. Only a harness
           # error should turn the job red.
           exit "$status"
