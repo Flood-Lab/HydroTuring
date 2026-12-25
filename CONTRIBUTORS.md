@@ -56,7 +56,7 @@ long.
 | `momentum/froude-regime` | Yuanhang Liu (Independent Researcher) |
 
 | `momentum/wave-celerity-bounds` | Jingzhi Chen (Department of Computer Science and Engineering, State University of New York at Buffalo, Buffalo, NY, USA) |
-| `momentum/slope-roughness-monotonicity` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, Beijing, China) |
+| `momentum/slope-roughness-monotonicity` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China) |
 
 ## Models
 

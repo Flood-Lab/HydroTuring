@@ -382,4 +382,5 @@ travel-time ratios must match the Manning dQ/dA ratios within 5%.
 *Discriminates:* routers that ignore slope or roughness, respond in the right
 direction by the wrong amount, or clip their inputs to a training range.
 Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
-Beijing, China; GitHub: hydro-zy).
+China Institute of Water Resources and Hydropower Research, Beijing, China;
+GitHub: hydro-zy).
