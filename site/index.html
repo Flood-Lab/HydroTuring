@@ -446,8 +446,10 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="496" y="229" class="probe" data-i18n="infra.probe.froude">subcritical</text>
       <circle cx="488" cy="239.5" r="2.4" fill="var(--pass)"/>
       <text x="496" y="243" class="probe" data-i18n="infra.probe.celerity">wave speed</text>
-      <rect x="484" y="258" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-      <text x="518" y="282" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
+      <circle cx="488" cy="253.5" r="2.4" fill="var(--pass)"/>
+      <text x="496" y="257" class="probe" data-i18n="infra.probe.bedresponse">bed response</text>
+      <rect x="484" y="272" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+      <text x="518" y="296" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
       <g transform="translate(0 124)">
       <text x="417" y="378" class="mono-small" data-i18n="infra.flow" text-anchor="middle">seed → case → run → one bit</text>
       <rect x="272" y="384" width="68" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/>
@@ -718,7 +720,7 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 
 <!-- Written by scripts/site_standings.py from models/result.csv; do not edit by hand. -->
 <script type="application/json" id="ht-standings">
-{"probes":{"mass":27,"energy":7,"momentum":6},
+{"probes":{"mass":27,"energy":7,"momentum":7},
 "models":{
 "cfe":{"mass":[1,1],"energy":[0,0],"momentum":[0,0]},
 "cwatm":{"mass":[17,20],"energy":[0,1],"momentum":[1,1]},
@@ -737,11 +739,11 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 "mcp4":{"mass":[13,19],"energy":[1,1],"momentum":[0,0]},
 "mcp5":{"mass":[14,19],"energy":[0,1],"momentum":[0,0]},
 "mhm":{"mass":[19,20],"energy":[1,1],"momentum":[1,1]},
-"mizuroute":{"mass":[0,0],"energy":[0,0],"momentum":[1,1]},
+"mizuroute":{"mass":[0,0],"energy":[0,0],"momentum":[2,2]},
 "modflow6":{"mass":[4,4],"energy":[0,0],"momentum":[0,0]},
 "noahmp":{"mass":[15,21],"energy":[3,5],"momentum":[0,0]},
 "prms":{"mass":[19,21],"energy":[1,1],"momentum":[1,1]},
-"rvic":{"mass":[0,0],"energy":[0,0],"momentum":[0,1]},
+"rvic":{"mass":[0,0],"energy":[0,0],"momentum":[0,2]},
 "sacsma_snow17":{"mass":[20,20],"energy":[1,1],"momentum":[4,4]},
 "shud":{"mass":[8,19],"energy":[0,1],"momentum":[1,2]},
 "simhyd":{"mass":[12,20],"energy":[0,1],"momentum":[0,0]},
@@ -750,7 +752,7 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 "topkapi":{"mass":[18,19],"energy":[1,1],"momentum":[1,1]},
 "topmodel":{"mass":[17,19],"energy":[1,1],"momentum":[1,2]},
 "vic":{"mass":[16,20],"energy":[1,4],"momentum":[0,0]},
-"wflow_sbm":{"mass":[17,21],"energy":[1,1],"momentum":[2,2]},
+"wflow_sbm":{"mass":[17,21],"energy":[1,1],"momentum":[3,3]},
 "xaj":{"mass":[17,19],"energy":[1,1],"momentum":[1,1]}
 }}
 </script>
@@ -839,6 +841,7 @@ en: {
   "infra.probe.friction":"friction",
   "infra.probe.froude":"subcritical",
   "infra.probe.celerity":"wave speed",
+  "infra.probe.bedresponse":"bed response",
   "infra.flow":"seed → case → run → one bit",
   "infra.s1a":"seeded",
   "infra.s1b":"generator",
@@ -901,7 +904,7 @@ en: {
   "chart.table":"Show the numbers",
   "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>submitted</td><td>Google Flood Hub's mean-embedding forecast LSTM, through OpenHydroNet with the published weights. Discharge only.</td><td>5 / 11</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">dhbv2</td><td>submitted</td><td>δHBV 2.0, the MHPI differentiable HBV: networks write the parameters of a bucket model that reports its stores, its evaporation and, declared, its regional groundwater exchange.</td><td>15 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">wflow_sbm</td><td>submitted</td><td>Deltares' Wflow.jl SBM, adapted in Julia: a soil column with unsaturated and saturated stores, interception, snow and kinematic-wave routing, run on one representative cell at the resolution of Wflow's Moselle model.</td><td>20 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">wflow_sbm</td><td>submitted</td><td>Deltares' Wflow.jl SBM, adapted in Julia: a soil column with unsaturated and saturated stores, interception, snow and kinematic-wave routing, run on one representative cell at the resolution of Wflow's Moselle model.</td><td>21 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">summa</td><td>submitted</td><td>SUMMA 4.0.0, a land model solving the water and energy balances of canopy, snow, soil and aquifer with one implicit solver; one lumped HRU, with the radiation and humidity it needs mocked from the forcing.</td><td>10 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">cwatm</td><td>submitted</td><td>CWatM 1.11, IIASA's Community Water Model: a process-based global hydrological model run on one grid cell, reporting its snow, soil, canopy, groundwater and runoff-concentration stores.</td><td>18 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">lisflood</td><td>submitted</td><td>LISFLOOD 5.0.0, the EC JRC's distributed model behind EFAS and GloFAS, stepped through its own Python framework on one representative 5 km cell.</td><td>20 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
@@ -926,8 +929,8 @@ en: {
 <tr><td class="mono">mhm</td><td>submitted</td><td>mHM v5.13.4, the mesoscale Hydrologic Model, with its routing module mRM, on one cell.</td><td>21 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">shud</td><td>submitted</td><td>SHUD at upstream's master, commit 851fb8c, past a canopy fix no tag carries, on a minimal mesh. What remains is a double count in ET and solver noise.</td><td>9 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">noahmp</td><td>submitted</td><td>Noah-MP v5.2.1, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's checks, so a daily row is held flat over 24 hourly solver steps.</td><td>18 / 26</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">rvic</td><td>submitted</td><td>RVIC 1.1.1, the Lohmann routing model: a fixed impulse response convolved with the inflow.</td><td>0 / 1</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mizuroute</td><td>submitted</td><td>mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, on its diffusive-wave scheme.</td><td>1 / 1</td><td><span class="tag merged">PASS</span></td></tr>
+<tr><td class="mono">rvic</td><td>submitted</td><td>RVIC 1.1.1, the Lohmann routing model: a fixed impulse response convolved with the inflow.</td><td>0 / 2</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mizuroute</td><td>submitted</td><td>mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, on its diffusive-wave scheme.</td><td>2 / 2</td><td><span class="tag merged">PASS</span></td></tr>
 <tr><td class="mono">flex_lumped</td><td>physical</td><td>Lumped FLEX/HBV from chrimerss/HydrologicModels: interception, beta-partitioned soil, fast and slow reservoirs, a geometry-aware lag.</td><td>26 / 26</td><td><span class="tag merged">PASS</span></td></tr>
 <tr><td class="mono">flex_topo</td><td>physical</td><td>FLEX-Topo: plateau, hillslope and wetland units on the Wark catchment's real fractions, sharing one groundwater store.</td><td>25 / 25</td><td><span class="tag merged">PASS</span></td></tr>
 <tr><td class="mono">sacsma_snow17</td><td>physical</td><td>The NWS operational SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it.</td><td>25 / 25</td><td><span class="tag merged">PASS</span></td></tr>
@@ -980,7 +983,8 @@ en: {
 <tr><td class="mono">momentum/channel-routing-mass</td><td>momentum</td><td>Inflow minus outflow minus the change in channel storage, per reach.</td><td><span class="tag wanted">wanted</span></td></tr>
 <tr><td class="mono">momentum/stage-discharge-monotonic</td><td>momentum</td><td>A stage reading rises with discharge, and where the rating loops, the rising limb sits lower than the falling one at the same discharge.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>momentum</td><td>At three steady flows, discharge and stage must satisfy one Manning balance with the declared rectangular geometry and roughness.</td><td><span class="tag merged">merged</span></td></tr>
-<tr><td class="mono">momentum/wave-celerity-bounds</td><td>momentum</td><td>Across low, medium and high flow, paired short and long reaches must imply downstream transient celerity near the Manning expectation and increasing with hydraulic state.</td><td><span class="tag merged">merged</span></td></tr>`,
+<tr><td class="mono">momentum/wave-celerity-bounds</td><td>momentum</td><td>Across low, medium and high flow, paired short and long reaches must imply downstream transient celerity near the Manning expectation and increasing with hydraulic state.</td><td><span class="tag merged">merged</span></td></tr>
+<tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>momentum</td><td>Making one reach steeper or rougher must change the travel time of a flood pulse in the direction and by the ratio Manning's equation requires.</td><td><span class="tag merged">merged</span></td></tr>`,
   "verdict.h":"Verdicts",
   "verdict.body":`<p>A probe that can ask the model something passes or fails it, with the reason recorded separately, because these mean very different things. A probe that cannot ask it anything is <strong>N/A</strong>: not scored, and neither a pass nor a fail.</p>
 <ul><li><strong>VIOLATION</strong> — the model reported its budget and the budget did not close. The probe fails.</li>
@@ -1113,6 +1117,7 @@ es: {
   "infra.probe.friction":"fricción",
   "infra.probe.froude":"subcrítico",
   "infra.probe.celerity":"celeridad",
+  "infra.probe.bedresponse":"pendiente",
   "infra.flow":"semilla → caso → ejecución → un bit",
   "infra.s1a":"generador",
   "infra.s1b":"con semilla",
@@ -1175,7 +1180,7 @@ es: {
   "chart.table":"Ver las cifras",
   "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>enviado</td><td>El LSTM de pronóstico de Google Flood Hub, vía OpenHydroNet con los pesos publicados. Solo caudal.</td><td>5 / 11</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">dhbv2</td><td>enviado</td><td>δHBV 2.0, el HBV diferenciable de MHPI: redes que escriben los parámetros de un modelo de cubetas que reporta sus almacenes, su evaporación y, declarado, su intercambio regional de agua subterránea.</td><td>15 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">wflow_sbm</td><td>enviado</td><td>El SBM de Wflow.jl de Deltares, adaptado en Julia: una columna de suelo con almacenes no saturado y saturado, intercepción, nieve y tránsito por onda cinemática, en una celda representativa a la resolución del modelo del Mosela de Wflow.</td><td>20 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">wflow_sbm</td><td>enviado</td><td>El SBM de Wflow.jl de Deltares, adaptado en Julia: una columna de suelo con almacenes no saturado y saturado, intercepción, nieve y tránsito por onda cinemática, en una celda representativa a la resolución del modelo del Mosela de Wflow.</td><td>21 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">summa</td><td>enviado</td><td>SUMMA 4.0.0, un modelo de superficie terrestre que resuelve los balances de agua y energía del dosel, la nieve, el suelo y el acuífero con un único esquema implícito; una HRU agregada, con la radiación y la humedad que necesita simuladas a partir del forzamiento.</td><td>10 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">cwatm</td><td>enviado</td><td>CWatM 1.11, el Community Water Model del IIASA: un modelo hidrológico global basado en procesos, ejecutado sobre una sola celda, que reporta sus almacenes de nieve, suelo, dosel, agua subterránea y concentración de escorrentía.</td><td>18 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">lisflood</td><td>enviado</td><td>LISFLOOD 5.0.0, el modelo distribuido del JRC de la Comisión Europea detrás de EFAS y GloFAS, avanzado paso a paso con su propio marco de Python en una celda representativa de 5 km.</td><td>20 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
@@ -1200,8 +1205,8 @@ es: {
 <tr><td class="mono">mhm</td><td>enviado</td><td>mHM v5.13.4, el mesoscale Hydrologic Model, con su módulo de tránsito mRM, en una celda.</td><td>21 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">shud</td><td>enviado</td><td>SHUD en la rama master del proyecto, commit 851fb8c, posterior a una corrección del dosel que ninguna etiqueta incluye, en una malla mínima. Lo que queda es un doble conteo en la evapotranspiración y ruido del solucionador.</td><td>9 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">noahmp</td><td>enviado</td><td>Noah-MP v5.2.1, el esquema de superficie del National Water Model y WRF. Un paso de 86400 s detiene las comprobaciones del propio modelo, por lo que cada fila diaria se mantiene constante durante 24 pasos horarios del solucionador.</td><td>18 / 26</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">rvic</td><td>enviado</td><td>RVIC 1.1.1, el modelo de tránsito de Lohmann: una respuesta impulsiva fija convolucionada con el caudal de entrada.</td><td>0 / 1</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mizuroute</td><td>enviado</td><td>mizuRoute v3.1.1, el modelo independiente de tránsito fluvial de ESCOMP, con su esquema de onda difusiva.</td><td>1 / 1</td><td><span class="tag merged">PASA</span></td></tr>
+<tr><td class="mono">rvic</td><td>enviado</td><td>RVIC 1.1.1, el modelo de tránsito de Lohmann: una respuesta impulsiva fija convolucionada con el caudal de entrada.</td><td>0 / 2</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mizuroute</td><td>enviado</td><td>mizuRoute v3.1.1, el modelo independiente de tránsito fluvial de ESCOMP, con su esquema de onda difusiva.</td><td>2 / 2</td><td><span class="tag merged">PASA</span></td></tr>
 <tr><td class="mono">flex_lumped</td><td>físico</td><td>FLEX/HBV agregado de chrimerss/HydrologicModels: intercepción, suelo con partición beta, embalses rápido y lento, un retardo basado en la geometría.</td><td>26 / 26</td><td><span class="tag merged">PASA</span></td></tr>
 <tr><td class="mono">flex_topo</td><td>físico</td><td>FLEX-Topo: unidades de meseta, ladera y humedal con las fracciones reales de la cuenca Wark, un solo almacén subterráneo.</td><td>25 / 25</td><td><span class="tag merged">PASA</span></td></tr>
 <tr><td class="mono">sacsma_snow17</td><td>físico</td><td>El SAC-SMA operativo del NWS con Snow-17 y un hidrograma unitario gamma, portado del Fortran heredado y verificado contra él.</td><td>25 / 25</td><td><span class="tag merged">PASA</span></td></tr>
@@ -1254,7 +1259,8 @@ es: {
 <tr><td class="mono">momentum/channel-routing-mass</td><td>momento</td><td>Entrada menos salida menos el cambio de almacenamiento en el cauce, por tramo.</td><td><span class="tag wanted">se busca</span></td></tr>
 <tr><td class="mono">momentum/stage-discharge-monotonic</td><td>momento</td><td>La cota sube con el caudal y, donde la curva forma un bucle, la rama ascendente queda por debajo de la descendente a un mismo caudal.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>momento</td><td>En tres caudales estacionarios, caudal y cota deben satisfacer un mismo balance de Manning con la geometría rectangular y rugosidad declaradas.</td><td><span class="tag merged">integrada</span></td></tr>
-<tr><td class="mono">momentum/wave-celerity-bounds</td><td>momento</td><td>Entre caudales bajos, medios y altos, los pares de tramos corto/largo deben implicar una celeridad transitoria aguas abajo cercana a la expectativa de Manning y creciente con el estado hidráulico.</td><td><span class="tag merged">integrada</span></td></tr>`,
+<tr><td class="mono">momentum/wave-celerity-bounds</td><td>momento</td><td>Entre caudales bajos, medios y altos, los pares de tramos corto/largo deben implicar una celeridad transitoria aguas abajo cercana a la expectativa de Manning y creciente con el estado hidráulico.</td><td><span class="tag merged">integrada</span></td></tr>
+<tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>momento</td><td>Al hacer un tramo más empinado o más rugoso, el tiempo de viaje de un pulso de crecida debe cambiar en el sentido y en la proporción que exige la ecuación de Manning.</td><td><span class="tag merged">integrada</span></td></tr>`,
   "verdict.h":"Veredictos",
   "verdict.body":`<p>Una prueba que puede preguntarle algo al modelo lo aprueba o lo reprueba, con el motivo registrado por separado, porque significan cosas muy distintas. Una prueba que no puede preguntarle nada es <strong>N/A</strong>: no se puntúa, y no es ni un aprobado ni un fallo.</p>
 <ul><li><strong>VIOLATION</strong> — el modelo informó su balance y el balance no cerró. La prueba falla.</li>
@@ -1387,6 +1393,7 @@ zh: {
   "infra.probe.friction":"摩阻",
   "infra.probe.froude":"缓流",
   "infra.probe.celerity":"波速",
+  "infra.probe.bedresponse":"坡度糙率",
   "infra.flow":"种子 → 案例 → 运行 → 一位判定",
   "infra.s1a":"带种子的",
   "infra.s1b":"生成器",
@@ -1449,7 +1456,7 @@ zh: {
   "chart.table":"查看数据",
   "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>提交模型</td><td>Google Flood Hub 的均值嵌入预报 LSTM，经 OpenHydroNet 以公开权重运行。仅输出流量。</td><td>5 / 11</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">dhbv2</td><td>提交模型</td><td>δHBV 2.0，MHPI 的可微 HBV：神经网络写出水桶模型的参数，模型报告蓄水、蒸发，并申报其区域地下水交换。</td><td>15 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">wflow_sbm</td><td>提交模型</td><td>Deltares 的 Wflow.jl SBM，以 Julia 适配：含非饱和与饱和蓄水的土壤柱、截留、积雪与运动波汇流，以 Wflow 莫泽尔河模型分辨率的单个代表性网格运行。</td><td>20 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">wflow_sbm</td><td>提交模型</td><td>Deltares 的 Wflow.jl SBM，以 Julia 适配：含非饱和与饱和蓄水的土壤柱、截留、积雪与运动波汇流，以 Wflow 莫泽尔河模型分辨率的单个代表性网格运行。</td><td>21 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">summa</td><td>提交模型</td><td>SUMMA 4.0.0，陆面模型：以同一隐式求解器求解冠层、积雪、土壤与含水层的水量和能量平衡；按单个集总 HRU 运行，所需辐射与湿度由强迫数据模拟。</td><td>10 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">cwatm</td><td>提交模型</td><td>CWatM 1.11，IIASA 的社区水模型（Community Water Model）：基于过程的全球水文模型，在单个网格上运行，报告积雪、土壤、冠层、地下水与产流汇集滞蓄。</td><td>18 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">lisflood</td><td>提交模型</td><td>LISFLOOD 5.0.0，欧盟委员会联合研究中心支撑 EFAS 与 GloFAS 的分布式模型，通过其自身的 Python 框架在单个 5 公里代表性网格上逐步运行。</td><td>20 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
@@ -1474,8 +1481,8 @@ zh: {
 <tr><td class="mono">mhm</td><td>提交模型</td><td>mHM v5.13.4，中尺度水文模型，带汇流模块 mRM，在单个网格上运行。</td><td>21 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">shud</td><td>提交模型</td><td>SHUD，使用上游 master 分支的提交 851fb8c（已包含尚无标签收录的冠层修复）和最小网格。余下的问题是蒸散发的重复计算和求解器噪声。</td><td>9 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">noahmp</td><td>提交模型</td><td>Noah-MP v5.2.1，美国国家水模型与 WRF 的陆面方案。86400 秒的单步会触发模型自身的检查而中止，因此每个日尺度行在 24 个小时求解步内保持不变。</td><td>18 / 26</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">rvic</td><td>提交模型</td><td>RVIC 1.1.1，Lohmann 汇流模型：固定脉冲响应与入流卷积。</td><td>0 / 1</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mizuroute</td><td>提交模型</td><td>mizuRoute v3.1.1，ESCOMP 的独立河道汇流模型，使用扩散波方案。</td><td>1 / 1</td><td><span class="tag merged">通过</span></td></tr>
+<tr><td class="mono">rvic</td><td>提交模型</td><td>RVIC 1.1.1，Lohmann 汇流模型：固定脉冲响应与入流卷积。</td><td>0 / 2</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mizuroute</td><td>提交模型</td><td>mizuRoute v3.1.1，ESCOMP 的独立河道汇流模型，使用扩散波方案。</td><td>2 / 2</td><td><span class="tag merged">通过</span></td></tr>
 <tr><td class="mono">flex_lumped</td><td>物理模型</td><td>来自 chrimerss/HydrologicModels 的集总 FLEX/HBV：截留、beta 分配的土壤、快慢水库与基于几何的滞时。</td><td>26 / 26</td><td><span class="tag merged">通过</span></td></tr>
 <tr><td class="mono">flex_topo</td><td>物理模型</td><td>FLEX-Topo：台地、坡地与湿地单元按 Wark 流域的真实面积比共享一个地下水库。</td><td>25 / 25</td><td><span class="tag merged">通过</span></td></tr>
 <tr><td class="mono">sacsma_snow17</td><td>物理模型</td><td>美国国家气象局业务用 SAC-SMA + Snow-17 + 伽马单位线，由遗留 Fortran 移植并与之比对。</td><td>25 / 25</td><td><span class="tag merged">通过</span></td></tr>
@@ -1528,7 +1535,8 @@ zh: {
 <tr><td class="mono">momentum/channel-routing-mass</td><td>动量</td><td>逐河段：入流减出流减河道蓄量变化。</td><td><span class="tag wanted">征集中</span></td></tr>
 <tr><td class="mono">momentum/stage-discharge-monotonic</td><td>动量</td><td>水位随流量单调上升；出现绳套时，同一流量下涨洪段的水位低于落洪段。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>动量</td><td>在三个稳态流量下，流量与水位必须和所声明的矩形河道几何及糙率满足同一个曼宁平衡。</td><td><span class="tag merged">已合并</span></td></tr>
-<tr><td class="mono">momentum/wave-celerity-bounds</td><td>动量</td><td>在低、中、高流量下，短/长河段配对应给出向下游传播、接近曼宁预期且随水力状态增大的瞬态波速。</td><td><span class="tag merged">已合并</span></td></tr>`,
+<tr><td class="mono">momentum/wave-celerity-bounds</td><td>动量</td><td>在低、中、高流量下，短/长河段配对应给出向下游传播、接近曼宁预期且随水力状态增大的瞬态波速。</td><td><span class="tag merged">已合并</span></td></tr>
+<tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>动量</td><td>同一河段变陡或变糙时，洪水脉冲的传播时间必须按曼宁公式要求的方向和比例变化。</td><td><span class="tag merged">已合并</span></td></tr>`,
   "verdict.h":"判定结果",
   "verdict.body":`<p>能够向模型提出问题的检验项给出通过或未通过的结论，失败原因单独记录，因为两者的科学含义完全不同。无法向模型提出任何问题的检验项记为 <strong>N/A</strong>：不计分，既不算通过，也不算未通过。</p>
 <ul><li><strong>VIOLATION</strong>（违反）——模型上报了自己的收支，而收支没有闭合。该检验项未通过。</li>
