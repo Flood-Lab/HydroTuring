@@ -109,6 +109,11 @@ by its prescribed river head and storativity. Conservative references with
 an amplified boundary head or inflated storativity distinguish this absolute
 bound from recharge ordering. Contributed by Tommaso Cerruti (ETH Zurich).
 
+### `mass/aquifer-conductance-response` &middot; **merged**
+
+A prescribed well-mixed confined aquifer must relax at the rate implied by
+river conductance and storativity. Contributed by Xiao Cui (USTC).
+
 ### `mass/groundwater-datum-invariance` &middot; **merged**
 
 A common translation of all absolute groundwater heads and river elevations must leave the exchange trajectory unchanged.
