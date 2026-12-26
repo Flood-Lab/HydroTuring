@@ -34,7 +34,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import (
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite,
+)
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -258,6 +260,9 @@ def rating_monotonic(run: RunResult, probe: ProbeSpec, params: dict) -> Criterio
         )
 
     q, q_source = _discharge(w)
+    refused = refuse_non_finite("rating_monotonic", w, ["stage", q_source])
+    if refused:
+        return refused
     bins = int(params.get("bins", DEFAULT_BINS))
     tolerance = float(params.get("tolerance", 0.0))
 
@@ -368,6 +373,12 @@ def rating_loop(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResu
     # limbs are then compared on.
     q, q_source = _discharge(w)
     x, x_source = _abscissa(w, prefer)
+    # An infinite store looks constant to `_abscissa`, which would then read
+    # `dis` instead, so the store is checked wherever it was the first choice.
+    read = ["stage", q_source, x_source, *(["channel"] if prefer == "store" else [])]
+    refused = refuse_non_finite("rating_loop", w, read)
+    if refused:
+        return refused
 
     # A step is on the rise if discharge is higher than the step before it,
     # and on the fall if it is lower. The first step has no predecessor, so

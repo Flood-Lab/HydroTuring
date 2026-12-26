@@ -30,6 +30,7 @@ from hydroturing.criteria.base import (
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
     reported_states,
 )
 from hydroturing.criteria.response import pick
@@ -111,6 +112,15 @@ def interception_response(
     for var in ("evspsbl", "mrro"):
         if var not in low.table.columns or var not in high.table.columns:
             raise ValueError(f"interception_response needs '{var}' in the model result")
+    states = reported_states(low, probe)
+    refused = refuse_non_finite(
+        "interception_response",
+        {str(params.get("low", "capacity_low")): low, str(params.get("high", "capacity_high")): high},
+        ["evspsbl", "mrro", "gwex", *states],
+        initial=states,
+    )
+    if refused:
+        return refused
 
     d_evspsbl = float(
         high.volume(high.table["evspsbl"]).sum()
@@ -127,7 +137,6 @@ def interception_response(
             - low.volume(low.table["gwex"]).sum()
         )
 
-    states = reported_states(low, probe)
     if states:
         d_storage = float(
             high.storage(states)[-1] - high.storage_initial(states)

@@ -344,8 +344,9 @@ HBV 2.0's regional groundwater term.
 
 ## Emit only what the model actually produces
 
-Do not invent values to fill columns. A model that genuinely produces only
-discharge should declare exactly that:
+Do not invent values to fill columns, and do not leave gaps in them: a blank or
+an infinity in a column you report fails the probes that read it. A model that
+genuinely produces only discharge should declare exactly that:
 
 ```yaml
 emits:

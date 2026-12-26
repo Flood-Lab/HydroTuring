@@ -162,6 +162,17 @@ water depth, or any ratio or power of the level, must include
 helper; it may not infer a datum. A criterion that uses only differences of
 stage does not need the bed elevation because a fixed datum cancels.
 
+A criterion answers for every result column it reads. The reader refuses a
+blank only in the columns the probe requires, not in a declared `gwex` or a
+store the model reports besides, and it leaves an infinity in `result.csv` to
+the criteria. A NaN compares false against every limit, so one bad value would
+switch the check off and read as a pass. Hand every column the criterion reads
+to `refuse_non_finite` in `criteria/base.py` before the first comparison, with
+the stores whose value at the end of the spinup is read as `initial`. A column
+the model does not report is skipped. Leave out a column the criterion does not
+use on this record, as `non_degenerate` does with `gwex` when no rain falls: a
+gap there must not fail a model that could have omitted the column.
+
 Picking a denominator for `closure` and `regime_transfer`:
 
 | Denominator | Use for | Floor |

@@ -51,10 +51,9 @@ same-instant residual.
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 from hydroturing.criteria.base import (
-    FAIL, PASS, CriterionResult, criterion, make_window, segments,
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite, segments,
 )
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
@@ -96,6 +95,11 @@ def flux_identity(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
             f"flux_identity needs forcing column '{temperature}'; this probe's "
             "generator does not produce it"
         )
+    pack = [str(phase_state)] if phase_state else []
+    split = [str(sublimation_var)] if sublimation_var else []
+    refused = refuse_non_finite("flux_identity", w, [flux, water, *pack, *split], initial=pack)
+    if refused:
+        return refused
 
     dt = w.dt_days
     tas = w.forcing[temperature].to_numpy(dtype=float)
@@ -126,10 +130,7 @@ def flux_identity(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
     subl = np.zeros_like(et_mass)
     reported_split = bool(sublimation_var) and sublimation_var in w.table.columns
     if reported_split:
-        column = pd.to_numeric(w.table[sublimation_var], errors="coerce").to_numpy(dtype=float)
-        if not np.isfinite(column).all():
-            raise ValueError(f"column {sublimation_var!r} has non-finite values")
-        subl = column * dt
+        subl = w.table[sublimation_var].to_numpy(dtype=float) * dt
 
     pack_possible = np.ones_like(et_mass, dtype=bool)
     if phase_state and phase_state in w.table.columns and snowfall_var in w.forcing.columns:
@@ -488,6 +489,17 @@ def partition_shift(
             f"the variants differ in {driver} by {drift:.4g} over the window; "
             "this criterion is an identity only while the driver is held fixed"
         )
+
+    refused = refuse_non_finite(
+        "partition_shift",
+        {
+            str(params.get("control", "control")): control,
+            str(params.get("perturbed", "perturbed")): perturbed,
+        },
+        [latent, sensible, ground],
+    )
+    if refused:
+        return refused
 
     def total(w, var: str, over) -> float:
         if var not in w.table.columns:
