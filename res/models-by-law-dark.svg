@@ -287,8 +287,9 @@
 <text x="376.76" y="751" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
 <text x="573.38" y="751" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
 <path d="M591.38 742H627.19A3 3 0 0 1 630.19 745V749A3 3 0 0 1 627.19 752H591.38Z" fill="#26363E"/>
-<text x="770" y="751" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">0/2</text>
-<text x="840" y="751.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">0 / 2</text>
+<rect x="591.38" y="742" width="19.4" height="10" fill="#1BAF7A"/>
+<text x="770" y="751" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">1/2</text>
+<text x="840" y="751.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">1 / 2</text>
 <text x="20" y="773.3" font-family='"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace' font-size="12.3" fill="#E3ECEE">mizuroute</text>
 <text x="376.76" y="773" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
 <text x="573.38" y="773" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>

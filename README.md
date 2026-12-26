@@ -236,7 +236,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `mhm` | 20 / 21 | 1 / 1 | 1 / 1 | 22 / 23 |
 | `shud` | 8 / 20 | 0 / 1 | 1 / 2 | 9 / 23 |
 | `noahmp` | 16 / 22 | 3 / 5 | – | 19 / 27 |
-| `rvic` | – | – | 0 / 2 | 0 / 2 |
+| `rvic` | – | – | 1 / 2 | 1 / 2 |
 | `mizuroute` | – | – | 2 / 2 | 2 / 2 |
 | `flex_lumped` | 21 / 21 | 1 / 1 | 5 / 5 | 27 / 27 |
 | `flex_topo` | 21 / 21 | 1 / 1 | 4 / 4 | 26 / 26 |
