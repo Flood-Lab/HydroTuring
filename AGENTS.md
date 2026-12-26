@@ -140,6 +140,12 @@ model with no groundwater-exchange term does not report the components, and
 a missing output is checked before an unconsumed input, so it is
 `N/A (INCOMPLETE)` on such a probe rather than scored.
 
+A case may explicitly prescribe `aquifer_well_mixed: 1` in static
+inputs to request a single spatially uniform confined aquifer control volume.
+An adapter that declares this static input must actually honor the geometry;
+an internally distributed head field does not obey the same single-reservoir
+transient ODE. If the field is absent, legacy geometry is unchanged.
+
 ## The evaluation window
 
 A submitted model is not run over the full generated record. The harness

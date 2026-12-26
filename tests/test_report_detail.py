@@ -50,6 +50,7 @@ HEADLINES = {
     "mass/groundwater-datum-invariance": ("datum_flux_invariance",),
     "mass/aquifer-recharge-ordering": ("aquifer_recharge_ordering",),
     "mass/aquifer-equilibrium-bounds": ("aquifer_equilibrium_bounds",),
+    "mass/aquifer-conductance-response": ("aquifer_conductance_response",),
     "mass/human-abstraction": ("human_abstraction",),
     "mass/interception-response": ("interception_response",),
     "mass/snow-cooling-response": ("cooling_response",),
