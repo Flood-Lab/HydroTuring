@@ -100,6 +100,23 @@ def test_dry_down_record_is_rainless_after_spinup():
     assert case.forcing["pet"][case.spinup_steps :].sum() > 1000
 
 
+def test_dry_down_holds_demand_constant_once_the_rain_stops():
+    probe = registry.find_probe("mass/dry-down")
+    case = build_case(probe, 3)
+    pet = case.forcing["pet"].to_numpy()
+    assert np.ptp(pet[case.spinup_steps :]) == 0
+    assert np.ptp(pet[: case.spinup_steps]) > 0
+
+
+@pytest.mark.parametrize("seed", [950007, 960127])
+def test_dry_down_passes_a_model_that_evaporates_from_the_channel(seed):
+    """SAC-SMA's channel evaporation falls in a cool week. With seasonal
+    demand that raised its flow without rain, by 2.2 and 9.9 percent here."""
+    probe = registry.find_probe("mass/dry-down")
+    out = run_probe(registry.find_model("sacsma_snow17"), probe, [seed])
+    assert out.verdict == PASS, out.failing
+
+
 def test_exact_model_drains_and_a_climatology_keeps_flowing():
     probe = registry.find_probe("mass/dry-down")
     seeds = gate_seeds(probe.id, 1)
@@ -247,6 +264,20 @@ def test_exact_model_runs_off_the_extra_and_a_capped_one_does_not():
     assert "monotone_response" in bad.failing
     ladder = next(c for c in bad.criteria if c.name == "monotone_response")
     assert ladder.value < 0.1
+
+
+def test_extreme_rain_catches_a_cap_the_whole_ladder_hides():
+    """On seed 970000 the storm falls on dry soil. The capped bucket returns
+    0.18 of the rain added over the ladder and nothing on the last rung."""
+    probe = registry.find_probe("mass/extreme-rain")
+    bad = run_probe(registry.find_model("reference_saturating"), probe, [970000])
+    ladder = next(c for c in bad.criteria if c.name == "monotone_response")
+    assert not ladder.passed and "flattened" in ladder.message
+    assert ladder.value > 0.1
+    assert ladder.diagnostics["rungs"][-1]["share"] == pytest.approx(0.0, abs=1e-9)
+
+    good = run_probe(registry.find_model("reference_bucket"), probe, [970000])
+    assert good.verdict == PASS, good.failing
 
 
 def test_extreme_rain_catches_amplification():

@@ -2,7 +2,7 @@ id: mass/extreme-rain
 title: More rain cannot mean less runoff, nor more runoff than was added
 law: mass
 track: synthetic
-version: 1
+version: 2
 
 authors:
   - name: Zhi Li
@@ -40,6 +40,10 @@ criteria:
       driver: pr
       variable: mrro
       min_share: 0.1
+      # The same floor on the last rung alone, x5 to x10. When the storm falls
+      # on dry soil, a capped model still returns some of the first rungs,
+      # because the soil fills and drains later.
+      min_top_share: 0.1
       max_share: 1.05
       tolerance: 0.01
       capacity: [soil_capacity_mm, canopy_capacity_mm]

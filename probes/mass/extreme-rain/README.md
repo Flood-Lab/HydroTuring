@@ -19,8 +19,9 @@ could have held.
 
 Four variants of the same weather, with one day scaled. The criterion sorts
 them by rain, checks each rung for a fall in runoff or a rise beyond the
-rain added, checks the whole ladder for at least a tenth of the added rain
-returning as runoff, and checks every variant against the absolute bound.
+rain added, checks the whole ladder and its last rung alone for at least a
+tenth of the added rain returning as runoff, and checks every variant
+against the absolute bound.
 
 What fails it: `reference_saturating`, the reference bucket with its daily
 runoff capped at 25 mm, which is what a learned response looks like at the
@@ -30,6 +31,12 @@ over half of any rain above what it has seen, passes: it still returns 0.45
 of the added rain on every rung, monotone and bounded. Extrapolation that
 loses water is caught by the closure probes; this one catches responses
 that flatten, turn down, or amplify.
+
+The last rung has its own floor because a capped response can hide behind
+the lower ones. When the storm falls on dry soil, the soil fills on the way
+up the ladder and drains later, so `reference_saturating` returned over a
+tenth of the added rain overall and passed version 1 on 214 of 300 fresh
+seeds. From five to ten times the storm it still returns nothing.
 
 ## Results on the gate seeds
 
@@ -41,7 +48,7 @@ runs off. The capped bucket returns 0.00.
 
 | Criterion | What it asserts |
 | --- | --- |
-| `monotone_response` | runoff does not fall along the ladder, no rung adds more runoff than rain, at least a tenth of the rain added at the top runs off, and no variant runs off more than fell plus the storage bound |
+| `monotone_response` | runoff does not fall along the ladder, no rung adds more runoff than rain, at least a tenth of the rain added runs off over the whole ladder and over its last rung, and no variant runs off more than fell plus the storage bound |
 | `non_degenerate` | runoff varies with the weather |
 
 ## Baselines

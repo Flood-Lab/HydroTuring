@@ -2,7 +2,7 @@ id: mass/dry-down
 title: Without rain, runoff can only fall, and only stored water can drain
 law: mass
 track: synthetic
-version: 1
+version: 2
 
 authors:
   - name: Zhi Li
@@ -11,7 +11,7 @@ authors:
 
 description: >
   A year of ordinary weather to fill the catchment, then two years in which
-  no rain falls at all while temperature and demand keep their seasons.
+  no rain falls at all, temperature keeps its seasons and demand is constant.
   Nothing arrives to raise the flow, so runoff and every storage can only
   decrease, and the total that runs off cannot exceed what the catchment
   held when the rain stopped, which its storage capacities bound. A model

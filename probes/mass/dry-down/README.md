@@ -5,12 +5,12 @@
 ## The physics
 
 A year of ordinary weather fills the catchment. Then no rain falls for two
-years, while temperature and evaporative demand keep their seasons. Two
-things are then exact. Nothing arrives to raise the flow, so runoff, and
-every storage the model reports, can only decrease. And the total that
-runs off in the dry years cannot exceed what the catchment was holding
-when the rain stopped, which is bounded above by its storage capacities:
-here 320 mm of soil and 2 mm of canopy.
+years. Temperature keeps its seasons, and evaporative demand is held at
+its mean over those two years. Two things are then exact. Nothing arrives
+to raise the flow, so runoff, and every storage the model reports, can
+only decrease. And the total that runs off in the dry years cannot exceed
+what the catchment was holding when the rain stopped, which is bounded
+above by its storage capacities: here 320 mm of soil and 2 mm of canopy.
 
 ## What it measures
 
@@ -27,9 +27,14 @@ catchment that could hold 322, rising with each winter. An LSTM that has
 learned a baseflow floor from its training basins does the same thing more
 quietly.
 
+Demand is constant because a seasonal one can raise the flow without rain.
+SAC-SMA evaporates water from the channel in proportion to unmet demand, so
+a cool week takes less and the flow rises slightly. Version 1 kept the
+seasonal demand and failed `sacsma_snow17` on 14 of 300 fresh seeds.
+
 ## Results on the gate seeds
 
-The exact bucket drains 55 mm in two dry years against the 322 mm bound
+The exact bucket drains 39 mm in two dry years against the 322 mm bound
 and never rises. The climatology model runs off 613 mm and rises by 3.5
 percent a week each autumn. The streamflow-only reference drains 42 mm and
 passes: a model needs no evaporation to be right about this.

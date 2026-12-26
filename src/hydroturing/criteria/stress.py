@@ -389,7 +389,9 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
     Along it the integrated runoff may not fall, and each rung may not add
     more runoff than it added rain. Across the whole ladder the extra rain
     must show up: evaporation is bounded by demand and storage by capacity,
-    so of a storm far larger than either, most has to run off. And on every
+    so of a storm far larger than either, most has to run off. `min_top_share`
+    asks the same of the last rung alone, where the stores have already been
+    filled by the rungs below. And on every
     rung, what runs off cannot exceed what fell plus what the catchment
     could have held. A learned response that flattens or turns down beyond
     the training range fails the first two; one that amplifies fails the
@@ -398,6 +400,7 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
     driver = str(params.get("driver", "pr"))
     var = str(params.get("variable", "mrro"))
     min_share = float(params.get("min_share", 0.1))
+    min_top_share = params.get("min_top_share")
     max_share = float(params.get("max_share", 1.05))
     slack = float(params.get("tolerance", 0.01))
     keys = list(params.get("capacity", ["soil_capacity_mm", "canopy_capacity_mm"]))
@@ -447,6 +450,12 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
             f"scaling the storm to '{top}' added {p_top - p_bottom:.0f} mm of rain and only "
             f"{q_top - q_bottom:.0f} mm of {var} ({overall:.2f}); a catchment cannot absorb "
             f"that much"
+        )
+    last = rungs[-1]
+    if min_top_share is not None and last["share"] < float(min_top_share):
+        failures.append(
+            f"the last rung, '{last['from']}' to '{last['to']}', added {last['added_mm']:.0f} mm of "
+            f"rain and returned {last['share']:.2f} of it as {var}; the response has flattened"
         )
 
     ok = not failures
