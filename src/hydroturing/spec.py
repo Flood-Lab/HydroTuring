@@ -109,6 +109,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "sacsma_snow17",
     "reference_overflowing",
     "reference_thirsty",
+    "reference_demand_leak",
     "reference_stuck_router",
     "reference_leaky_router",
     "reference_shallow_rating",
@@ -164,7 +165,14 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_interception_drier",
     "reference_interception_leaky",
     "reference_interception_no_canopy",
-    "reference_demand_leak",
+    "reference_soil_capacity_blind",
+    "reference_soil_capacity_inverted",
+    "reference_soil_capacity_leaky",
+    "reference_soil_unbuffered",
+    "reference_soil_repartition",
+    "reference_soil_channel_park",
+    "reference_soil_relabel",
+    "reference_soil_gwex_import",
 }
 
 

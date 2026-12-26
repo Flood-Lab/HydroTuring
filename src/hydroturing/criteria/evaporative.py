@@ -129,7 +129,7 @@ def evaporative_demand_response(
     runs: dict[str, RunResult], probe: ProbeSpec, params: dict
 ) -> CriterionResult:
     tolerance = float(params.get("tolerance", 0.05))
-    response_floor = float(params.get("response_floor", 0.15))
+    response_floor = float(params.get("response_floor", 0.015))
     floor_mm = float(params.get("floor_mm", 1.0))
     if not np.isfinite([tolerance, response_floor, floor_mm]).all() or tolerance < 0 or floor_mm < 0:
         raise ValueError("evaporative_demand_response parameters must be finite and non-negative")
@@ -160,7 +160,38 @@ def evaporative_demand_response(
         if var not in low.table.columns or var not in high.table.columns:
             raise ValueError(f"evaporative_demand_response needs '{var}' in the model result")
 
-    states = reported_states(low, probe)
+    low_states = reported_states(low, probe)
+    high_states = reported_states(high, probe)
+    if set(low_states) != set(high_states):
+        return CriterionResult(
+            name="evaporative_demand_response",
+            status=FAIL,
+            value=1.0,
+            threshold=0.0,
+            message=(
+                "variants report different physical water stores "
+                f"({list(low_states)} against {list(high_states)})"
+            ),
+            diagnostics={
+                "low_states": list(low_states),
+                "high_states": list(high_states),
+                "failing_check": "store_mismatch",
+            },
+        )
+    states = low_states
+
+    has_gwex_low = "gwex" in low.table.columns
+    has_gwex_high = "gwex" in high.table.columns
+    if has_gwex_low != has_gwex_high:
+        return CriterionResult(
+            name="evaporative_demand_response",
+            status=FAIL,
+            value=1.0,
+            threshold=0.0,
+            message="gwex is reported in only one variant of the paired run",
+            diagnostics={"failing_check": "gwex_mismatch"},
+        )
+
     refused = _refuse_non_finite(
         "evaporative_demand_response",
         {
@@ -182,11 +213,17 @@ def evaporative_demand_response(
         - low.volume(low.table["mrro"]).sum()
     )
     d_gwex = 0.0
-    if "gwex" in low.table.columns and "gwex" in high.table.columns:
-        d_gwex = float(
-            high.volume(high.table["gwex"]).sum()
-            - low.volume(low.table["gwex"]).sum()
+    d_gwex_import = 0.0
+    if has_gwex_low:
+        gwex_low = low.volume(low.table["gwex"])
+        gwex_high = high.volume(high.table["gwex"])
+        d_gwex = float(gwex_high.sum() - gwex_low.sum())
+        d_gwex_import = max(
+            0.0,
+            float(np.maximum(0.0, gwex_high).sum())
+            - float(np.maximum(0.0, gwex_low).sum()),
         )
+    net_d_evspsbl = d_evspsbl - d_gwex_import
 
     if states:
         d_storage = float(
@@ -198,7 +235,7 @@ def evaporative_demand_response(
         d_storage = 0.0
 
     residual = d_evspsbl + d_mrro - d_gwex + d_storage
-    if not np.isfinite([d_evspsbl, d_mrro, d_gwex, d_storage, residual]).all():
+    if not np.isfinite([d_evspsbl, d_mrro, d_gwex, d_gwex_import, d_storage, residual]).all():
         return CriterionResult(
             name="evaporative_demand_response",
             status=FAIL,
@@ -211,7 +248,7 @@ def evaporative_demand_response(
     evap_fall = max(0.0, -d_evspsbl) / dpet
     runoff_rise = max(0.0, d_mrro) / dpet
     residual_share = abs(residual) / residual_allowance
-    evap_response = d_evspsbl / dpet
+    evap_response = net_d_evspsbl / dpet
 
     ranked: list[tuple[str, float, str]] = []
     if evap_fall > tolerance:
@@ -234,10 +271,16 @@ def evaporative_demand_response(
             f"{residual_share:.1%} of it)",
         ))
     if evap_response < response_floor:
+        import_note = (
+            f", after subtracting {d_gwex_import:.2f} mm of extra imported gwex"
+            if d_gwex_import > 0.0
+            else ""
+        )
         ranked.append((
-            "evaporation_response", 1 - evap_response / response_floor,
-            f"the evaporation response is too small or absent ({d_evspsbl:+.2f} mm, "
-            f"{evap_response:.1%} of the prescribed pet increase, floor {response_floor:.0%})",
+            "evaporation_response", 1 - max(0.0, evap_response) / response_floor,
+            f"the evaporation response is too small or absent ({net_d_evspsbl:+.2f} mm"
+            f"{import_note}, {evap_response:.1%} of the prescribed pet increase, "
+            f"floor {response_floor:.1%})",
         ))
 
     ok = not ranked
@@ -265,8 +308,10 @@ def evaporative_demand_response(
         diagnostics={
             "dpet_mm": dpet,
             "d_evspsbl_mm": d_evspsbl,
+            "net_d_evspsbl_mm": net_d_evspsbl,
             "d_mrro_mm": d_mrro,
             "d_gwex_mm": d_gwex,
+            "d_gwex_import_mm": d_gwex_import,
             "d_storage_mm": d_storage,
             "water_moved_mm": water_moved,
             "residual_mm": residual,

@@ -43,7 +43,7 @@ criteria:
       low: demand_low
       high: demand_high
       tolerance: 0.05
-      response_floor: 0.10
+      response_floor: 0.015
       floor_mm: 1.0
 
 baselines:

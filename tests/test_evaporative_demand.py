@@ -104,9 +104,69 @@ def test_a_conserving_response_passes():
 
 
 def test_a_declared_gwex_is_a_source_in_the_paired_budget():
-    result = _score(_low(et=0.0, gwex=0.0), _high(et=1.0, gwex=1.0))
+    # dE = 3, dQ = -1, d_gwex = +2: R = 3 - 1 - 2 = 0 (flipping gwex sign gives R = 4 > 1),
+    # and net catchment evaporation response is (3 - 2) / 2 = 0.50 >= 0.015.
+    result = _score(_low(et=0.0, mrro=0.0, gwex=0.0),
+                    _high(et=3.0, mrro=-1.0, gwex=2.0))
     assert result.passed, result.message
     assert result.diagnostics["residual_mm"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["d_gwex_import_mm"] == pytest.approx(2.0)
+    assert result.diagnostics["net_d_evspsbl_mm"] == pytest.approx(1.0)
+
+
+def test_extra_positive_gwex_cannot_buy_evaporation_response():
+    # Importing water via positive gwex closes the paired budget (R = 0),
+    # but extra imported gwex is subtracted from the evaporation response.
+    result = _score(_low(et=0.0, gwex=0.0), _high(et=1.0, gwex=1.0))
+    assert not result.passed
+    assert result.diagnostics["residual_mm"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["net_d_evspsbl_mm"] == pytest.approx(0.0, abs=1e-12)
+    assert result.diagnostics["failing_check"] == "evaporation_response"
+
+
+def test_reduced_gwex_export_is_not_treated_as_imported_water():
+    # Less negative gwex (less groundwater export under higher demand) is not positive import.
+    result = _score(_low(et=0.0, mrro=0.0, gwex=-1.0),
+                    _high(et=1.0, mrro=0.0, gwex=0.0))
+    assert result.passed, result.message
+    assert result.diagnostics["d_gwex_import_mm"] == pytest.approx(0.0)
+    assert result.diagnostics["evap_response_share"] == pytest.approx(0.5)
+
+
+def test_demand_blind_model_importing_water_via_gwex_fails(monkeypatch):
+    # Reproduces the attack where reference_thirsty adds 0.15 * pet to both
+    # evspsbl and gwex: the paired budget closes, yet the response floor catches it.
+    from dataclasses import replace
+    from hydroturing import harness
+    from hydroturing.runner import get_runner
+
+    model = registry.find_model("reference_thirsty")
+    real_runner = get_runner(model)
+
+    class ImportingRunner:
+        def run(self, m, probe, case, io_dir):
+            res = real_runner.run(m, probe, case, io_dir)
+            tbl = res.table.copy()
+            bonus = 0.15 * case.forcing["pet"].to_numpy(dtype=float)
+            tbl["evspsbl"] = tbl["evspsbl"].to_numpy(dtype=float) + bonus
+            base_gwex = tbl["gwex"].to_numpy(dtype=float) if "gwex" in tbl.columns else 0.0
+            tbl["gwex"] = base_gwex + bonus
+            return replace(res, table=tbl)
+
+    monkeypatch.setattr(harness, "get_runner", lambda _m: ImportingRunner())
+    outcome = run_probe(model, _probe(), [71161184, 960001])
+    assert outcome.verdict == "FAIL"
+    assert "evaporative_demand_response" in outcome.failing
+    assert outcome.criteria[0].diagnostics["failing_check"] == "evaporation_response"
+
+
+def test_response_floor_is_0015():
+    # dpet = 2.0 mm: 1.4% (0.028 mm) fails, 1.6% (0.032 mm) passes.
+    below = _score(_low(et=0.0, mrro=0.0), _high(et=0.028, mrro=-0.028))
+    above = _score(_low(et=0.0, mrro=0.0), _high(et=0.032, mrro=-0.032))
+    assert not below.passed
+    assert below.diagnostics["failing_check"] == "evaporation_response"
+    assert above.passed, above.message
 
 
 def test_a_demand_blind_model_fails_the_response_floor():

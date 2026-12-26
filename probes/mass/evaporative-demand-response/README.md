@@ -29,8 +29,10 @@ Four checks:
 3. `abs(R) <= max(0.05 * max(abs(Delta evspsbl), abs(Delta mrro)), 1 mm)` —
    the paired budget must account for the response. The allowance scales
    with the water the demand change actually moved, with a 1 mm floor.
-4. `Delta evspsbl / Delta pet >= 0.10` — the response must exist. `Delta pet`
-   is prescribed by the generator and is not model-chosen.
+4. `(Delta evspsbl - max(0, Delta gwex_import)) / Delta pet >= 0.015` — the
+   catchment evaporation response must exist, after subtracting any extra
+   positive imported `gwex` (`sum(max(0, gwex_high)) - sum(max(0, gwex_low))`).
+   `Delta pet` is prescribed by the generator and is not model-chosen.
 
 ## Measured on the gate seeds
 
@@ -45,9 +47,15 @@ Seeds `71161184, 578113298, 1085065412`:
 | `reference_thirsty` | 4531.4 | +5.3 | -11.4 | 0.0 | 1.0 | 0.001 | FAIL `evaporation_response` |
 | `reference_demand_leak` | 4531.4 | +1537.2 | -654.5 | +906.3 | 76.9 | 0.339 | FAIL `residual` |
 
-The 0.10 response floor clears all four physical references, whose worst
-response is `reference_bucket` at 0.139. A demand-blind model sits two orders
-of magnitude below it.
+The 1.5 percent (`0.015`) response floor separates physical models whose
+evaporation responds weakly to demand — across ten fresh seeds (`960000`–`960009`),
+`vic` passes 10/10 at 2.8–5.2 percent, `simhyd` passes 10/10 at 4.9–10.6 percent,
+`summa` passes 10/10 at 5.3–9.2 percent, and `hbvec_raven` passes 10/10 at
+7.2–13.8 percent, alongside the four reference baselines at 10.9–32.6 percent
+across 60 fresh seeds (`960000`–`960059`) — from the demand-blind control
+`reference_thirsty` (0.02–0.33 percent across 60 fresh seeds, roughly five times
+below the floor). Subtracting extra positive `gwex` prevents a demand-blind model
+from passing the floor by importing water to fund extra evaporation.
 
 ## Baselines and controls
 
@@ -62,8 +70,9 @@ of magnitude below it.
   without taking that water from any store; it fails the paired residual.
 
 `tests/test_evaporative_demand.py` also covers a synthetic conserving pair
-with a declared `gwex`, and the wrong-direction runoff and evaporation cases
-that the gate's two controls do not exercise.
+with a declared `gwex`, the demand-blind `gwex`-import attack, non-finite
+guard checks, and the wrong-direction runoff and evaporation cases that the
+gate's two controls do not exercise.
 
 ## Why this is not another existing probe
 
@@ -81,8 +90,8 @@ that the gate's two controls do not exercise.
 ## What this probe does not catch
 
 - A model whose internal evaporation response to `pet` is directionally right
-  and closes the budget but has the wrong magnitude beyond the 0.10 floor is
-  not rejected; the probe scores allocation, not a full calibration.
+  and closes the budget but has the wrong magnitude beyond the 1.5 percent
+  floor is not rejected; the probe scores allocation, not a full calibration.
 - A model that ignores `pet` and instead derives demand from `tas` is caught
   here even though it may pass `mass/warming-response`.
 - The generator fixes the pair at half and twice the drawn demand; a model

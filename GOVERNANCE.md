@@ -76,9 +76,9 @@ would like to review, say which conservation law in an issue.
 
 | Conservation law | Reviewers |
 | --- | --- |
-| Energy | Changming Li (SCUT, @licm13), Han Wang (The Hong Kong University of Science and Technology, @cehw), Xin Lan (Michigan State University, @xinlan-technology) |
-| Mass | Zhi Li (CU Boulder, @chrimerss), Siddik Barbhuiya (IIT Mandi, @Barbhuiya12), Yuanhang Liu (Independent Researcher, @kawh1111) |
-| Momentum | Zhi Li (CU Boulder, @chrimerss), Siddik Barbhuiya (IIT Mandi, @Barbhuiya12), Yuanhang Liu (Independent Researcher, @kawh1111) |
+| Energy | Changming Li (SCUT, @licm13), Han Wang (The Hong Kong University of Science and Technology, @cehw), Xin Lan (Michigan State University, @xinlan-technology), Bing Li (Independent Researcher, @hiter-joe) |
+| Mass | Zhi Li (CU Boulder, @chrimerss), Siddik Barbhuiya (IIT Mandi, @Barbhuiya12), Yuanhang Liu (Independent Researcher, @kawh1111), Bing Li (Independent Researcher, @hiter-joe), Songkun Yan (University of Oklahoma, @Skyan1002) |
+| Momentum | Zhi Li (CU Boulder, @chrimerss), Siddik Barbhuiya (IIT Mandi, @Barbhuiya12), Yuanhang Liu (Independent Researcher, @kawh1111), Bing Li (Independent Researcher, @hiter-joe), Songkun Yan (University of Oklahoma, @Skyan1002) |
 
 ## Conflicts of interest
 
