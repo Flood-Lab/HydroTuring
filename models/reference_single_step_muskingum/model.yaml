@@ -1,0 +1,21 @@
+name: reference_single_step_muskingum
+version: "1.0.0"
+description: >
+  Deliberately broken routing reference for momentum/passive-reach-attenuation.
+  It is textbook Muskingum-Cunge with the declared geometry, but takes the whole
+  reach as one step. In a long reach its first coefficient is negative, so the
+  outflow falls as the flood arrives. Volume is conserved.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: []
+needs_forcing: [q_in]
+needs_static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
