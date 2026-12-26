@@ -16,6 +16,10 @@ own Makefile, unmodified. Issue #132.
 in "The five schemes" is as much the result as the verdict is. These results describe one
 documented point in parameter space.
 
+**Added since.** The table above is the first evaluation. The model has since been
+scored on `momentum/slope-roughness-monotonicity`, which it passes; see
+[that probe's README](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone).
+
 ### Why it passes
 
 `diffusive_wave` in `dfw_route.f90` recomputes the wave speed at every step: `ck` is

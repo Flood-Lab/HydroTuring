@@ -100,7 +100,8 @@ def _score_outflows(name: str, centres: dict[str, float], height: float):
 @pytest.mark.parametrize("height", [1e-12, 1e-6, 1e-3, 1e307])
 def test_a_pulse_of_noise_or_overflow_is_not_timed(name, height):
     """In the right order, so only the refusal to time it can fail the ordering."""
-    centres = {"baseline": 250.0, "steep": 240.0, "rough": 260.0}
+    start = PROBE.spinup_days * 24.0
+    centres = {"baseline": start + 58.0, "steep": start + 48.0, "rough": start + 68.0}
     with np.errstate(over="ignore", invalid="ignore"):
         result = _score_outflows(name, centres, height)
     assert not result.passed and "no pulse" in result.message
@@ -108,7 +109,7 @@ def test_a_pulse_of_noise_or_overflow_is_not_timed(name, height):
 
 def test_non_finite_discharge_fails():
     run = _run("baseline")
-    run.table.loc[300, "dis"] = np.nan
+    run.table.loc[PROBE.spinup_days * 24 + 100, "dis"] = np.nan
     assert not get("pulse_volume")(run, PROBE, {}).passed
 
 

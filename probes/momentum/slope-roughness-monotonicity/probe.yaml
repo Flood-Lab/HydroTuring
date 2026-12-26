@@ -31,7 +31,7 @@ case:
   timestep: PT1H
   period_days: 7
   # Long enough for a router that starts empty and takes the reach as one store.
-  spinup_days: 8
+  spinup_days: 20
   min_window_days: 7
   max_output_mb: 1.0
   max_runtime_s: 300

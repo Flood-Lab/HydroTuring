@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-SPINUP_DAYS = 8
+SPINUP_DAYS = 20
 PERIOD_DAYS = 7
 N_STEPS = (SPINUP_DAYS + PERIOD_DAYS) * 24
 AREA_KM2 = 100.0
@@ -32,7 +32,7 @@ def generate(seed: int, variant: str = "baseline") -> tuple[pd.DataFrame, dict]:
         )
     rng = np.random.default_rng(seed)
     width_m = float(rng.uniform(20.0, 40.0))
-    reach_length_m = float(rng.uniform(15_000.0, 25_000.0))
+    reach_length_m = float(rng.uniform(50_000.0, 70_000.0))
     slope = float(rng.uniform(5.0e-4, 1.0e-3))
     manning_n = float(rng.uniform(0.025, 0.040))
     base_flow = float(rng.uniform(12.0, 28.0))

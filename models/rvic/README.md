@@ -18,6 +18,10 @@ made here.
 These results describe one documented point in parameter space. The verdict does not
 depend on the point, which is the finding: see "Alternative parameters".
 
+**Added since.** The figures above are the first evaluation. The model has since been
+scored on `momentum/slope-roughness-monotonicity`, which it passes; see
+[that probe's README](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone).
+
 ### The failure
 
 `rvic.core.make_uh` builds one Green's function per cell from one `velocity` and one

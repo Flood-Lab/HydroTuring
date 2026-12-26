@@ -48,8 +48,8 @@ passes this probe, because the bias cancels in the ratios.
 
 ## The case
 
-Each seed draws one rectangular reach: width 20-40 m, length 15-25 km, slope
-0.0005-0.001, Manning n 0.025-0.040 and base flow 12-28 m3/s. After 8 days of
+Each seed draws one rectangular reach: width 20-40 m, length 50-70 km, slope
+0.0005-0.001, Manning n 0.025-0.040 and base flow 12-28 m3/s. After 20 days of
 spinup at base flow, a 7-day window is scored. It holds one Gaussian pulse of 10
 percent of the base flow, with a standard deviation of 4 h. There is no rain,
 and `q_in` is the only source of water.
@@ -62,7 +62,7 @@ and `q_in` is the only source of water.
 
 Forcing and every other attribute are byte-identical, and the criteria refuse a
 case where they are not. Over the sampled reaches the flow stays subcritical
-(Froude number 0.11-0.56) and the Manning travel time is about 1.8-11 h.
+(Froude number 0.11-0.56) and the Manning travel time is about 6-31 h.
 
 ## Criteria
 
@@ -87,10 +87,10 @@ the narrow ranges above.
 
 | Model | Seeds | Scaling error |
 | --- | ---: | ---: |
-| `reference_saint_venant` | 12 | at most 0.005 |
-| `reference_clamped_geometry` | 30 | at least 0.107 |
-| `reference_fixed_depth_celerity` | 30 | at least 0.177 |
-| `reference_fixed_celerity` | 30 | at least 0.337 |
+| `reference_saint_venant` | 12 | at most 0.003 |
+| `reference_clamped_geometry` | 30 | at least 0.108 |
+| `reference_fixed_depth_celerity` | 30 | at least 0.174 |
+| `reference_fixed_celerity` | 30 | at least 0.336 |
 | `reference_inverted_friction` | 30 | at least 0.782 |
 
 The seeds are the three gate seeds plus random ones. Every broken router fails
@@ -121,41 +121,46 @@ Making it pass would mean writing the Manning `dQ/dA` into it, which is the
 formula the criterion uses. All four are N/A (INCOMPATIBLE).
 
 The exception asks for a submitted physical model that has the process and
-passes. Two do. Worst gate seed for each:
+passes. All three routers in the suite do. Each row is the gate seed that comes
+closest to the limit:
 
 | Model | Verdict | Slope ratio error | Roughness ratio error |
 | --- | --- | ---: | ---: |
-| `wflow_sbm` 1.0.4-ht.6, kinematic wave | PASS | -0.9% | +1.4% |
-| `mizuroute` 3.1.1-ht.2, diffusive wave | PASS | -2.3% | +2.0% |
-| `rvic` 1.1.1-ht.4, fixed impulse response | FAIL, `slope_roughness_scaling` | +16.8% | -6.8% |
+| `wflow_sbm` 1.0.4-ht.6, kinematic wave | PASS | -0.9% | +1.6% |
+| `mizuroute` 3.1.1-ht.2, diffusive wave | PASS | -0.9% | +1.5% |
+| `rvic` 1.1.1-ht.4, fixed impulse response | PASS | +3.3% | -2.2% |
 
-### What the `rvic` failure means
+`rvic` still fails `wave-celerity-bounds`, because its speed does not change with
+the discharge. Here the discharge is the same in all variants, and its speed does
+follow slope and roughness.
 
-`rvic` does read slope and roughness, and its response has the right directions.
-It fails on timing at the hourly step. Its outflow leaves about one hour early,
-which its README documents as upstream's convention, and its impulse response is
-sampled once an hour. On the three gate seeds the measured travel time is
-`L / c` minus 0.8 to 1.1 h, out of 2.8 to 6 h.
+### Why the reach is this long
 
-`wave-celerity-bounds` cancels a constant latency by differencing two reach
-lengths. This probe does not: a constant latency counts as an error in travel
-time. Differencing against a 4 km reach was tried and left slope errors of 13.4
-and 13.9 percent on the two seeds checked, so it would double the number of runs
-without changing this verdict.
+A constant latency does not cancel in the ratios. `rvic` releases its outflow
+about one hour early, which its README documents as upstream's convention, and
+its impulse response is sampled once an hour. That hour is an error in the travel
+time, and its share shrinks as the reach grows:
 
-The reach length matters here. With the reach set to 40 km, the shortest the
-proposal allowed, `rvic` passes on all three gate seeds, with a largest error of
-4.8 percent. Its failure is therefore a statement about hourly timing on short
-reaches and not about its response to slope and roughness.
+| Reach length | `rvic` seeds that pass | Largest error |
+| --- | ---: | ---: |
+| 40-60 km, as proposed | 28 of 30 | 5.8% |
+| 50-70 km, as used | 30 of 30 | 4.2% |
+
+Both rows use the same 30 draws: the three gate seeds, 26 random ones and seed
+960007, which the review of this probe had found to miss at 40-60 km.
+
+At 40-60 km the verdict on a router that answers slope and roughness correctly
+could depend on the seed. The extra 10 km leaves the broken routers where they
+were, because their errors do not depend on the reach length. A router with a
+latency well above one hour can still fail.
 
 ## Changes from the proposal
 
-- Reaches are 15-25 km instead of 40-60 km, and spinup is 8 days instead of 3.
-  `wflow_sbm` starts from an empty channel and takes the reach as one cell. With
-  the proposed design it had not settled when the pulse arrived, which was a
-  fault of the case and not of the model.
+- Reaches are 50-70 km instead of 40-60 km, for the reason above.
+- Spinup is 20 days instead of 3. `wflow_sbm` starts from an empty channel and
+  takes the reach as one cell. With 3 days it had not settled when the pulse
+  arrived, which was a fault of the case and not of the model.
 - The pulse is measured from the model's settled outflow, as described above.
-- `rvic` was named as independent evidence. It is not used as such.
 
 ## Scope
 
