@@ -14,7 +14,7 @@ import tempfile
 
 import flopy
 
-MODEL = {"name": "modflow6", "version": "6.7.0-adapter.2"}
+MODEL = {"name": "modflow6", "version": "6.7.0-adapter.3"}
 COLUMNS = ["time", "gw_sw_exchange", "gw_to_sw", "sw_to_gw", "gw"]
 NROW = 10
 NCOL = 10
@@ -74,7 +74,15 @@ def run_modflow(forcing: list[dict], static: dict) -> list[dict]:
     # (not just the 1.0 the generator currently always emits) still has its
     # RIV/RCHA/STO flows converted over the area they actually fell on,
     # instead of silently assuming a fixed 1 km2 grid.
-    cell_side_m = (area_m2 / (NROW * NCOL)) ** 0.5
+    # The ordinary model retains its historical distributed 10 x 10
+    # grid. An explicit well-mixed experiment prescribes one native cell,
+    # with the same total area, storativity and river conductance.
+    well_mixed = static.get("aquifer_well_mixed", 0)
+    if well_mixed not in (0, 1):
+        raise ValueError("aquifer_well_mixed must be 0 or 1")
+    nrow, ncol = (1, 1) if well_mixed else (NROW, NCOL)
+    river_row, river_col = (0, 0) if well_mixed else (RIVER_ROW, RIVER_COL)
+    cell_side_m = (area_m2 / (nrow * ncol)) ** 0.5
     delr = delc = cell_side_m
     # Dimensionless storage coefficient (storativity), not specific storage:
     # storagecoefficient=True below tells flopy/MODFLOW to read `ss` that
@@ -103,7 +111,7 @@ def run_modflow(forcing: list[dict], static: dict) -> list[dict]:
         )
         gwf = flopy.mf6.ModflowGwf(sim, modelname="ht_gw", save_flows=True)
         flopy.mf6.ModflowGwfdis(
-            gwf, nlay=1, nrow=NROW, ncol=NCOL, delr=delr, delc=delc,
+            gwf, nlay=1, nrow=nrow, ncol=ncol, delr=delr, delc=delc,
             top=top, botm=botm,
         )
         flopy.mf6.ModflowGwfic(gwf, strt=initial_head)
@@ -120,7 +128,7 @@ def run_modflow(forcing: list[dict], static: dict) -> list[dict]:
             recharge={period: float(row["gw_recharge"]) / 1000.0 for period, row in enumerate(forcing)},
         )
         riv = {
-            period: [[(0, RIVER_ROW, RIVER_COL), float(row["sw_stage_m"]),
+            period: [[(0, river_row, river_col), float(row["sw_stage_m"]),
                       river_conductance, float(row["sw_stage_m"]) - river_bottom_offset]]
             for period, row in enumerate(forcing)
         }

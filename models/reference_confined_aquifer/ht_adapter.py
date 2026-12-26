@@ -21,8 +21,10 @@ TIMESTEP_DAYS = {"PT1D": 1.0, "PT1H": 1 / 24, "PT15M": 1 / 96,
                  "PT5M": 1 / 288, "PT1M": 1 / 1440}
 
 
-def simulate(forcing, static, dt_days=1.0, method="exact", head_gain=1.0, storage_gain=1.0):
+def simulate(forcing, static, dt_days=1.0, method="exact", head_gain=1.0, storage_gain=1.0, conductance_policy="supplied"):
     """Integrate the supplied rows without resampling or a fitted equilibrium."""
+    if static.get("aquifer_well_mixed", 1) != 1:
+        raise ValueError("this reference only represents a well-mixed aquifer")
     if method not in ("exact", "backward_euler"):
         raise ValueError("unknown integration method")
     if not math.isfinite(dt_days) or dt_days <= 0.0:
@@ -45,6 +47,12 @@ def simulate(forcing, static, dt_days=1.0, method="exact", head_gain=1.0, storag
         raise ValueError("the reference requires a confined initial state")
 
     capacity = 1000.0 * storativity * storage_gain
+    if conductance_policy == "half":
+        conductance *= 0.5
+    elif conductance_policy == "fixed_timescale":
+        conductance = area * storativity / 60.0
+    elif conductance_policy != "supplied":
+        raise ValueError("unknown conductance policy")
     exchange_coefficient = 1000.0 * conductance / area
     initial_inventory = 1000.0 * specific_yield * (initial_head - bottom)
     head = initial_head
@@ -79,7 +87,7 @@ def simulate(forcing, static, dt_days=1.0, method="exact", head_gain=1.0, storag
     return rows
 
 
-def main(*, method="exact", head_gain=1.0, storage_gain=1.0):
+def main(*, method="exact", head_gain=1.0, storage_gain=1.0, conductance_policy="supplied"):
     parser = argparse.ArgumentParser()
     parser.add_argument("--request", required=True)
     request_path = Path(parser.parse_args().request).resolve()
@@ -89,7 +97,7 @@ def main(*, method="exact", head_gain=1.0, storage_gain=1.0):
         forcing = list(csv.DictReader(source))
     static = json.loads((root / request["input"]["static"]).read_text())
     dt_days = TIMESTEP_DAYS[request["timestep"]]
-    rows = simulate(forcing, static, dt_days, method, head_gain, storage_gain)
+    rows = simulate(forcing, static, dt_days, method, head_gain, storage_gain, conductance_policy)
     with (root / request["output"]["table"]).open("w", newline="") as target:
         writer = csv.DictWriter(target, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
@@ -97,6 +105,7 @@ def main(*, method="exact", head_gain=1.0, storage_gain=1.0):
     (root / request["output"]["run"]).write_text(json.dumps({
         "status": "ok", "n_steps": len(rows), "integration": method,
         "head_multiplier": head_gain, "storage_multiplier": storage_gain,
+        **({"conductance_policy": conductance_policy} if conductance_policy != "supplied" else {}),
         "control_volume": "one confined aquifer and a connected prescribed-stage river boundary",
         "time_convention": "interval-mean mm/day exchange; interval-end absolute storage in mm",
         "not_reported": ["soil water", "snow", "canopy", "channel", "catchment runoff", "energy fluxes"],
