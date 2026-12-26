@@ -52,14 +52,17 @@ def non_degenerate(
         if "stage" in cv_vars and "stage" in w.table.columns
         else None
     )
-    refused = refuse_non_finite("non_degenerate", w, ["mrro", "gwex", *cv_vars])
+    pr = np.asarray(w.forcing["pr"], dtype=float)
+    total_pr = float(pr.sum())
+    # The exchange is read for the runoff ratio alone, and a record without rain
+    # has no such ratio, so a gap in `gwex` there takes nothing away.
+    takes_ratio = "mrro" in w.table.columns and total_pr > 0
+    read = ["mrro", "gwex", *cv_vars] if takes_ratio else ["mrro", *cv_vars]
+    refused = refuse_non_finite("non_degenerate", w, read)
     if refused:
         return refused
     failures = []
     diagnostics: dict[str, float] = {}
-
-    pr = np.asarray(w.forcing["pr"], dtype=float)
-    total_pr = float(pr.sum())
 
     # The runoff ratio is a climatological statistic. It says something about
     # the partition only once storage has cycled, which takes a year; over a
@@ -69,7 +72,7 @@ def non_degenerate(
     # are applied to a window of at least a year and reported, not judged,
     # on a flood-event window.
     scored_days = len(w.table) * w.dt_days
-    if "mrro" in w.table.columns and total_pr > 0:
+    if takes_ratio:
         # A declared exchange with the outside (`gwex`) is water the model
         # says it received; the runoff ratio is taken against everything
         # that came in, so a declared source is not mistaken for runoff

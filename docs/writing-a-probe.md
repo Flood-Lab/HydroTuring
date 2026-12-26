@@ -168,7 +168,9 @@ the criteria. A NaN compares false against every limit, so one bad value would
 switch the check off and read as a pass. Hand every column the criterion reads
 to `refuse_non_finite` in `criteria/base.py` before the first comparison, with
 the stores whose value at the end of the spinup is read as `initial`. A column
-the model does not report is skipped.
+the model does not report is skipped. Leave out a column the criterion does not
+use on this record, as `non_degenerate` does with `gwex` when no rain falls: a
+gap there must not fail a model that could have omitted the column.
 
 Picking a denominator for `closure` and `regime_transfer`:
 

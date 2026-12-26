@@ -253,6 +253,21 @@ def test_a_store_no_criterion_needs_does_not_fail_a_model_without_an_exchange(va
     assert get("exchange_response")(bad, probe, params) == get("exchange_response")(runs, probe, params)
 
 
+@pytest.mark.parametrize("value", BAD)
+@pytest.mark.parametrize("probe_id, passed", [
+    ("mass/dry-down", True),
+    ("mass/catchment-closure", False),
+])
+def test_a_bad_exchange_counts_only_where_there_is_a_runoff_ratio(probe_id, passed, value):
+    """`non_degenerate` reads it for the ratio alone, and without rain there is none."""
+    probe = registry.find_probe(probe_id)
+    runs = _runs(probe, "reference_bucket")
+    bad = _spoil_in(runs, tuple(runs), "gwex", "middle", value)
+    result = _verdicts(bad, probe)["non_degenerate"]
+    assert result.passed is passed
+    assert ("'gwex'" in result.message) is not passed
+
+
 def test_minus_infinity_is_not_read_as_a_dry_step():
     flow = _from_runoff(np.array([1.0, -1.0, -np.inf]), 100.0)
     assert flow[0] > 0.0 and flow[1] == 0.0 and np.isnan(flow[2])
@@ -337,7 +352,8 @@ def test_a_criterion_never_passes_over_a_value_it_reads(probe_id, c):
     """A column is read when a finite change to its values changes what the
     criterion says. It must then fail when they are missing instead, which in a
     column the probe requires means infinite: the reader refuses a blank. An
-    error is no better than a pass, because it costs the whole scorecard."""
+    error is no better than a pass, because it costs the whole scorecard. And a
+    gap in a column nothing is read from costs nothing."""
     probe, runs = registry.find_probe(probe_id), _reference_runs(probe_id)
     whole = _outcome(runs, probe, c)
     names = list(runs)
@@ -349,7 +365,7 @@ def test_a_criterion_never_passes_over_a_value_it_reads(probe_id, c):
         ("opening", "first", "middle", "end", "whole window"),
     )
 
-    read, slipped = set(), []
+    read, slipped, unread = set(), [], set(columns)
     for place in places:
         if all(
             _outcome(_spoil_in(runs, *place, nudge, add=True), probe, c) == whole
@@ -357,11 +373,19 @@ def test_a_criterion_never_passes_over_a_value_it_reads(probe_id, c):
         ):
             continue
         read.add(place[1])
+        if place[2] != "opening":  # guarded apart from the window, as `initial`
+            unread.discard(place[1])
         slipped += [
             (*place, value)
             for value in (BAD[1:] if place[1] in probe.required_vars else BAD)
             if _outcome(_spoil_in(runs, *place, value), probe, c)[0] != "fail"
         ]
     assert not slipped, f"{c.name} passes over {slipped}"
+    reached = [
+        (column, value)
+        for column, value in itertools.product(sorted(unread), BAD)
+        if _outcome(_spoil_in(runs, names, column, "whole window", value), probe, c) != whole
+    ]
+    assert not reached, f"{c.name} fails over {reached} without reading it"
     # A criterion on the routing table reads none of these, and the reader checks that table.
     assert read or probe.requires_routing, f"{c.name} was never seen to read a column"
