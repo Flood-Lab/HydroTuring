@@ -1,0 +1,85 @@
+id: mass/snow-cooling-response
+title: Colder winters over the same precipitation must delay the runoff
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Valmik Nahata
+    affiliation: University of California San Diego
+    github: nahatav
+    orcid: 0000-0003-2162-7286
+
+description: >
+  Five years of continental weather four times: as drawn, and with every
+  cold-season day 1, 2 and 4 degrees colder, the precipitation and the demand
+  unchanged. Colder winters turn more of the same water into snow and hold it
+  longer, so with 4 degrees of cooling the runoff, averaged over the water
+  years, must move later and the winter runoff must fall. Where the model
+  reports snow, its peak may not shrink and its melt-out may not come earlier
+  at any step. Phase-counterfactual asks
+  only that turning snow into rain leave the volumes alone, which a model
+  blind to the temperature passes by doing nothing; this asks the snow to
+  answer the air.
+
+requires:
+  fluxes: [mrro]
+  states: []
+  forcing: [tas]
+
+case:
+  generator: generate.py
+  n_seeds: 3
+  timestep: PT1D
+  period_years: 5
+  spinup_days: 365
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  # The response is read per water year, so a submitted model's window is the
+  # whole scored record.
+  min_window_days: 1825
+
+  # The first name is the control. Every variant carries byte-identical
+  # precipitation and demand, and the same spinup; only the scored
+  # cold-season temperature drops, by 1, 2 and 4 degrees.
+  variants: [control, cool1, cool2, cool4]
+
+criteria:
+  # At 4 degrees the mean timing must move at least 3 days later, with winter
+  # runoff at least 5% lower. On the gate seeds reference_bucket moves 12.3 to 24.9
+  # days (winter runoff 40% to 73% lower) and sacsma_snow17 16.0 to 33.3 days
+  # (68% to 87%);
+  # temperature-blind models move by nothing. The runoff is not scored at 1 and
+  # 2 degrees, where rain on newly frozen soil can run off early.
+  - cooling_response:
+      control: control
+      ladder: [cool1, cool2, cool4]
+      floor_variant: cool4
+      min_timing_shift_days: 3.0
+      min_winter_drop: 0.05
+      snow_tolerance_mm: 1.0
+      meltout_tolerance_days: 1
+
+  # Snow decouples daily runoff from the day's precipitation, so the
+  # rain-response floor is lower than on the rain-only probes.
+  - non_degenerate:
+      runoff_ratio: [0.02, 0.98]
+      min_flux_cv: 0.1
+      min_response: 0.02
+      cv_variables: [mrro]
+
+baselines:
+  must_pass: [reference_bucket, sacsma_snow17]
+  must_fail:
+    # The seasonal mean whatever the weather: it never reads the temperature,
+    # and it passes phase-counterfactual by doing nothing.
+    reference_climatology: cooling_response
+    # Runs off a fixed share of a store that never reads the temperature.
+    reference_streamflow_only: cooling_response
+    # Passes all precipitation straight to the ground and never builds a pack.
+    reference_snowless: cooling_response
+
+provenance: >
+  Synthetic. One weather sequence per seed, generated at run time, its scored
+  cold season cooled by 1, 2 and 4 degrees for the three variants. Nothing is
+  committed as data.

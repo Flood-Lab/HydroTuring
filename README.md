@@ -71,7 +71,7 @@ not.
 
 ## The probes
 
-Forty-two: twenty-nine under mass, seven under energy and six under momentum.
+Forty-three: thirty under mass, seven under energy and six under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
@@ -81,7 +81,7 @@ the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Thirteen of the forty-two require no model output
+with any probe pull request. Fourteen of the forty-three require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -122,6 +122,7 @@ are welcome too.
 | [`mass/response-nonnegativity`](probes/mass/response-nonnegativity) | mass | One 120 mm storm added: from that day on, runoff may never be lower than without it. | `reference_overshooting` |
 | [`mass/antecedent-monotonicity`](probes/mass/antecedent-monotonicity) | mass | The same storm after a dry month and a wet one: the wetter catchment runs off more, and no more than the extra water. | `reference_cheater` |
 | [`mass/phase-counterfactual`](probes/mass/phase-counterfactual) | mass | The same water falling as rain instead of snow: timing moves, the integrated volumes may not. | `reference_sublimating` |
+| [`mass/snow-cooling-response`](probes/mass/snow-cooling-response) | mass | The same precipitation under winters 1, 2 and 4 degrees colder: at 4 degrees runoff must move later on average over the water years and winter runoff fall, and a reported snowpack may not shrink or melt out earlier at any step. | `reference_climatology`, `reference_streamflow_only`, `reference_snowless` |
 | [`mass/time-origin-invariance`](probes/mass/time-origin-invariance) | mass | The same weather under a 28-year calendar shift that preserves seasons and leap days: evaporation, runoff and water stores must agree. | `reference_calendar`, `reference_degenerate`, `reference_leaky` |
 | [`mass/precipitation-counterfactual`](probes/mass/precipitation-counterfactual) | mass | The same seed 20% wetter, 10% wetter and 20% drier: the water added or removed must be partitioned among evaporation, runoff and storage, and runoff must rise from drier to wetter. | `reference_cheater`, `reference_leaky`, `reference_degenerate` |
 | [`mass/human-abstraction`](probes/mass/human-abstraction) | mass | A prescribed net irrigation withdrawal must leave the budget: the same weather run with and without it, and the difference must account for exactly the abstracted volume. | `reference_abstraction_blind`, `reference_leaky` |
@@ -239,7 +240,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `mizuroute` | – | – | 1 / 1 | 1 / 1 |
 | `flex_lumped` | 21 / 21 | 1 / 1 | 5 / 5 | 27 / 27 |
 | `flex_topo` | 21 / 21 | 1 / 1 | 4 / 4 | 26 / 26 |
-| `sacsma_snow17` | 20 / 20 | 1 / 1 | 4 / 4 | 25 / 25 |
+| `sacsma_snow17` | 21 / 21 | 1 / 1 | 4 / 4 | 26 / 26 |
 
 </details>
 <!-- /law-numbers -->
@@ -554,7 +555,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-two probes, twenty-nine mass, seven energy, six momentum, synthetic track only. More
+Suite `0.1.0`. Forty-three probes, thirty mass, seven energy, six momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

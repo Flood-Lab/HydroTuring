@@ -305,7 +305,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
     <div data-i18n-html="how.intro"></div>
 
     <figure class="infra-figure">
-      <svg class="infra" viewBox="0 0 800 646" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
+      <svg class="infra" viewBox="0 0 800 658" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
       <title id="infratitle" data-i18n="infra.alt">Flowchart: any AI hydrologic model enters through the /io contract, HydroTuring probes it against mass, energy and momentum, and a verdict with its reason comes out</title>
       <style>
         .infra text{font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; fill:var(--ink-2)}
@@ -346,11 +346,11 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="211" y="254" class="mono-small" text-anchor="middle">static.json</text>
       <text x="211" y="284" class="note" data-i18n="infra.io.note1" text-anchor="middle">no network</text>
       <text x="211" y="297" class="note" data-i18n="infra.io.note2" text-anchor="middle">read-only inputs</text>
-      <rect x="262" y="40" width="310" height="576" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+      <rect x="262" y="40" width="310" height="588" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
       <path d="M281 56 l6 -8 l6 8 a6 6 0 1 1 -12 0 z" fill="var(--accent)"/>
       <text x="296" y="67" class="brand">HydroTuring</text>
       <text x="417" y="86" class="note" data-i18n="infra.ht.sub" text-anchor="middle">does it conserve what physics says it must?</text>
-      <rect x="272" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
+      <rect x="272" y="100" width="92" height="416" rx="6" fill="var(--surface-2)"/>
       <text x="318" y="121" class="pillar" data-i18n="infra.mass" text-anchor="middle">MASS</text>
       <text x="318" y="138" class="note" data-i18n="infra.mass.s1" text-anchor="middle">water budget</text>
       <text x="318" y="151" class="note" data-i18n="infra.mass.s2" text-anchor="middle">closes</text>
@@ -413,7 +413,9 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="296" y="485.00" class="probe" data-i18n="infra.probe.interception">interception</text>
       <circle cx="288" cy="493.50" r="2.4" fill="var(--pass)"/>
       <text x="296" y="497.00" class="probe" data-i18n="infra.probe.soilcap">soil capacity</text>
-      <rect x="372" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
+      <circle cx="288" cy="505.50" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="509.00" class="probe" data-i18n="infra.probe.snowcooling">snow cooling</text>
+      <rect x="372" y="100" width="92" height="416" rx="6" fill="var(--surface-2)"/>
       <text x="418" y="121" class="pillar" data-i18n="infra.energy" text-anchor="middle">ENERGY</text>
       <text x="418" y="138" class="note" data-i18n="infra.energy.s1" text-anchor="middle">energy budget</text>
       <text x="418" y="151" class="note" data-i18n="infra.energy.s2" text-anchor="middle">closes</text>
@@ -434,7 +436,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="396" y="257" class="probe" data-i18n="infra.probe.snowmelt">snowmelt</text>
       <rect x="384" y="272" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
       <text x="418" y="296" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
-      <rect x="472" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
+      <rect x="472" y="100" width="92" height="416" rx="6" fill="var(--surface-2)"/>
       <text x="518" y="121" class="pillar" data-i18n="infra.momentum" text-anchor="middle">MOMENTUM</text>
       <text x="518" y="138" class="note" data-i18n="infra.momentum.s1" text-anchor="middle">routing conserves</text>
       <text x="518" y="151" class="note" data-i18n="infra.momentum.s2" text-anchor="middle">momentum</text>
@@ -452,7 +454,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="496" y="243" class="probe" data-i18n="infra.probe.celerity">wave speed</text>
       <rect x="484" y="258" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
       <text x="518" y="282" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
-      <g transform="translate(0 136)">
+      <g transform="translate(0 148)">
       <text x="417" y="378" class="mono-small" data-i18n="infra.flow" text-anchor="middle">seed → case → run → one bit</text>
       <rect x="272" y="384" width="68" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/>
       <text x="306" y="407" class="step" data-i18n="infra.s1a" text-anchor="middle">seeded</text>
@@ -722,7 +724,7 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 
 <!-- Written by scripts/site_standings.py from models/result.csv; do not edit by hand. -->
 <script type="application/json" id="ht-standings">
-{"probes":{"mass":29,"energy":7,"momentum":6},
+{"probes":{"mass":30,"energy":7,"momentum":6},
 "models":{
 "cfe":{"mass":[1,1],"energy":[0,0],"momentum":[0,0]},
 "cwatm":{"mass":[18,21],"energy":[0,1],"momentum":[1,1]},
@@ -746,7 +748,7 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 "noahmp":{"mass":[16,22],"energy":[3,5],"momentum":[0,0]},
 "prms":{"mass":[20,22],"energy":[1,1],"momentum":[1,1]},
 "rvic":{"mass":[0,0],"energy":[0,0],"momentum":[0,1]},
-"sacsma_snow17":{"mass":[20,20],"energy":[1,1],"momentum":[4,4]},
+"sacsma_snow17":{"mass":[21,21],"energy":[1,1],"momentum":[4,4]},
 "shud":{"mass":[8,20],"energy":[0,1],"momentum":[1,2]},
 "simhyd":{"mass":[13,21],"energy":[0,1],"momentum":[0,0]},
 "summa":{"mass":[9,21],"energy":[1,3],"momentum":[1,1]},
@@ -829,6 +831,7 @@ en: {
   "infra.probe.conductance":"conductance",
   "infra.probe.interception":"interception",
   "infra.probe.soilcap":"soil capacity",
+  "infra.probe.snowcooling":"snow cooling",
   "infra.probe.network":"network",
   "infra.probe.datum":"datum shift",
   "infra.probe.gwexchange":"gw exchange",
@@ -936,7 +939,7 @@ en: {
 <tr><td class="mono">mizuroute</td><td>submitted</td><td>mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, on its diffusive-wave scheme.</td><td>1 / 1</td><td><span class="tag merged">PASS</span></td></tr>
 <tr><td class="mono">flex_lumped</td><td>physical</td><td>Lumped FLEX/HBV from chrimerss/HydrologicModels: interception, beta-partitioned soil, fast and slow reservoirs, a geometry-aware lag.</td><td>27 / 27</td><td><span class="tag merged">PASS</span></td></tr>
 <tr><td class="mono">flex_topo</td><td>physical</td><td>FLEX-Topo: plateau, hillslope and wetland units on the Wark catchment's real fractions, sharing one groundwater store.</td><td>26 / 26</td><td><span class="tag merged">PASS</span></td></tr>
-<tr><td class="mono">sacsma_snow17</td><td>physical</td><td>The NWS operational SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it.</td><td>25 / 25</td><td><span class="tag merged">PASS</span></td></tr>
+<tr><td class="mono">sacsma_snow17</td><td>physical</td><td>The NWS operational SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it.</td><td>26 / 26</td><td><span class="tag merged">PASS</span></td></tr>
 `,
   "probes.h":"The probes",
   "probes.intro":"<p>Every probe in the suite, and every one the roadmap is waiting for. A merged probe is in the repository and passes the acceptance gate against the reference models. A wanted probe is named, unclaimed, and yours to take.</p>",
@@ -958,6 +961,7 @@ en: {
 <tr><td class="mono">mass/response-nonnegativity</td><td>mass</td><td>One storm added: from that day on, runoff may never be lower than without it.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/antecedent-monotonicity</td><td>mass</td><td>The same storm after a dry month and a wet one: more runoff from the wet one, no more than the extra water.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/phase-counterfactual</td><td>mass</td><td>The same water as rain instead of snow: timing moves, the integrated volumes do not.</td><td><span class="tag merged">merged</span></td></tr>
+<tr><td class="mono">mass/snow-cooling-response</td><td>mass</td><td>The same precipitation under colder winters: does the runoff move later, and the snow grow and last?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/time-origin-invariance</td><td>mass</td><td>The same weather dated from another year must change nothing.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/precipitation-counterfactual</td><td>mass</td><td>The same seed wetter and drier: the water added or removed must be partitioned, and runoff must rise with rain.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/human-abstraction</td><td>mass</td><td>A prescribed net irrigation withdrawal must leave the budget: the same weather run with and without it, and the difference must account for exactly the abstracted volume.</td><td><span class="tag merged">merged</span></td></tr>
@@ -1107,6 +1111,7 @@ es: {
   "infra.probe.conductance":"conductancia",
   "infra.probe.interception":"intercepción",
   "infra.probe.soilcap":"cap. de suelo",
+  "infra.probe.snowcooling":"enfriamiento de nieve",
   "infra.probe.network":"red fluvial",
   "infra.probe.datum":"datum vert.",
   "infra.probe.gwexchange":"interc. subt.",
@@ -1214,7 +1219,7 @@ es: {
 <tr><td class="mono">mizuroute</td><td>enviado</td><td>mizuRoute v3.1.1, el modelo independiente de tránsito fluvial de ESCOMP, con su esquema de onda difusiva.</td><td>1 / 1</td><td><span class="tag merged">PASA</span></td></tr>
 <tr><td class="mono">flex_lumped</td><td>físico</td><td>FLEX/HBV agregado de chrimerss/HydrologicModels: intercepción, suelo con partición beta, embalses rápido y lento, un retardo basado en la geometría.</td><td>27 / 27</td><td><span class="tag merged">PASA</span></td></tr>
 <tr><td class="mono">flex_topo</td><td>físico</td><td>FLEX-Topo: unidades de meseta, ladera y humedal con las fracciones reales de la cuenca Wark, un solo almacén subterráneo.</td><td>26 / 26</td><td><span class="tag merged">PASA</span></td></tr>
-<tr><td class="mono">sacsma_snow17</td><td>físico</td><td>El SAC-SMA operativo del NWS con Snow-17 y un hidrograma unitario gamma, portado del Fortran heredado y verificado contra él.</td><td>25 / 25</td><td><span class="tag merged">PASA</span></td></tr>
+<tr><td class="mono">sacsma_snow17</td><td>físico</td><td>El SAC-SMA operativo del NWS con Snow-17 y un hidrograma unitario gamma, portado del Fortran heredado y verificado contra él.</td><td>26 / 26</td><td><span class="tag merged">PASA</span></td></tr>
 `,
   "probes.h":"Las pruebas",
   "probes.intro":"<p>Todas las pruebas de la batería, y todas las que la hoja de ruta espera. Una prueba integrada está en el repositorio y supera la compuerta de aceptación frente a los modelos de referencia. Una prueba que se busca tiene nombre, nadie la ha reclamado, y es tuya si la tomas.</p>",
@@ -1236,6 +1241,7 @@ es: {
 <tr><td class="mono">mass/response-nonnegativity</td><td>masa</td><td>Una tormenta añadida: desde ese día la escorrentía nunca puede ser menor que sin ella.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/antecedent-monotonicity</td><td>masa</td><td>La misma tormenta tras un mes seco y tras uno húmedo: más escorrentía en el húmedo, y no más que el agua extra.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/phase-counterfactual</td><td>masa</td><td>La misma agua como lluvia en vez de nieve: cambia el momento, no los volúmenes integrados.</td><td><span class="tag merged">integrada</span></td></tr>
+<tr><td class="mono">mass/snow-cooling-response</td><td>masa</td><td>La misma precipitación con inviernos más fríos: ¿se retrasa la escorrentía y crece y dura la nieve?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/time-origin-invariance</td><td>masa</td><td>El mismo clima fechado desde otro año no debe cambiar nada.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/precipitation-counterfactual</td><td>masa</td><td>La misma semilla más húmeda y más seca: el agua añadida o retirada debe repartirse, y la escorrentía debe crecer con la lluvia.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/human-abstraction</td><td>masa</td><td>Una extracción neta de riego prescrita debe salir del balance: el mismo clima con y sin ella, y la diferencia debe dar cuenta exactamente del volumen extraído.</td><td><span class="tag merged">integrada</span></td></tr>
@@ -1385,6 +1391,7 @@ zh: {
   "infra.probe.conductance":"导度响应",
   "infra.probe.interception":"截留",
   "infra.probe.soilcap":"土壤容量",
+  "infra.probe.snowcooling":"积雪降温",
   "infra.probe.network":"河网闭合",
   "infra.probe.datum":"垂向基准",
   "infra.probe.gwexchange":"地下水交换",
@@ -1492,7 +1499,7 @@ zh: {
 <tr><td class="mono">mizuroute</td><td>提交模型</td><td>mizuRoute v3.1.1，ESCOMP 的独立河道汇流模型，使用扩散波方案。</td><td>1 / 1</td><td><span class="tag merged">通过</span></td></tr>
 <tr><td class="mono">flex_lumped</td><td>物理模型</td><td>来自 chrimerss/HydrologicModels 的集总 FLEX/HBV：截留、beta 分配的土壤、快慢水库与基于几何的滞时。</td><td>27 / 27</td><td><span class="tag merged">通过</span></td></tr>
 <tr><td class="mono">flex_topo</td><td>物理模型</td><td>FLEX-Topo：台地、坡地与湿地单元按 Wark 流域的真实面积比共享一个地下水库。</td><td>26 / 26</td><td><span class="tag merged">通过</span></td></tr>
-<tr><td class="mono">sacsma_snow17</td><td>物理模型</td><td>美国国家气象局业务用 SAC-SMA + Snow-17 + 伽马单位线，由遗留 Fortran 移植并与之比对。</td><td>25 / 25</td><td><span class="tag merged">通过</span></td></tr>
+<tr><td class="mono">sacsma_snow17</td><td>物理模型</td><td>美国国家气象局业务用 SAC-SMA + Snow-17 + 伽马单位线，由遗留 Fortran 移植并与之比对。</td><td>26 / 26</td><td><span class="tag merged">通过</span></td></tr>
 `,
   "probes.h":"检验项一览",
   "probes.intro":"<p>套件中的每一项检验，以及路线图正在等待的每一项。已合并的检验项已在仓库中，并在参照模型上通过验收闸门。征集中的检验项已有名字、尚无人认领，欢迎认领。</p>",
@@ -1514,6 +1521,7 @@ zh: {
 <tr><td class="mono">mass/response-nonnegativity</td><td>质量</td><td>加入一场暴雨：自那天起，径流在任何一天都不得低于未加雨的情形。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/antecedent-monotonicity</td><td>质量</td><td>同一场暴雨，分别落在干月与湿月之后：湿的流域径流更多，且不超过多出的水量。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/phase-counterfactual</td><td>质量</td><td>同样的水以雨而非雪的形式落下：时间会变，积分体积不变。</td><td><span class="tag merged">已合并</span></td></tr>
+<tr><td class="mono">mass/snow-cooling-response</td><td>质量</td><td>同样的降水，冬季更冷：径流是否推迟，积雪是否增加并持续更久？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/time-origin-invariance</td><td>质量</td><td>同样的天气换个年份，结果不得改变。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/precipitation-counterfactual</td><td>质量</td><td>同一种子加雨与减雨：增减的水必须被分配，径流须随雨量上升。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/human-abstraction</td><td>质量</td><td>处方的灌溉净取水必须离开水量收支：同样的天气分别在有、无取水的情况下运行，两次运行之差必须恰好等于取水量。</td><td><span class="tag merged">已合并</span></td></tr>

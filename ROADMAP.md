@@ -184,6 +184,17 @@ store under `mrso` without adding catchment storage, or substitute external
 
 Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
 
+### `mass/snow-cooling-response` &middot; **merged**
+The same precipitation under winters 1, 2 and 4 degrees colder: more of it is
+held as snow and released later, so averaged over the water years the runoff
+must move later and the winter runoff fall, and a reported snowpack may not shrink or melt out
+earlier along the ladder.
+*Discriminates:* models whose snow, or whose runoff seasonality, comes from
+the calendar or from climatology rather than from the air; they pass
+phase-counterfactual by doing nothing.
+
+Contributed by Valmik Nahata.
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the

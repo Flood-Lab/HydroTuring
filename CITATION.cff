@@ -109,6 +109,10 @@ authors:
   - given-names: Xiao
     family-names: Cui
     affiliation: University of Science and Technology of China (USTC), Hefei, China
+  - given-names: Valmik
+    family-names: Nahata
+    affiliation: University of California San Diego
+    orcid: "https://orcid.org/0000-0003-2162-7286"
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0

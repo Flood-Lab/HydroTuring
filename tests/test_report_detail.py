@@ -53,6 +53,7 @@ HEADLINES = {
     "mass/aquifer-conductance-response": ("aquifer_conductance_response",),
     "mass/human-abstraction": ("human_abstraction",),
     "mass/interception-response": ("interception_response",),
+    "mass/snow-cooling-response": ("cooling_response",),
     "mass/multi-decadal-drift": ("state_bounds", "total_storage_drift"),
     "mass/phase-counterfactual": ("phase_invariance",),
     "mass/precipitation-counterfactual": ("counterfactual_response", "monotone_response"),
