@@ -61,6 +61,7 @@ HEADLINES = {
     "mass/routing-network-closure": ("routing_input_fidelity", "routing_reach_closure",
         "routing_junction_closure",  "routing_recession_bound","routing_state_bounds",),
     "mass/runoff-bounds": ("runoff_bounds",),
+    "mass/soil-capacity-response": ("soil_capacity_response",),
     "mass/steady-state": ("steady_state",),
     "mass/spinup-cycle-invariance": ("spinup_cycle_invariance",),
     "mass/time-origin-invariance": ("invariance",),

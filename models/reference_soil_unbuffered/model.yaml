@@ -1,0 +1,23 @@
+name: reference_soil_unbuffered
+version: "1.0.0"
+description: >
+  Synthetic negative control for mass/soil-capacity-response. Conserves water
+  exactly on every step, keeps all states within bounds, respects PET, lowers
+  cumulative runoff and raises cumulative evaporation by more than 40% of the
+  capacity change — yet accomplishes that shift purely by evaporating more
+  throughfall on wet days above a fixed 80 mm soil bucket instead of buffering
+  water in mrso into the rainless summer drydowns. Caught specifically by the
+  drydown_carryover check.
+authors: ["Junwei He"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy, channel]
+needs_forcing: [pr, tas, pet]
+needs_static: [soil_capacity_mm, canopy_capacity_mm]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
