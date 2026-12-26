@@ -125,29 +125,52 @@ inflow through a reach, so all four are N/A (INCOMPATIBLE). Adding a reach to on
 of them would invent the process rather than expose it.
 
 The exception asks for a submitted physical model that has the process and
-passes. `wflow_sbm` is that evidence. Worst gate seed for each model:
+passes. `wflow_sbm` is that evidence. Each figure below is from the gate seed
+that comes closest to the limit, or goes furthest past it:
 
-| Model | Verdict | Flood volume out | Peak growth, short / long | Long over short peak |
+| Model | Verdict | Flood volume out | Peak growth, larger of the two reaches | Long over short peak |
 | --- | --- | ---: | ---: | ---: |
-| `wflow_sbm` 1.0.4-ht.6, kinematic wave | PASS | 100.0% | -15.8% / -52.4% | -36.6% |
-| `rvic` 1.1.1-ht.4, fixed impulse response | PASS | 100.0% | -5.7% / -10.0% | -4.2% |
-| `mizuroute` 3.1.1-ht.2, diffusive wave | FAIL, `flood_volume` | 109.6% | -14.1% / -33.1% | -18.9% |
+| `wflow_sbm` 1.0.4-ht.6, kinematic wave | PASS | 100.0% | -6.7% | -23.2% |
+| `rvic` 1.1.1-ht.4, fixed impulse response | PASS | 100.0% | -0.6% | -0.7% |
+| `mizuroute` 3.1.1-ht.2, diffusive wave | FAIL, `flood_volume` | 109.6% | -6.3% | -9.3% |
 
-None of the three dips.
+None of the three dips. The archived rows in `models/result.csv` quote other
+seeds for the criteria a model passes, because the harness reports the largest
+absolute value there, and these values are negative.
 
 ### What the `mizuroute` failure means
 
-More water leaves the long reach than entered it, by 1.8 to 9.6 percent on the
-five gate seeds. One seed, 837928260, exceeds the limit.
+The failure is for a 20 km reach given to mizuRoute as one segment, which is how
+`models/mizuroute/ht_adapter.py` writes it. More water then leaves the long reach
+during the scored window than entered it, by 1.8 to 9.6 percent on the five gate
+seeds. One seed, 837928260, exceeds the limit.
 
-The outflow is the same steady value before and after the flood, so this is not a
-late tail. The diffusive scheme in `dfw_route.f90` solves
-`dQ/dt + ck dQ/dx = dk d2Q/dx2` and recomputes `ck` from the discharge at every
-step, which does not conserve volume. A separate rewrite of that solver
-reproduces the surplus on all five seeds to within 0.0001. With `ck` held at its
-base-flow value the error is at most 0.14 percent, and with `dk` held as well it
-is zero. mizuRoute's Lagrangian kinematic scheme, on the same input, returns 99.1
-to 100.0 percent.
+**Segment length decides the verdict.** In the review of this probe
+([#269](https://github.com/Flood-Lab/HydroTuring/pull/269)), Skyan1002 ran the
+same unmodified executable and changed only the number of equal segments:
+
+| 20 km reach | Volume out, 5 gate seeds | Volume out, 60 fresh seeds | Seeds over the limit |
+| --- | ---: | ---: | ---: |
+| 1 segment (the adapter) | 101.8 to 109.6% | 101.7 to 109.7% | 1 of 5, 21 of 60 |
+| 5 segments of 4 km | 100.1 to 100.9% | 100.0 to 100.8% | 0 of 5, 0 of 60 |
+
+**The verdict also depends on the seeds.** With 21 of 60 fresh seeds over the
+limit, an ordinary run on five fresh seeds would pass about one time in nine. The
+gate seeds are fixed, so the archived verdict does not move.
+
+**mizuRoute's own budget closes.** It updates the reach storage as inflow minus
+outflow, and the extra water comes out of that storage. What fails is that the
+reach does not return to its initial storage, although the discharge is the same
+steady value before and after the flood.
+
+The diffusive scheme in `dfw_route.f90` solves
+`dQ/dt + ck dQ/dx = dk d2Q/dx2` with one `ck` and one `dk` for the whole segment,
+recomputed from the discharge at every step. A separate rewrite of that solver
+reproduces the surplus on all five gate seeds to within 0.0001. With `ck` held at
+its base-flow value the error is at most 0.14 percent, and with `dk` held as well
+it is zero. So the surplus needs both a changing `ck` and a long segment. mizuRoute's
+Lagrangian kinematic scheme, on the same one-segment input, returns 99.1 to 100.0
+percent.
 
 This covers one idealised 20 km reach at an hourly step. It says nothing about
 mizuRoute on a real network.
