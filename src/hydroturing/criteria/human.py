@@ -36,6 +36,7 @@ from hydroturing.criteria.base import (
     make_window,
     reported_states,
 )
+from hydroturing.criteria.closure import term_depth
 from hydroturing.criteria.response import pick
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
@@ -53,8 +54,10 @@ def human_abstraction(
     floor_mm = float(params.get("floor_mm", 5.0))
     weather = list(params.get("weather", ["pr", "tas", "pet"]))
 
-    control = make_window(pick(runs, params, "control", "natural"), probe)
-    perturbed = make_window(pick(runs, params, "perturbed", "irrigated"), probe)
+    control_run = pick(runs, params, "control", "natural")
+    perturbed_run = pick(runs, params, "perturbed", "irrigated")
+    control = make_window(control_run, probe)
+    perturbed = make_window(perturbed_run, probe)
 
     if driver not in perturbed.forcing.columns:
         raise ValueError(
@@ -95,9 +98,11 @@ def human_abstraction(
     for var in terms:
         if var not in control.table.columns or var not in perturbed.table.columns:
             raise ValueError(f"human_abstraction needs '{var}' in the model result")
+        # A discharge term is spread over the catchment, as in `closure`.
+        role = f"human_abstraction term '{var}'"
         deltas[var] = float(
-            perturbed.volume(perturbed.table[var]).sum()
-            - control.volume(control.table[var]).sum()
+            term_depth(perturbed_run, perturbed, var, perturbed.table[var], role).sum()
+            - term_depth(control_run, control, var, control.table[var], role).sum()
         )
 
     states = reported_states(control, probe)
