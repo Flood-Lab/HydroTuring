@@ -1,0 +1,24 @@
+name: exphydro
+version: "0.1.0-b4d29bf"
+description: >
+  EXP-HYDRO, a lumped two-bucket (snow and soil) conceptual rainfall-runoff
+  model. Upstream equations unmodified; see README.md for the row convention.
+authors:
+  - "Sopan Patil and Marc Stieglitz (model)"
+  - "Xiaoyi Dong (proposal and submission)"
+reference: "https://doi.org/10.1002/hyp.9660"
+license: "MIT (upstream); adapter under this repository's licence"
+
+runner: docker
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+
+emits:
+  fluxes: [pr, evspsbl, mrro, snm]
+  states: [mrso, snw, canopy]
+
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
+window_days: full
