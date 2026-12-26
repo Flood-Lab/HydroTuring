@@ -75,6 +75,7 @@ HEADLINES = {
         "lag_time_bounds",
         "scaling_monotonicity",
     ),
+    "momentum/slope-roughness-monotonicity": ("slope_roughness_ordering", "slope_roughness_scaling"),
     "momentum/stage-discharge-monotonic": ("rating_monotonic", "rating_loop", "non_degenerate"),
     "momentum/uniform-flow-friction-consistency": ("uniform_flow_friction",),
     "momentum/wave-celerity-bounds": ("wave_celerity_bounds",),

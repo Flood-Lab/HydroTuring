@@ -142,8 +142,10 @@
 <text x="496" y="229" class="probe">subcritical</text>
 <circle cx="488" cy="239.5" r="2.4" fill="#63C193"/>
 <text x="496" y="243" class="probe">wave speed</text>
-<rect x="484" y="258" width="68" height="40" rx="5" fill="none" stroke="#2E444E" stroke-dasharray="3 3"/>
-<text x="518" y="282" class="note" text-anchor="middle">probes wanted</text>
+<circle cx="488" cy="253.5" r="2.4" fill="#63C193"/>
+<text x="496" y="257" class="probe">bed response</text>
+<rect x="484" y="272" width="68" height="40" rx="5" fill="none" stroke="#2E444E" stroke-dasharray="3 3"/>
+<text x="518" y="296" class="note" text-anchor="middle">probes wanted</text>
 <g transform="translate(0 136)">
 <text x="417" y="378" class="mono-small" text-anchor="middle">seed → case → run → one bit</text>
 <rect x="272" y="384" width="68" height="72" rx="6" fill="#111D22" stroke="#20313A"/>
