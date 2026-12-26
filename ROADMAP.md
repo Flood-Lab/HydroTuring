@@ -154,6 +154,16 @@ for exactly the abstracted volume (net of return flow).
 
 Contributed by Yuanhang Liu.
 
+### `mass/evaporative-demand-response` &middot; **merged**
+The same three-year weather with identical rain and temperature, potential
+evaporation at half and twice its value: higher demand must not lower
+evaporation or raise runoff, the paired water budget must account for the
+difference, and the evaporation response must exist.
+*Discriminates:* models that ignore `pet`, create water in the response, or
+move evaporation and runoff the wrong way.
+
+Contributed by Yuanhang Liu.
+
 ### `mass/interception-response` &middot; **merged**
 The same three-year weather with canopy capacity 2 mm and 10 mm: a larger
 canopy must not raise runoff or lower evaporation, the paired budget must

@@ -109,6 +109,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "sacsma_snow17",
     "reference_overflowing",
     "reference_thirsty",
+    "reference_demand_leak",
     "reference_stuck_router",
     "reference_leaky_router",
     "reference_shallow_rating",

@@ -21,6 +21,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     degeneracy,
     datum,
     equilibrium,
+    evaporative,
     event_water_closure,
     exchange,
     froude,
