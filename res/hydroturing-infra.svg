@@ -1,4 +1,4 @@
-<svg class="infra" width="800" height="634" viewBox="0 0 800 634" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
+<svg class="infra" width="800" height="646" viewBox="0 0 800 646" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
 <title id="infratitle">Flowchart: any AI hydrologic model enters through the /io contract, HydroTuring probes it against mass, energy and momentum, and a verdict with its reason comes out</title>
 <style>
 .infra text{font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; fill:#33474F}
@@ -19,7 +19,7 @@
 .infra .tag-na{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace; font-size:11px; font-weight:600; fill:#5B6E76}
 </style>
 <defs><marker id="infra-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0E6C78"/></marker></defs>
-<rect x="0.5" y="0.5" width="799" height="633" rx="10" fill="#FFFFFF" stroke="#D6E0E2"/>
+<rect x="0.5" y="0.5" width="799" height="645" rx="10" fill="#FFFFFF" stroke="#D6E0E2"/>
 <rect x="16" y="160" width="144" height="212" rx="8" fill="#FFFFFF" stroke="#B6C6C9"/>
 <text x="88" y="184" class="eyebrow" text-anchor="middle">ANY MODEL</text>
 <text x="88" y="208" class="title" text-anchor="middle">AI, hybrid or</text>
@@ -40,11 +40,11 @@
 <text x="211" y="254" class="mono-small" text-anchor="middle">static.json</text>
 <text x="211" y="284" class="note" text-anchor="middle">no network</text>
 <text x="211" y="297" class="note" text-anchor="middle">read-only inputs</text>
-<rect x="262" y="40" width="310" height="564" rx="10" fill="#FFFFFF" stroke="#0E6C78" stroke-width="1.5"/>
+<rect x="262" y="40" width="310" height="576" rx="10" fill="#FFFFFF" stroke="#0E6C78" stroke-width="1.5"/>
 <path d="M281 56 l6 -8 l6 8 a6 6 0 1 1 -12 0 z" fill="#0E6C78"/>
 <text x="296" y="67" class="brand">HydroTuring</text>
 <text x="417" y="86" class="note" text-anchor="middle">does it conserve what physics says it must?</text>
-<rect x="272" y="100" width="92" height="392" rx="6" fill="#EDF2F2"/>
+<rect x="272" y="100" width="92" height="404" rx="6" fill="#EDF2F2"/>
 <text x="318" y="121" class="pillar" text-anchor="middle">MASS</text>
 <text x="318" y="138" class="note" text-anchor="middle">water budget</text>
 <text x="318" y="151" class="note" text-anchor="middle">closes</text>
@@ -103,7 +103,9 @@
 <text x="296" y="473.00" class="probe">head bounds</text>
 <circle cx="288" cy="481.50" r="2.4" fill="#2C7A57"/>
 <text x="296" y="485.00" class="probe">interception</text>
-<rect x="372" y="100" width="92" height="392" rx="6" fill="#EDF2F2"/>
+<circle cx="288" cy="493.50" r="2.4" fill="#2C7A57"/>
+<text x="296" y="497.00" class="probe">soil capacity</text>
+<rect x="372" y="100" width="92" height="404" rx="6" fill="#EDF2F2"/>
 <text x="418" y="121" class="pillar" text-anchor="middle">ENERGY</text>
 <text x="418" y="138" class="note" text-anchor="middle">energy budget</text>
 <text x="418" y="151" class="note" text-anchor="middle">closes</text>
@@ -124,7 +126,7 @@
 <text x="396" y="257" class="probe">snowmelt</text>
 <rect x="384" y="272" width="68" height="40" rx="5" fill="none" stroke="#B6C6C9" stroke-dasharray="3 3"/>
 <text x="418" y="296" class="note" text-anchor="middle">probes wanted</text>
-<rect x="472" y="100" width="92" height="392" rx="6" fill="#EDF2F2"/>
+<rect x="472" y="100" width="92" height="404" rx="6" fill="#EDF2F2"/>
 <text x="518" y="121" class="pillar" text-anchor="middle">MOMENTUM</text>
 <text x="518" y="138" class="note" text-anchor="middle">routing conserves</text>
 <text x="518" y="151" class="note" text-anchor="middle">momentum</text>
@@ -144,7 +146,7 @@
 <text x="496" y="257" class="probe">flood peak</text>
 <rect x="484" y="272" width="68" height="40" rx="5" fill="none" stroke="#B6C6C9" stroke-dasharray="3 3"/>
 <text x="518" y="296" class="note" text-anchor="middle">probes wanted</text>
-<g transform="translate(0 124)">
+<g transform="translate(0 136)">
 <text x="417" y="378" class="mono-small" text-anchor="middle">seed → case → run → one bit</text>
 <rect x="272" y="384" width="68" height="72" rx="6" fill="#FFFFFF" stroke="#D6E0E2"/>
 <text x="306" y="407" class="step" text-anchor="middle">seeded</text>
