@@ -249,6 +249,7 @@ def test_one_non_finite_value_fails(probe, cases, limits, variant, bad):
         ({"zero_stores": {"canopy": "none"}}, False),
         ({"notes": {"snw": "zero in this climate"}}, False),
         ({"notes": {"snw": "no snowfall in this record"}}, False),
+        ({"notes": {"snw": "no snow pack remains after spring"}}, False),
         ({"notes": "a free-text note about no snow"}, False),
     ],
 )
@@ -262,8 +263,7 @@ def test_only_a_declaration_exempts(probe, cases, limits, meta, exempt):
 
 def test_declared_snow_free_model_is_not_applicable(probe):
     outcome = run_probe(registry.find_model("flex_lumped"), probe, gate_seeds(probe.id, 1))
-    assert outcome.verdict not in (PASS, FAIL)
-    assert "no snow store" in str(outcome.__dict__)
+    assert outcome.verdict == "N/A" and outcome.reason == "INCOMPATIBLE"
 
 
 # A case that does not ask the question must raise, not score

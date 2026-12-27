@@ -99,7 +99,13 @@ draining 0.2% and 1% a day.
   range can honestly melt a little. A model that leaks only between -8 and 0 C
   therefore passes.
 - **It does not ask what melts the pack.** A model that stores by the air and
-  then melts from 1 April at a fixed rate, whatever the air, passes.
+  then melts from 1 April at a fixed rate, whatever the air, passes. So does one
+  that delays every fall in frost by a fixed 70 days, because the spell never
+  ends more than 68 days after the first added fall.
+- **It counts any change in the runoff, not the added water itself.** Deeper snow
+  can insulate the soil and change how water already in it drains. A model that
+  moves its winter runoff by more than 5% of the added depth that way fails
+  *held* without releasing any snow.
 - **It needs a basin that answers rain within the spell.** The limits allow a
   slow one, not any: with all its liquid water through one linear store, an
   honest degree-day pack passes at 0.6% a day and fails *warm-state* at 0.3%, on every seed.
@@ -134,8 +140,8 @@ snow is driven by the air.
 Of the packaged models that run in containers, eleven pass on the gate seeds and
 on ten other seeds each: `cwatm`, `hbvec_raven`, `hype`, `lisflood`, `mhm`,
 `noahmp`, `prms`, `shud`, `summa`, `vic` and `wflow_sbm`. `google_flood_forecast`
-fails *held*, by a small margin: 7.9% of the added water is in the river before
-the frost ends on the gate seeds, and on the ten others between 4.1% and 7.3%,
+fails *held*, by a small margin: before the frost ends its runoff moves by 7.9%
+of the added water on the gate seeds, and on the ten others by 4.1% to 7.3%,
 with six of the ten over the limit. One of the six also releases too little,
 15.8%.
 

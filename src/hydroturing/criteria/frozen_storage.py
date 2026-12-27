@@ -3,9 +3,10 @@
 A model that reports runoff alone has no snowpack to audit, so the pack's own
 budget cannot be asked of it. What can be asked is what happens to a known
 extra depth of precipitation. Add it under sustained freezing and the river may
-not notice; once the frost is over the river must; add the same depth to the same
-days in mild air and the river must notice before the spell is out. All three are shares of the
-prescribed added depth, so no denominator can approach zero.
+not notice; once the frost is over the river must; add the same depth to the
+same days in mild air and the river must notice before the spell is out. All
+three are shares of the prescribed added depth, so no denominator can approach
+zero.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 _ATOL = 1e-9
-_NO_SNOW_NOTE = re.compile(r"\bno snow (module|store|pack)\b", re.IGNORECASE)
+_NO_SNOW_NOTE = re.compile(r"\bno snow (module|store)\b", re.IGNORECASE)
 
 
 def _declares_no_snow(run: RunResult) -> bool:
@@ -118,7 +119,7 @@ def frozen_pulse(
     first, stop = int(rows[0]), int(spell[-1]) + 1
     if not (spell[0] <= first and rows[-1] < stop < len(extra)):
         raise ValueError("the added precipitation must fall inside the spell, and the record must go on after it")
-    if cold_air[first:stop].max() >= freezing or mild_air[first:stop].min() <= freezing:
+    if cold_air[spell[0]:stop].max() >= freezing or mild_air[spell[0]:stop].min() <= freezing:
         raise ValueError("the cold spell must stay below freezing and the mild one above it")
 
     if any(_declares_no_snow(runs[n]) for n in windows):

@@ -38,9 +38,14 @@ case:
   variants: [cold, cold_added, mild, mild_added]
 
 criteria:
-  # Where the limits come from is in the README.
-  # min_mild_response has to stay above max_leak: a model that never reads the
-  # air answers both pairs alike, and so cannot meet both.
+  # Every share is of the 150 mm the case adds, so the denominator is prescribed
+  # and cannot approach zero.
+  # max_leak: the suite's engineering tolerance; the leaking control sits at 0.10.
+  # min_release: below the 0.276 of a pack that loses snow to the air.
+  # min_mild_response: below the 0.132 of an honest pack above a slow store, and
+  # above max_leak, because a model that never reads the air answers both pairs
+  # alike and so cannot meet both.
+  # The seeds behind these numbers are in the README.
   - frozen_pulse:
       cold: [cold, cold_added]
       mild: [mild, mild_added]
