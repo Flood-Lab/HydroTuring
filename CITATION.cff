@@ -113,6 +113,10 @@ authors:
     family-names: Nahata
     affiliation: University of California San Diego
     orcid: "https://orcid.org/0000-0003-2162-7286"
+  - given-names: Yao
+    family-names: Zhao
+    affiliation: State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China
+    orcid: "https://orcid.org/0009-0006-2733-7553"
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0
