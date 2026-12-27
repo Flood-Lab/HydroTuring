@@ -88,7 +88,7 @@ the narrow ranges above.
 | Model | Seeds | Scaling error |
 | --- | ---: | ---: |
 | `reference_saint_venant` | 12 | at most 0.003 |
-| `reference_clamped_geometry` | 30 | at least 0.108 |
+| `reference_clamped_geometry` | 30 | at least 0.107 |
 | `reference_fixed_depth_celerity` | 30 | at least 0.174 |
 | `reference_fixed_celerity` | 30 | at least 0.336 |
 | `reference_inverted_friction` | 30 | at least 0.782 |
