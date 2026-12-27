@@ -174,6 +174,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_channel_park",
     "reference_soil_relabel",
     "reference_soil_gwex_import",
+    "reference_annual_budyko",
 }
 
 
