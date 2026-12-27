@@ -77,9 +77,9 @@ The deficit starts at 0 (a full soil), the routing vectors empty. Solver setting
 
 ## Evaluation
 
-Gate seeds, all 43 probes, as packaged: **2 PASS, 21 FAIL, 20 N/A** (18 INCOMPLETE, 2
+Gate seeds, all 45 probes, as packaged: **2 PASS, 21 FAIL, 22 N/A** (20 INCOMPLETE, 2
 INCOMPATIBLE). The default window applies. The same suite with only the routing changed (quick flow
-at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FAIL, 20 N/A**.
+at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FAIL, 22 N/A**.
 
 | Probe | As packaged | Routing changed | Mechanism |
 | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FA
 | `mass/warming-response` | FAIL `non_degenerate` | PASS | routing |
 | `momentum/routing-conservation` | FAIL `routing_conservation`, `non_degenerate` | FAIL `routing_conservation` | slow flow held as `channel` |
 
-N/A in both: 18 INCOMPLETE (outputs the model does not have, such as `gwex`, `snm`, `dis`, `stage`
+N/A in both: 20 INCOMPLETE (outputs the model does not have, such as `gwex`, `snm`, `dis`, `stage`
 and the groundwater-exchange components) and 2 INCOMPATIBLE (`mass/interception-response` and
 `momentum/routing-lag-consistency`, which need static inputs the model does not consume).
 
@@ -215,7 +215,7 @@ The model never reads `abstr`, so all 380 mm of the prescribed withdrawal is mis
   wilting point and flow threshold at the soil capacity decide how far the deficit runs past it.
 - Several verdicts depend on `lp` being set to the soil capacity. With the routing changed and `lp`
   at half the capacity, `antecedent-monotonicity`, `dry-down`, `precipitation-counterfactual` and
-  `soil-capacity-response` pass and `energy/pet-consistency` fails: 16 PASS, 7 FAIL, 20 N/A.
+  `soil-capacity-response` pass and `energy/pet-consistency` fails: 16 PASS, 7 FAIL, 22 N/A.
   `state_bounds` still fails on four probes, with `mrso` down to -22 mm instead of -310 mm.
 - `marrmot_water_balance_mm` in `run.json` is MARRMoT's `check_waterbalance`, which sums rain rates
   without `delta_t`, so it is a balance in mm only at a daily step and is left out otherwise.
