@@ -27,10 +27,11 @@ reimplemented.
 | `mrro` | `Q` = `Qt` | the flow after both unit hydrographs and the pure delay, mm/day |
 | `mrso` | `soil_capacity_mm - S1` | `S1` is a moisture deficit (`StoreSigns = -1`): 0 when the soil is full, unbounded as it dries. The contract asks for absolute storage, so the deficit is measured against the case's soil capacity |
 | `channel` | content of the three still-to-flow vectors | effective rainfall that has left the soil store but not yet the outlet. Rebuilt each step from MARRMoT's fluxes and unit hydrographs, and checked against the vectors the model holds at the end (see `mass/resolution-invariance` below) |
-| `snw`, `canopy`, `gw` | none | identically zero, named under `zero_stores` in `run.json`: the model has no snow, interception or groundwater store |
+| `snw`, `canopy` | none | identically zero, named under `zero_stores` in `run.json`: the model has no snow or interception store |
 
-Not reported: `dis` (a runoff depth, not a routed discharge), `gwex`, `abstr` (no withdrawal
-process). These are named under `not_reported` in `run.json`.
+Not reported: `gw` (no groundwater store; slow flow is a unit hydrograph) and `dis` (a runoff
+depth, not a routed discharge), both named under `not_reported` in `run.json`, and `gwex` and
+`abstr`, which the model has no process for.
 
 ## Water balance
 
@@ -79,8 +80,6 @@ The deficit starts at 0 (a full soil), the routing vectors empty. Solver setting
 Gate seeds, all 42 probes, as packaged: **1 PASS, 21 FAIL, 20 N/A** (18 INCOMPLETE, 2
 INCOMPATIBLE). The default window applies. The same suite with only the routing changed (quick flow
 at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 10 FAIL, 20 N/A**.
-`mass/soil-capacity-response` was not run with the routing changed. It fails on `mrso`, which the
-routing does not touch.
 
 | Probe | As packaged | Routing changed | Mechanism |
 | --- | --- | --- | --- |
@@ -112,7 +111,8 @@ and the groundwater-exchange components) and 2 INCOMPATIBLE (`mass/interception-
 `momentum/routing-lag-consistency`, which need static inputs the model does not consume).
 
 Every mechanism below was checked on the harness's own cases, against MARRMoT's fluxes or the
-model's stores. None is the adapter's.
+model's stores. The flux functions are MARRMoT's. The parameter values are this package's, and
+some verdicts depend on them (see Caveats).
 
 ### Routing: `non_degenerate` on 17 probes
 
@@ -212,6 +212,10 @@ The model never reads `abstr`, so all 380 mm of the prescribed withdrawal is mis
 - Mid-range parameters are not a calibration. The routing in particular is not a typical IHACRES
   routing at the midpoints, and the comparison above shows it decides 11 of the 21 failures. The
   wilting point and flow threshold at the soil capacity decide how far the deficit runs past it.
+- Several verdicts depend on `lp` being set to the soil capacity. With the routing changed and `lp`
+  at half the capacity, `antecedent-monotonicity`, `dry-down`, `precipitation-counterfactual` and
+  `soil-capacity-response` pass and `energy/pet-consistency` fails: 15 PASS, 7 FAIL, 20 N/A.
+  `state_bounds` still fails on four probes, with `mrso` down to -22 mm instead of -310 mm.
 - `marrmot_water_balance_mm` in `run.json` is MARRMoT's `check_waterbalance`, which sums rain rates
   without `delta_t`, so it is a balance in mm only at a daily step and is left out otherwise.
 - The closure family flags `suspicious_exact`: the budget closes to about 1e-12 mm per step because
