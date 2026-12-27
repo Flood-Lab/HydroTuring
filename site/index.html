@@ -305,7 +305,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
     <div data-i18n-html="how.intro"></div>
 
     <figure class="infra-figure">
-      <svg class="infra" viewBox="0 0 800 646" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
+      <svg class="infra" viewBox="0 0 800 658" role="img" aria-labelledby="infratitle" xmlns="http://www.w3.org/2000/svg">
       <title id="infratitle" data-i18n="infra.alt">Flowchart: any AI hydrologic model enters through the /io contract, HydroTuring probes it against mass, energy and momentum, and a verdict with its reason comes out</title>
       <style>
         .infra text{font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; fill:var(--ink-2)}
@@ -346,74 +346,76 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="211" y="254" class="mono-small" text-anchor="middle">static.json</text>
       <text x="211" y="284" class="note" data-i18n="infra.io.note1" text-anchor="middle">no network</text>
       <text x="211" y="297" class="note" data-i18n="infra.io.note2" text-anchor="middle">read-only inputs</text>
-      <rect x="262" y="40" width="310" height="576" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+      <rect x="262" y="40" width="310" height="588" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
       <path d="M281 56 l6 -8 l6 8 a6 6 0 1 1 -12 0 z" fill="var(--accent)"/>
       <text x="296" y="67" class="brand">HydroTuring</text>
       <text x="417" y="86" class="note" data-i18n="infra.ht.sub" text-anchor="middle">does it conserve what physics says it must?</text>
-      <rect x="272" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
+      <rect x="272" y="100" width="92" height="416" rx="6" fill="var(--surface-2)"/>
       <text x="318" y="121" class="pillar" data-i18n="infra.mass" text-anchor="middle">MASS</text>
       <text x="318" y="138" class="note" data-i18n="infra.mass.s1" text-anchor="middle">water budget</text>
       <text x="318" y="151" class="note" data-i18n="infra.mass.s2" text-anchor="middle">closes</text>
       <line x1="284" y1="160" x2="352" y2="160" stroke="var(--line)"/>
       <circle cx="288" cy="169.50" r="2.4" fill="var(--pass)"/>
       <text x="296" y="173.00" class="probe" data-i18n="infra.probe.closure">closure</text>
-      <circle cx="288" cy="181.06" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="184.56" class="probe" data-i18n="infra.probe.ungauged">ungauged</text>
-      <circle cx="288" cy="192.61" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="196.11" class="probe" data-i18n="infra.probe.eventclosure">event budget</text>
-      <circle cx="288" cy="204.17" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="207.67" class="probe" data-i18n="infra.probe.resolution">resolution</text>
-      <circle cx="288" cy="215.72" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="219.22" class="probe" data-i18n="infra.probe.warming">warming</text>
-      <circle cx="288" cy="227.28" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="230.78" class="probe" data-i18n="infra.probe.causality">causality</text>
-      <circle cx="288" cy="238.83" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="242.33" class="probe" data-i18n="infra.probe.drydown">dry-down</text>
-      <circle cx="288" cy="250.39" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="253.89" class="probe" data-i18n="infra.probe.steady">steady state</text>
-      <circle cx="288" cy="261.94" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="265.44" class="probe" data-i18n="infra.probe.spinup">spin-up cycle</text>
-      <circle cx="288" cy="273.50" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="277.00" class="probe" data-i18n="infra.probe.drift">drift</text>
-      <circle cx="288" cy="285.06" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="288.56" class="probe" data-i18n="infra.probe.extreme">extreme rain</text>
-      <circle cx="288" cy="296.61" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="300.11" class="probe" data-i18n="infra.probe.runoffbounds">bounds</text>
-      <circle cx="288" cy="308.17" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="311.67" class="probe" data-i18n="infra.probe.area">area</text>
-      <circle cx="288" cy="319.72" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="323.22" class="probe" data-i18n="infra.probe.nonneg">nonnegative</text>
-      <circle cx="288" cy="331.28" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="334.78" class="probe" data-i18n="infra.probe.antecedent">antecedent</text>
-      <circle cx="288" cy="342.83" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="346.33" class="probe" data-i18n="infra.probe.phase">phase</text>
-      <circle cx="288" cy="354.39" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="357.89" class="probe" data-i18n="infra.probe.timeorigin">time origin</text>
-      <circle cx="288" cy="365.94" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="369.44" class="probe" data-i18n="infra.probe.rainladder">rain ±20%</text>
-      <circle cx="288" cy="377.50" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="381.00" class="probe" data-i18n="infra.probe.abstraction">withdrawal</text>
-      <circle cx="288" cy="389.06" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="392.56" class="probe" data-i18n="infra.probe.snowpack">snowpack</text>
-      <circle cx="288" cy="400.61" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="404.11" class="probe" data-i18n="infra.probe.gwexchange">gw exchange</text>
-      <circle cx="288" cy="412.17" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="415.67" class="probe" data-i18n="infra.probe.exchange">exchange</text>
-      <circle cx="288" cy="423.72" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="427.22" class="probe" data-i18n="infra.probe.datum">datum</text>
-      <circle cx="288" cy="435.28" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="438.78" class="probe" data-i18n="infra.probe.recharge">recharge</text>
-      <circle cx="288" cy="446.83" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="450.33" class="probe" data-i18n="infra.probe.network">network</text>
-      <circle cx="288" cy="458.39" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="461.89" class="probe" data-i18n="infra.probe.equilibrium">head bounds</text>
-      <circle cx="288" cy="469.94" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="473.44" class="probe" data-i18n="infra.probe.conductance">conductance</text>
-      <circle cx="288" cy="481.50" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="485.00" class="probe" data-i18n="infra.probe.interception">interception</text>
-      <circle cx="288" cy="493.50" r="2.4" fill="var(--pass)"/>
-      <text x="296" y="497.00" class="probe" data-i18n="infra.probe.soilcap">soil capacity</text>
-      <rect x="372" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
+      <circle cx="288" cy="181.09" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="184.59" class="probe" data-i18n="infra.probe.ungauged">ungauged</text>
+      <circle cx="288" cy="192.67" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="196.17" class="probe" data-i18n="infra.probe.eventclosure">event budget</text>
+      <circle cx="288" cy="204.26" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="207.76" class="probe" data-i18n="infra.probe.resolution">resolution</text>
+      <circle cx="288" cy="215.84" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="219.34" class="probe" data-i18n="infra.probe.warming">warming</text>
+      <circle cx="288" cy="227.43" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="230.93" class="probe" data-i18n="infra.probe.causality">causality</text>
+      <circle cx="288" cy="239.02" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="242.52" class="probe" data-i18n="infra.probe.drydown">dry-down</text>
+      <circle cx="288" cy="250.60" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="254.10" class="probe" data-i18n="infra.probe.steady">steady state</text>
+      <circle cx="288" cy="262.19" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="265.69" class="probe" data-i18n="infra.probe.spinup">spin-up cycle</text>
+      <circle cx="288" cy="273.78" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="277.28" class="probe" data-i18n="infra.probe.drift">drift</text>
+      <circle cx="288" cy="285.36" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="288.86" class="probe" data-i18n="infra.probe.extreme">extreme rain</text>
+      <circle cx="288" cy="296.95" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="300.45" class="probe" data-i18n="infra.probe.runoffbounds">bounds</text>
+      <circle cx="288" cy="308.53" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="312.03" class="probe" data-i18n="infra.probe.area">area</text>
+      <circle cx="288" cy="320.12" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="323.62" class="probe" data-i18n="infra.probe.nonneg">nonnegative</text>
+      <circle cx="288" cy="331.71" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="335.21" class="probe" data-i18n="infra.probe.antecedent">antecedent</text>
+      <circle cx="288" cy="343.29" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="346.79" class="probe" data-i18n="infra.probe.phase">phase</text>
+      <circle cx="288" cy="354.88" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="358.38" class="probe" data-i18n="infra.probe.timeorigin">time origin</text>
+      <circle cx="288" cy="366.47" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="369.97" class="probe" data-i18n="infra.probe.rainladder">rain ±20%</text>
+      <circle cx="288" cy="378.05" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="381.55" class="probe" data-i18n="infra.probe.abstraction">withdrawal</text>
+      <circle cx="288" cy="389.64" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="393.14" class="probe" data-i18n="infra.probe.snowpack">snowpack</text>
+      <circle cx="288" cy="401.22" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="404.72" class="probe" data-i18n="infra.probe.gwexchange">gw exchange</text>
+      <circle cx="288" cy="412.81" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="416.31" class="probe" data-i18n="infra.probe.exchange">exchange</text>
+      <circle cx="288" cy="424.40" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="427.90" class="probe" data-i18n="infra.probe.datum">datum</text>
+      <circle cx="288" cy="435.98" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="439.48" class="probe" data-i18n="infra.probe.recharge">recharge</text>
+      <circle cx="288" cy="447.57" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="451.07" class="probe" data-i18n="infra.probe.network">network</text>
+      <circle cx="288" cy="459.16" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="462.66" class="probe" data-i18n="infra.probe.equilibrium">head bounds</text>
+      <circle cx="288" cy="470.74" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="474.24" class="probe" data-i18n="infra.probe.conductance">conductance</text>
+      <circle cx="288" cy="482.33" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="485.83" class="probe" data-i18n="infra.probe.interception">interception</text>
+      <circle cx="288" cy="493.91" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="497.41" class="probe" data-i18n="infra.probe.soilcap">soil capacity</text>
+      <circle cx="288" cy="505.50" r="2.4" fill="var(--pass)"/>
+      <text x="296" y="509.00" class="probe" data-i18n="infra.probe.timing">rain timing</text>
+      <rect x="372" y="100" width="92" height="416" rx="6" fill="var(--surface-2)"/>
       <text x="418" y="121" class="pillar" data-i18n="infra.energy" text-anchor="middle">ENERGY</text>
       <text x="418" y="138" class="note" data-i18n="infra.energy.s1" text-anchor="middle">energy budget</text>
       <text x="418" y="151" class="note" data-i18n="infra.energy.s2" text-anchor="middle">closes</text>
@@ -434,7 +436,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="396" y="257" class="probe" data-i18n="infra.probe.snowmelt">snowmelt</text>
       <rect x="384" y="272" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
       <text x="418" y="296" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
-      <rect x="472" y="100" width="92" height="404" rx="6" fill="var(--surface-2)"/>
+      <rect x="472" y="100" width="92" height="416" rx="6" fill="var(--surface-2)"/>
       <text x="518" y="121" class="pillar" data-i18n="infra.momentum" text-anchor="middle">MOMENTUM</text>
       <text x="518" y="138" class="note" data-i18n="infra.momentum.s1" text-anchor="middle">routing conserves</text>
       <text x="518" y="151" class="note" data-i18n="infra.momentum.s2" text-anchor="middle">momentum</text>
@@ -452,7 +454,7 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="496" y="243" class="probe" data-i18n="infra.probe.celerity">wave speed</text>
       <rect x="484" y="258" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
       <text x="518" y="282" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
-      <g transform="translate(0 136)">
+      <g transform="translate(0 148)">
       <text x="417" y="378" class="mono-small" data-i18n="infra.flow" text-anchor="middle">seed → case → run → one bit</text>
       <rect x="272" y="384" width="68" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/>
       <text x="306" y="407" class="step" data-i18n="infra.s1a" text-anchor="middle">seeded</text>
@@ -722,40 +724,40 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 
 <!-- Written by scripts/site_standings.py from models/result.csv; do not edit by hand. -->
 <script type="application/json" id="ht-standings">
-{"probes":{"mass":29,"energy":7,"momentum":6},
+{"probes":{"mass":30,"energy":7,"momentum":6},
 "models":{
 "cfe":{"mass":[1,1],"energy":[0,0],"momentum":[0,0]},
-"cwatm":{"mass":[18,21],"energy":[0,1],"momentum":[1,1]},
-"dhbv2":{"mass":[13,19],"energy":[1,1],"momentum":[1,1]},
-"flex_lumped":{"mass":[21,21],"energy":[1,1],"momentum":[5,5]},
-"flex_topo":{"mass":[21,21],"energy":[1,1],"momentum":[4,4]},
-"google_flood_forecast":{"mass":[5,11],"energy":[0,0],"momentum":[0,0]},
-"gr4j":{"mass":[19,20],"energy":[1,1],"momentum":[1,1]},
-"hbvec_raven":{"mass":[18,22],"energy":[0,1],"momentum":[1,1]},
-"hymod":{"mass":[19,20],"energy":[1,1],"momentum":[1,1]},
-"hype":{"mass":[14,21],"energy":[1,1],"momentum":[1,2]},
-"lisflood":{"mass":[19,21],"energy":[1,1],"momentum":[1,1]},
-"mcp1":{"mass":[17,19],"energy":[1,1],"momentum":[0,0]},
-"mcp2":{"mass":[15,19],"energy":[0,1],"momentum":[0,0]},
-"mcp3":{"mass":[16,19],"energy":[1,1],"momentum":[0,1]},
-"mcp4":{"mass":[13,19],"energy":[1,1],"momentum":[0,0]},
-"mcp5":{"mass":[14,19],"energy":[0,1],"momentum":[0,0]},
-"mhm":{"mass":[20,21],"energy":[1,1],"momentum":[1,1]},
+"cwatm":{"mass":[19,22],"energy":[0,1],"momentum":[1,1]},
+"dhbv2":{"mass":[14,20],"energy":[1,1],"momentum":[1,1]},
+"flex_lumped":{"mass":[22,22],"energy":[1,1],"momentum":[5,5]},
+"flex_topo":{"mass":[22,22],"energy":[1,1],"momentum":[4,4]},
+"google_flood_forecast":{"mass":[5,12],"energy":[0,0],"momentum":[0,0]},
+"gr4j":{"mass":[20,21],"energy":[1,1],"momentum":[1,1]},
+"hbvec_raven":{"mass":[19,23],"energy":[0,1],"momentum":[1,1]},
+"hymod":{"mass":[20,21],"energy":[1,1],"momentum":[1,1]},
+"hype":{"mass":[15,22],"energy":[1,1],"momentum":[1,2]},
+"lisflood":{"mass":[20,22],"energy":[1,1],"momentum":[1,1]},
+"mcp1":{"mass":[18,20],"energy":[1,1],"momentum":[0,0]},
+"mcp2":{"mass":[16,20],"energy":[0,1],"momentum":[0,0]},
+"mcp3":{"mass":[17,20],"energy":[1,1],"momentum":[0,1]},
+"mcp4":{"mass":[14,20],"energy":[1,1],"momentum":[0,0]},
+"mcp5":{"mass":[15,20],"energy":[0,1],"momentum":[0,0]},
+"mhm":{"mass":[21,22],"energy":[1,1],"momentum":[1,1]},
 "mizuroute":{"mass":[0,0],"energy":[0,0],"momentum":[1,1]},
 "modflow6":{"mass":[5,5],"energy":[0,0],"momentum":[0,0]},
-"noahmp":{"mass":[16,22],"energy":[3,5],"momentum":[0,0]},
-"prms":{"mass":[20,22],"energy":[1,1],"momentum":[1,1]},
+"noahmp":{"mass":[17,23],"energy":[3,5],"momentum":[0,0]},
+"prms":{"mass":[21,23],"energy":[1,1],"momentum":[1,1]},
 "rvic":{"mass":[0,0],"energy":[0,0],"momentum":[0,1]},
-"sacsma_snow17":{"mass":[20,20],"energy":[1,1],"momentum":[4,4]},
-"shud":{"mass":[8,20],"energy":[0,1],"momentum":[1,2]},
-"simhyd":{"mass":[13,21],"energy":[0,1],"momentum":[0,0]},
-"summa":{"mass":[9,21],"energy":[1,3],"momentum":[1,1]},
-"tank":{"mass":[18,19],"energy":[1,1],"momentum":[0,0]},
-"topkapi":{"mass":[19,20],"energy":[1,1],"momentum":[1,1]},
-"topmodel":{"mass":[18,20],"energy":[1,1],"momentum":[1,2]},
-"vic":{"mass":[17,21],"energy":[1,4],"momentum":[0,0]},
-"wflow_sbm":{"mass":[17,22],"energy":[1,1],"momentum":[2,2]},
-"xaj":{"mass":[17,20],"energy":[1,1],"momentum":[1,1]}
+"sacsma_snow17":{"mass":[21,21],"energy":[1,1],"momentum":[4,4]},
+"shud":{"mass":[9,21],"energy":[0,1],"momentum":[1,2]},
+"simhyd":{"mass":[14,22],"energy":[0,1],"momentum":[0,0]},
+"summa":{"mass":[10,22],"energy":[1,3],"momentum":[1,1]},
+"tank":{"mass":[19,20],"energy":[1,1],"momentum":[0,0]},
+"topkapi":{"mass":[20,21],"energy":[1,1],"momentum":[1,1]},
+"topmodel":{"mass":[19,21],"energy":[1,1],"momentum":[1,2]},
+"vic":{"mass":[18,22],"energy":[1,4],"momentum":[0,0]},
+"wflow_sbm":{"mass":[18,23],"energy":[1,1],"momentum":[2,2]},
+"xaj":{"mass":[18,21],"energy":[1,1],"momentum":[1,1]}
 }}
 </script>
 <script>
@@ -829,6 +831,7 @@ en: {
   "infra.probe.conductance":"conductance",
   "infra.probe.interception":"interception",
   "infra.probe.soilcap":"soil capacity",
+  "infra.probe.timing":"rain timing",
   "infra.probe.network":"network",
   "infra.probe.datum":"datum shift",
   "infra.probe.gwexchange":"gw exchange",
@@ -905,38 +908,38 @@ en: {
   "chart.notpassed":"not passed",
   "chart.total":"Total",
   "chart.table":"Show the numbers",
-  "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>submitted</td><td>Google Flood Hub's mean-embedding forecast LSTM, through OpenHydroNet with the published weights. Discharge only.</td><td>5 / 11</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">dhbv2</td><td>submitted</td><td>δHBV 2.0, the MHPI differentiable HBV: networks write the parameters of a bucket model that reports its stores, its evaporation and, declared, its regional groundwater exchange.</td><td>15 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">wflow_sbm</td><td>submitted</td><td>Deltares' Wflow.jl SBM, adapted in Julia: a soil column with unsaturated and saturated stores, interception, snow and kinematic-wave routing, run on one representative cell at the resolution of Wflow's Moselle model.</td><td>20 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">summa</td><td>submitted</td><td>SUMMA 4.0.0, a land model solving the water and energy balances of canopy, snow, soil and aquifer with one implicit solver; one lumped HRU, with the radiation and humidity it needs mocked from the forcing.</td><td>11 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">cwatm</td><td>submitted</td><td>CWatM 1.11, IIASA's Community Water Model: a process-based global hydrological model run on one grid cell, reporting its snow, soil, canopy, groundwater and runoff-concentration stores.</td><td>19 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">lisflood</td><td>submitted</td><td>LISFLOOD 5.0.0, the EC JRC's distributed model behind EFAS and GloFAS, stepped through its own Python framework on one representative 5 km cell.</td><td>21 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+  "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>submitted</td><td>Google Flood Hub's mean-embedding forecast LSTM, through OpenHydroNet with the published weights. Discharge only.</td><td>5 / 12</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">dhbv2</td><td>submitted</td><td>δHBV 2.0, the MHPI differentiable HBV: networks write the parameters of a bucket model that reports its stores, its evaporation and, declared, its regional groundwater exchange.</td><td>16 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">wflow_sbm</td><td>submitted</td><td>Deltares' Wflow.jl SBM, adapted in Julia: a soil column with unsaturated and saturated stores, interception, snow and kinematic-wave routing, run on one representative cell at the resolution of Wflow's Moselle model.</td><td>21 / 26</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">summa</td><td>submitted</td><td>SUMMA 4.0.0, a land model solving the water and energy balances of canopy, snow, soil and aquifer with one implicit solver; one lumped HRU, with the radiation and humidity it needs mocked from the forcing.</td><td>12 / 26</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">cwatm</td><td>submitted</td><td>CWatM 1.11, IIASA's Community Water Model: a process-based global hydrological model run on one grid cell, reporting its snow, soil, canopy, groundwater and runoff-concentration stores.</td><td>20 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">lisflood</td><td>submitted</td><td>LISFLOOD 5.0.0, the EC JRC's distributed model behind EFAS and GloFAS, stepped through its own Python framework on one representative 5 km cell.</td><td>22 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">modflow6</td><td>submitted</td><td>MODFLOW 6.7.0, the USGS's modular groundwater model: a transient one-river-cell aquifer run through flopy, reporting signed exchange and groundwater storage from its own RIV and STO budget terms.</td><td>5 / 5</td><td><span class="tag merged">PASS</span></td></tr>
-<tr><td class="mono">hymod</td><td>submitted</td><td>HYMOD, a five-parameter conceptual model, from hydromodel v0.4.0: a probability-distributed soil store with three quick reservoirs and a slow one.</td><td>21 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">xaj</td><td>submitted</td><td>The Xin'anjiang model, a saturation-excess conceptual model used for flood forecasting in China, from hydromodel v0.4.0.</td><td>19 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">gr4j</td><td>submitted</td><td>GR4J, the four-parameter daily rainfall-runoff model, through INRAE's airGR 1.7.9.</td><td>21 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">topmodel</td><td>submitted</td><td>TOPMODEL, in Buytaert's R package: runoff from a topographic index and a root zone, with a delay function.</td><td>20 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">tank</td><td>submitted</td><td>The four-tank conceptual model of Sugawara and Funiyuki, from nzahasan/tank-model 3.0.0b3.</td><td>19 / 20</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">topkapi</td><td>submitted</td><td>TOPKAPI, kinematic waves integrated into soil, overland and channel reservoirs, from PyTOPKAPI v0.4.0.</td><td>21 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">hymod</td><td>submitted</td><td>HYMOD, a five-parameter conceptual model, from hydromodel v0.4.0: a probability-distributed soil store with three quick reservoirs and a slow one.</td><td>22 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">xaj</td><td>submitted</td><td>The Xin'anjiang model, a saturation-excess conceptual model used for flood forecasting in China, from hydromodel v0.4.0.</td><td>20 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">gr4j</td><td>submitted</td><td>GR4J, the four-parameter daily rainfall-runoff model, through INRAE's airGR 1.7.9.</td><td>22 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">topmodel</td><td>submitted</td><td>TOPMODEL, in Buytaert's R package: runoff from a topographic index and a root zone, with a delay function.</td><td>21 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">tank</td><td>submitted</td><td>The four-tank conceptual model of Sugawara and Funiyuki, from nzahasan/tank-model 3.0.0b3.</td><td>20 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">topkapi</td><td>submitted</td><td>TOPKAPI, kinematic waves integrated into soil, overland and channel reservoirs, from PyTOPKAPI v0.4.0.</td><td>22 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">cfe</td><td>submitted</td><td>CFE, the Conceptual Functional Equivalent of the National Water Model, from NOAA-OWP. Hourly, so most daily probes cannot feed it.</td><td>1 / 1</td><td><span class="tag merged">PASS</span></td></tr>
-<tr><td class="mono">simhyd</td><td>submitted</td><td>SIMHYD in MARRMoT v2.1.2's formulation, m_18_simhyd_7p_3s.</td><td>13 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mcp1</td><td>submitted</td><td>Mass-Conserving Perceptron with one node: one store and two gated outflows, trained on the Leaf River, published checkpoint.</td><td>18 / 20</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mcp2</td><td>submitted</td><td>Single-node Mass-Conserving Perceptron with state-dependent relaxation declared as gwex, published checkpoint.</td><td>15 / 20</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mcp3</td><td>submitted</td><td>Three-node MA_5 Mass-Conserving Perceptron, published checkpoint.</td><td>17 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mcp4</td><td>submitted</td><td>Five-node distributed-state Mass-Conserving Perceptron network, published checkpoint.</td><td>14 / 20</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mcp5</td><td>submitted</td><td>Three-node distributed-input Mass-Conserving Perceptron network, published checkpoint.</td><td>14 / 20</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">hbvec_raven</td><td>submitted</td><td>HBV-EC as emulated by Raven v4.12: Raven's Alouette2 tutorial model, with the case's area and capacities. Lake evaporation with no lake sets most of its failures.</td><td>19 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">hype</td><td>submitted</td><td>HYPE 5.36.0, the model SMHI runs operationally, as one subbasin.</td><td>16 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">prms</td><td>submitted</td><td>PRMS 6.0.0, the USGS Precipitation-Runoff Modeling System, as one HRU draining to one segment.</td><td>22 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">vic</td><td>submitted</td><td>VIC 5.1.0's classic driver. It refuses a daily row, so a daily row is held flat over 24 hourly solver steps.</td><td>18 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">mhm</td><td>submitted</td><td>mHM v5.13.4, the mesoscale Hydrologic Model, with its routing module mRM, on one cell.</td><td>22 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">shud</td><td>submitted</td><td>SHUD at upstream's master, commit 851fb8c, past a canopy fix no tag carries, on a minimal mesh. What remains is a double count in ET and solver noise.</td><td>9 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
-<tr><td class="mono">noahmp</td><td>submitted</td><td>Noah-MP v5.2.1, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's checks, so a daily row is held flat over 24 hourly solver steps.</td><td>19 / 27</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">simhyd</td><td>submitted</td><td>SIMHYD in MARRMoT v2.1.2's formulation, m_18_simhyd_7p_3s.</td><td>14 / 23</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mcp1</td><td>submitted</td><td>Mass-Conserving Perceptron with one node: one store and two gated outflows, trained on the Leaf River, published checkpoint.</td><td>19 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mcp2</td><td>submitted</td><td>Single-node Mass-Conserving Perceptron with state-dependent relaxation declared as gwex, published checkpoint.</td><td>16 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mcp3</td><td>submitted</td><td>Three-node MA_5 Mass-Conserving Perceptron, published checkpoint.</td><td>18 / 22</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mcp4</td><td>submitted</td><td>Five-node distributed-state Mass-Conserving Perceptron network, published checkpoint.</td><td>15 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mcp5</td><td>submitted</td><td>Three-node distributed-input Mass-Conserving Perceptron network, published checkpoint.</td><td>15 / 21</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">hbvec_raven</td><td>submitted</td><td>HBV-EC as emulated by Raven v4.12: Raven's Alouette2 tutorial model, with the case's area and capacities. Lake evaporation with no lake sets most of its failures.</td><td>20 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">hype</td><td>submitted</td><td>HYPE 5.36.0, the model SMHI runs operationally, as one subbasin.</td><td>17 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">prms</td><td>submitted</td><td>PRMS 6.0.0, the USGS Precipitation-Runoff Modeling System, as one HRU draining to one segment.</td><td>23 / 25</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">vic</td><td>submitted</td><td>VIC 5.1.0's classic driver. It refuses a daily row, so a daily row is held flat over 24 hourly solver steps.</td><td>19 / 26</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">mhm</td><td>submitted</td><td>mHM v5.13.4, the mesoscale Hydrologic Model, with its routing module mRM, on one cell.</td><td>23 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">shud</td><td>submitted</td><td>SHUD at upstream's master, commit 851fb8c, past a canopy fix no tag carries, on a minimal mesh. What remains is a double count in ET and solver noise.</td><td>10 / 24</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
+<tr><td class="mono">noahmp</td><td>submitted</td><td>Noah-MP v5.2.1, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's checks, so a daily row is held flat over 24 hourly solver steps.</td><td>20 / 28</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">rvic</td><td>submitted</td><td>RVIC 1.1.1, the Lohmann routing model: a fixed impulse response convolved with the inflow.</td><td>0 / 1</td><td><span class="tag violation">FAIL (VIOLATION)</span></td></tr>
 <tr><td class="mono">mizuroute</td><td>submitted</td><td>mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, on its diffusive-wave scheme.</td><td>1 / 1</td><td><span class="tag merged">PASS</span></td></tr>
-<tr><td class="mono">flex_lumped</td><td>physical</td><td>Lumped FLEX/HBV from chrimerss/HydrologicModels: interception, beta-partitioned soil, fast and slow reservoirs, a geometry-aware lag.</td><td>27 / 27</td><td><span class="tag merged">PASS</span></td></tr>
-<tr><td class="mono">flex_topo</td><td>physical</td><td>FLEX-Topo: plateau, hillslope and wetland units on the Wark catchment's real fractions, sharing one groundwater store.</td><td>26 / 26</td><td><span class="tag merged">PASS</span></td></tr>
-<tr><td class="mono">sacsma_snow17</td><td>physical</td><td>The NWS operational SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it.</td><td>25 / 25</td><td><span class="tag merged">PASS</span></td></tr>
+<tr><td class="mono">flex_lumped</td><td>physical</td><td>Lumped FLEX/HBV from chrimerss/HydrologicModels: interception, beta-partitioned soil, fast and slow reservoirs, a geometry-aware lag.</td><td>28 / 28</td><td><span class="tag merged">PASS</span></td></tr>
+<tr><td class="mono">flex_topo</td><td>physical</td><td>FLEX-Topo: plateau, hillslope and wetland units on the Wark catchment's real fractions, sharing one groundwater store.</td><td>27 / 27</td><td><span class="tag merged">PASS</span></td></tr>
+<tr><td class="mono">sacsma_snow17</td><td>physical</td><td>The NWS operational SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it.</td><td>26 / 26</td><td><span class="tag merged">PASS</span></td></tr>
 `,
   "probes.h":"The probes",
   "probes.intro":"<p>Every probe in the suite, and every one the roadmap is waiting for. A merged probe is in the repository and passes the acceptance gate against the reference models. A wanted probe is named, unclaimed, and yours to take.</p>",
@@ -948,6 +951,7 @@ en: {
   "probes.rows":`<tr><td class="mono">mass/catchment-closure</td><td>mass</td><td>Does the water budget close over ten generated years?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/resolution-invariance</td><td>mass</td><td>The same month at the minute, the hour and the day: do the volumes agree?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/warming-response</td><td>mass</td><td>Same rain, air 3 °C warmer and cooler: does runoff move the right way, both ways?</td><td><span class="tag merged">merged</span></td></tr>
+<tr><td class="mono">mass/rain-demand-timing</td><td>mass</td><td>The same rain in step with the season of demand, then half a year out of it: does the shifted rain run off more?</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/causality</td><td>mass</td><td>One storm added: nothing may change before it, something must after.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/dry-down</td><td>mass</td><td>Two years without rain: runoff can only fall, and only stored water can drain.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/steady-state</td><td>mass</td><td>Three years of the same day: everything settles and the budget balances.</td><td><span class="tag merged">merged</span></td></tr>
@@ -1107,6 +1111,7 @@ es: {
   "infra.probe.conductance":"conductancia",
   "infra.probe.interception":"intercepción",
   "infra.probe.soilcap":"cap. de suelo",
+  "infra.probe.timing":"momento de la lluvia",
   "infra.probe.network":"red fluvial",
   "infra.probe.datum":"datum vert.",
   "infra.probe.gwexchange":"interc. subt.",
@@ -1183,38 +1188,38 @@ es: {
   "chart.notpassed":"no superada",
   "chart.total":"Total",
   "chart.table":"Ver las cifras",
-  "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>enviado</td><td>El LSTM de pronóstico de Google Flood Hub, vía OpenHydroNet con los pesos publicados. Solo caudal.</td><td>5 / 11</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">dhbv2</td><td>enviado</td><td>δHBV 2.0, el HBV diferenciable de MHPI: redes que escriben los parámetros de un modelo de cubetas que reporta sus almacenes, su evaporación y, declarado, su intercambio regional de agua subterránea.</td><td>15 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">wflow_sbm</td><td>enviado</td><td>El SBM de Wflow.jl de Deltares, adaptado en Julia: una columna de suelo con almacenes no saturado y saturado, intercepción, nieve y tránsito por onda cinemática, en una celda representativa a la resolución del modelo del Mosela de Wflow.</td><td>20 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">summa</td><td>enviado</td><td>SUMMA 4.0.0, un modelo de superficie terrestre que resuelve los balances de agua y energía del dosel, la nieve, el suelo y el acuífero con un único esquema implícito; una HRU agregada, con la radiación y la humedad que necesita simuladas a partir del forzamiento.</td><td>11 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">cwatm</td><td>enviado</td><td>CWatM 1.11, el Community Water Model del IIASA: un modelo hidrológico global basado en procesos, ejecutado sobre una sola celda, que reporta sus almacenes de nieve, suelo, dosel, agua subterránea y concentración de escorrentía.</td><td>19 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">lisflood</td><td>enviado</td><td>LISFLOOD 5.0.0, el modelo distribuido del JRC de la Comisión Europea detrás de EFAS y GloFAS, avanzado paso a paso con su propio marco de Python en una celda representativa de 5 km.</td><td>21 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+  "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>enviado</td><td>El LSTM de pronóstico de Google Flood Hub, vía OpenHydroNet con los pesos publicados. Solo caudal.</td><td>5 / 12</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">dhbv2</td><td>enviado</td><td>δHBV 2.0, el HBV diferenciable de MHPI: redes que escriben los parámetros de un modelo de cubetas que reporta sus almacenes, su evaporación y, declarado, su intercambio regional de agua subterránea.</td><td>16 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">wflow_sbm</td><td>enviado</td><td>El SBM de Wflow.jl de Deltares, adaptado en Julia: una columna de suelo con almacenes no saturado y saturado, intercepción, nieve y tránsito por onda cinemática, en una celda representativa a la resolución del modelo del Mosela de Wflow.</td><td>21 / 26</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">summa</td><td>enviado</td><td>SUMMA 4.0.0, un modelo de superficie terrestre que resuelve los balances de agua y energía del dosel, la nieve, el suelo y el acuífero con un único esquema implícito; una HRU agregada, con la radiación y la humedad que necesita simuladas a partir del forzamiento.</td><td>12 / 26</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">cwatm</td><td>enviado</td><td>CWatM 1.11, el Community Water Model del IIASA: un modelo hidrológico global basado en procesos, ejecutado sobre una sola celda, que reporta sus almacenes de nieve, suelo, dosel, agua subterránea y concentración de escorrentía.</td><td>20 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">lisflood</td><td>enviado</td><td>LISFLOOD 5.0.0, el modelo distribuido del JRC de la Comisión Europea detrás de EFAS y GloFAS, avanzado paso a paso con su propio marco de Python en una celda representativa de 5 km.</td><td>22 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">modflow6</td><td>enviado</td><td>MODFLOW 6.7.0, el modelo modular de agua subterránea del USGS: un acuífero transitorio de una celda de río ejecutado con flopy, que reporta el intercambio señalado y el almacenamiento subterráneo a partir de sus propios términos de balance RIV y STO.</td><td>5 / 5</td><td><span class="tag merged">PASA</span></td></tr>
-<tr><td class="mono">hymod</td><td>enviado</td><td>HYMOD, un modelo conceptual de cinco parámetros, de hydromodel v0.4.0: un almacén de suelo con distribución de probabilidad, tres reservorios rápidos y uno lento.</td><td>21 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">xaj</td><td>enviado</td><td>El modelo Xin'anjiang, un modelo conceptual de exceso por saturación usado en el pronóstico de crecidas en China, de hydromodel v0.4.0.</td><td>19 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">gr4j</td><td>enviado</td><td>GR4J, el modelo diario de lluvia-escorrentía de cuatro parámetros, mediante airGR 1.7.9 del INRAE.</td><td>21 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">topmodel</td><td>enviado</td><td>TOPMODEL, en el paquete de R de Buytaert: escorrentía a partir de un índice topográfico y una zona radicular, con función de retardo.</td><td>20 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">tank</td><td>enviado</td><td>El modelo conceptual de cuatro tanques de Sugawara y Funiyuki, de nzahasan/tank-model 3.0.0b3.</td><td>19 / 20</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">topkapi</td><td>enviado</td><td>TOPKAPI, ondas cinemáticas integradas en reservorios de suelo, ladera y canal, de PyTOPKAPI v0.4.0.</td><td>21 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">hymod</td><td>enviado</td><td>HYMOD, un modelo conceptual de cinco parámetros, de hydromodel v0.4.0: un almacén de suelo con distribución de probabilidad, tres reservorios rápidos y uno lento.</td><td>22 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">xaj</td><td>enviado</td><td>El modelo Xin'anjiang, un modelo conceptual de exceso por saturación usado en el pronóstico de crecidas en China, de hydromodel v0.4.0.</td><td>20 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">gr4j</td><td>enviado</td><td>GR4J, el modelo diario de lluvia-escorrentía de cuatro parámetros, mediante airGR 1.7.9 del INRAE.</td><td>22 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">topmodel</td><td>enviado</td><td>TOPMODEL, en el paquete de R de Buytaert: escorrentía a partir de un índice topográfico y una zona radicular, con función de retardo.</td><td>21 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">tank</td><td>enviado</td><td>El modelo conceptual de cuatro tanques de Sugawara y Funiyuki, de nzahasan/tank-model 3.0.0b3.</td><td>20 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">topkapi</td><td>enviado</td><td>TOPKAPI, ondas cinemáticas integradas en reservorios de suelo, ladera y canal, de PyTOPKAPI v0.4.0.</td><td>22 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">cfe</td><td>enviado</td><td>CFE, el equivalente funcional conceptual del National Water Model, de NOAA-OWP. Horario, por lo que la mayoría de las sondas diarias no pueden alimentarlo.</td><td>1 / 1</td><td><span class="tag merged">PASA</span></td></tr>
-<tr><td class="mono">simhyd</td><td>enviado</td><td>SIMHYD en la formulación de MARRMoT v2.1.2, m_18_simhyd_7p_3s.</td><td>13 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mcp1</td><td>enviado</td><td>Perceptrón conservador de masa de un nodo: un almacén y dos salidas con compuerta, entrenado en el río Leaf, punto de control publicado.</td><td>18 / 20</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mcp2</td><td>enviado</td><td>Perceptrón conservador de masa de un nodo con relajación dependiente del estado, declarada como gwex, punto de control publicado.</td><td>15 / 20</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mcp3</td><td>enviado</td><td>Perceptrón conservador de masa MA_5 de tres nodos, punto de control publicado.</td><td>17 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mcp4</td><td>enviado</td><td>Red de perceptrones conservadores de masa de cinco nodos con estado distribuido, punto de control publicado.</td><td>14 / 20</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mcp5</td><td>enviado</td><td>Red de perceptrones conservadores de masa de tres nodos con entrada distribuida, punto de control publicado.</td><td>14 / 20</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">hbvec_raven</td><td>enviado</td><td>HBV-EC emulado en Raven v4.12: el modelo tutorial Alouette2 de Raven, con el área y las capacidades del caso. La evaporación de lago sin lago explica la mayoría de sus fallas.</td><td>19 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">hype</td><td>enviado</td><td>HYPE 5.36.0, el modelo que el SMHI opera, como una subcuenca.</td><td>16 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">prms</td><td>enviado</td><td>PRMS 6.0.0, el Precipitation-Runoff Modeling System del USGS, como una HRU que drena a un tramo.</td><td>22 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">vic</td><td>enviado</td><td>El controlador clásico de VIC 5.1.0. No admite una fila diaria, por lo que cada fila diaria se mantiene constante durante 24 pasos horarios del solucionador.</td><td>18 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">mhm</td><td>enviado</td><td>mHM v5.13.4, el mesoscale Hydrologic Model, con su módulo de tránsito mRM, en una celda.</td><td>22 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">shud</td><td>enviado</td><td>SHUD en la rama master del proyecto, commit 851fb8c, posterior a una corrección del dosel que ninguna etiqueta incluye, en una malla mínima. Lo que queda es un doble conteo en la evapotranspiración y ruido del solucionador.</td><td>9 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
-<tr><td class="mono">noahmp</td><td>enviado</td><td>Noah-MP v5.2.1, el esquema de superficie del National Water Model y WRF. Un paso de 86400 s detiene las comprobaciones del propio modelo, por lo que cada fila diaria se mantiene constante durante 24 pasos horarios del solucionador.</td><td>19 / 27</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">simhyd</td><td>enviado</td><td>SIMHYD en la formulación de MARRMoT v2.1.2, m_18_simhyd_7p_3s.</td><td>14 / 23</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mcp1</td><td>enviado</td><td>Perceptrón conservador de masa de un nodo: un almacén y dos salidas con compuerta, entrenado en el río Leaf, punto de control publicado.</td><td>19 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mcp2</td><td>enviado</td><td>Perceptrón conservador de masa de un nodo con relajación dependiente del estado, declarada como gwex, punto de control publicado.</td><td>16 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mcp3</td><td>enviado</td><td>Perceptrón conservador de masa MA_5 de tres nodos, punto de control publicado.</td><td>18 / 22</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mcp4</td><td>enviado</td><td>Red de perceptrones conservadores de masa de cinco nodos con estado distribuido, punto de control publicado.</td><td>15 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mcp5</td><td>enviado</td><td>Red de perceptrones conservadores de masa de tres nodos con entrada distribuida, punto de control publicado.</td><td>15 / 21</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">hbvec_raven</td><td>enviado</td><td>HBV-EC emulado en Raven v4.12: el modelo tutorial Alouette2 de Raven, con el área y las capacidades del caso. La evaporación de lago sin lago explica la mayoría de sus fallas.</td><td>20 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">hype</td><td>enviado</td><td>HYPE 5.36.0, el modelo que el SMHI opera, como una subcuenca.</td><td>17 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">prms</td><td>enviado</td><td>PRMS 6.0.0, el Precipitation-Runoff Modeling System del USGS, como una HRU que drena a un tramo.</td><td>23 / 25</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">vic</td><td>enviado</td><td>El controlador clásico de VIC 5.1.0. No admite una fila diaria, por lo que cada fila diaria se mantiene constante durante 24 pasos horarios del solucionador.</td><td>19 / 26</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">mhm</td><td>enviado</td><td>mHM v5.13.4, el mesoscale Hydrologic Model, con su módulo de tránsito mRM, en una celda.</td><td>23 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">shud</td><td>enviado</td><td>SHUD en la rama master del proyecto, commit 851fb8c, posterior a una corrección del dosel que ninguna etiqueta incluye, en una malla mínima. Lo que queda es un doble conteo en la evapotranspiración y ruido del solucionador.</td><td>10 / 24</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
+<tr><td class="mono">noahmp</td><td>enviado</td><td>Noah-MP v5.2.1, el esquema de superficie del National Water Model y WRF. Un paso de 86400 s detiene las comprobaciones del propio modelo, por lo que cada fila diaria se mantiene constante durante 24 pasos horarios del solucionador.</td><td>20 / 28</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">rvic</td><td>enviado</td><td>RVIC 1.1.1, el modelo de tránsito de Lohmann: una respuesta impulsiva fija convolucionada con el caudal de entrada.</td><td>0 / 1</td><td><span class="tag violation">FALLA (VIOLACIÓN)</span></td></tr>
 <tr><td class="mono">mizuroute</td><td>enviado</td><td>mizuRoute v3.1.1, el modelo independiente de tránsito fluvial de ESCOMP, con su esquema de onda difusiva.</td><td>1 / 1</td><td><span class="tag merged">PASA</span></td></tr>
-<tr><td class="mono">flex_lumped</td><td>físico</td><td>FLEX/HBV agregado de chrimerss/HydrologicModels: intercepción, suelo con partición beta, embalses rápido y lento, un retardo basado en la geometría.</td><td>27 / 27</td><td><span class="tag merged">PASA</span></td></tr>
-<tr><td class="mono">flex_topo</td><td>físico</td><td>FLEX-Topo: unidades de meseta, ladera y humedal con las fracciones reales de la cuenca Wark, un solo almacén subterráneo.</td><td>26 / 26</td><td><span class="tag merged">PASA</span></td></tr>
-<tr><td class="mono">sacsma_snow17</td><td>físico</td><td>El SAC-SMA operativo del NWS con Snow-17 y un hidrograma unitario gamma, portado del Fortran heredado y verificado contra él.</td><td>25 / 25</td><td><span class="tag merged">PASA</span></td></tr>
+<tr><td class="mono">flex_lumped</td><td>físico</td><td>FLEX/HBV agregado de chrimerss/HydrologicModels: intercepción, suelo con partición beta, embalses rápido y lento, un retardo basado en la geometría.</td><td>28 / 28</td><td><span class="tag merged">PASA</span></td></tr>
+<tr><td class="mono">flex_topo</td><td>físico</td><td>FLEX-Topo: unidades de meseta, ladera y humedal con las fracciones reales de la cuenca Wark, un solo almacén subterráneo.</td><td>27 / 27</td><td><span class="tag merged">PASA</span></td></tr>
+<tr><td class="mono">sacsma_snow17</td><td>físico</td><td>El SAC-SMA operativo del NWS con Snow-17 y un hidrograma unitario gamma, portado del Fortran heredado y verificado contra él.</td><td>26 / 26</td><td><span class="tag merged">PASA</span></td></tr>
 `,
   "probes.h":"Las pruebas",
   "probes.intro":"<p>Todas las pruebas de la batería, y todas las que la hoja de ruta espera. Una prueba integrada está en el repositorio y supera la compuerta de aceptación frente a los modelos de referencia. Una prueba que se busca tiene nombre, nadie la ha reclamado, y es tuya si la tomas.</p>",
@@ -1226,6 +1231,7 @@ es: {
   "probes.rows":`<tr><td class="mono">mass/catchment-closure</td><td>masa</td><td>¿Cierra el balance hídrico a lo largo de diez años generados?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/resolution-invariance</td><td>masa</td><td>El mismo mes al minuto, a la hora y al día: ¿coinciden los volúmenes?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/warming-response</td><td>masa</td><td>Misma lluvia, aire 3 °C más cálido y más frío: ¿se mueve la escorrentía en el sentido correcto, en ambas direcciones?</td><td><span class="tag merged">integrada</span></td></tr>
+<tr><td class="mono">mass/rain-demand-timing</td><td>masa</td><td>La misma lluvia en fase con la estación de mayor demanda y desplazada medio año: ¿escurre más la lluvia desplazada?</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/causality</td><td>masa</td><td>Una tormenta añadida: nada puede cambiar antes, algo debe cambiar después.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/dry-down</td><td>masa</td><td>Dos años sin lluvia: la escorrentía solo puede bajar, y solo puede drenar el agua almacenada.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/steady-state</td><td>masa</td><td>Tres años del mismo día: todo se asienta y el balance cuadra.</td><td><span class="tag merged">integrada</span></td></tr>
@@ -1385,6 +1391,7 @@ zh: {
   "infra.probe.conductance":"导度响应",
   "infra.probe.interception":"截留",
   "infra.probe.soilcap":"土壤容量",
+  "infra.probe.timing":"降雨时机",
   "infra.probe.network":"河网闭合",
   "infra.probe.datum":"垂向基准",
   "infra.probe.gwexchange":"地下水交换",
@@ -1461,38 +1468,38 @@ zh: {
   "chart.notpassed":"未通过",
   "chart.total":"合计",
   "chart.table":"查看数据",
-  "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>提交模型</td><td>Google Flood Hub 的均值嵌入预报 LSTM，经 OpenHydroNet 以公开权重运行。仅输出流量。</td><td>5 / 11</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">dhbv2</td><td>提交模型</td><td>δHBV 2.0，MHPI 的可微 HBV：神经网络写出水桶模型的参数，模型报告蓄水、蒸发，并申报其区域地下水交换。</td><td>15 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">wflow_sbm</td><td>提交模型</td><td>Deltares 的 Wflow.jl SBM，以 Julia 适配：含非饱和与饱和蓄水的土壤柱、截留、积雪与运动波汇流，以 Wflow 莫泽尔河模型分辨率的单个代表性网格运行。</td><td>20 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">summa</td><td>提交模型</td><td>SUMMA 4.0.0，陆面模型：以同一隐式求解器求解冠层、积雪、土壤与含水层的水量和能量平衡；按单个集总 HRU 运行，所需辐射与湿度由强迫数据模拟。</td><td>11 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">cwatm</td><td>提交模型</td><td>CWatM 1.11，IIASA 的社区水模型（Community Water Model）：基于过程的全球水文模型，在单个网格上运行，报告积雪、土壤、冠层、地下水与产流汇集滞蓄。</td><td>19 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">lisflood</td><td>提交模型</td><td>LISFLOOD 5.0.0，欧盟委员会联合研究中心支撑 EFAS 与 GloFAS 的分布式模型，通过其自身的 Python 框架在单个 5 公里代表性网格上逐步运行。</td><td>21 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+  "models.rows":`<tr><td class="mono">google_flood_forecast</td><td>提交模型</td><td>Google Flood Hub 的均值嵌入预报 LSTM，经 OpenHydroNet 以公开权重运行。仅输出流量。</td><td>5 / 12</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">dhbv2</td><td>提交模型</td><td>δHBV 2.0，MHPI 的可微 HBV：神经网络写出水桶模型的参数，模型报告蓄水、蒸发，并申报其区域地下水交换。</td><td>16 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">wflow_sbm</td><td>提交模型</td><td>Deltares 的 Wflow.jl SBM，以 Julia 适配：含非饱和与饱和蓄水的土壤柱、截留、积雪与运动波汇流，以 Wflow 莫泽尔河模型分辨率的单个代表性网格运行。</td><td>21 / 26</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">summa</td><td>提交模型</td><td>SUMMA 4.0.0，陆面模型：以同一隐式求解器求解冠层、积雪、土壤与含水层的水量和能量平衡；按单个集总 HRU 运行，所需辐射与湿度由强迫数据模拟。</td><td>12 / 26</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">cwatm</td><td>提交模型</td><td>CWatM 1.11，IIASA 的社区水模型（Community Water Model）：基于过程的全球水文模型，在单个网格上运行，报告积雪、土壤、冠层、地下水与产流汇集滞蓄。</td><td>20 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">lisflood</td><td>提交模型</td><td>LISFLOOD 5.0.0，欧盟委员会联合研究中心支撑 EFAS 与 GloFAS 的分布式模型，通过其自身的 Python 框架在单个 5 公里代表性网格上逐步运行。</td><td>22 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">modflow6</td><td>提交模型</td><td>MODFLOW 6.7.0，美国地质调查局的模块化地下水模型：通过 flopy 运行的单河流网格瞬态含水层，依据其自身的 RIV 与 STO 收支项报告带符号交换量与地下水储量。</td><td>5 / 5</td><td><span class="tag merged">通过</span></td></tr>
-<tr><td class="mono">hymod</td><td>提交模型</td><td>HYMOD，五参数概念模型，来自 hydromodel v0.4.0：概率分布土壤蓄水，三个快速水库和一个慢速水库。</td><td>21 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">xaj</td><td>提交模型</td><td>新安江模型，用于中国洪水预报的蓄满产流概念模型，来自 hydromodel v0.4.0。</td><td>19 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">gr4j</td><td>提交模型</td><td>GR4J，四参数日尺度降雨径流模型，通过 INRAE 的 airGR 1.7.9 运行。</td><td>21 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">topmodel</td><td>提交模型</td><td>TOPMODEL，Buytaert 的 R 包版本：由地形指数与根区产流，并带延迟函数。</td><td>20 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">tank</td><td>提交模型</td><td>Sugawara 与 Funiyuki 的四水箱概念模型，来自 nzahasan/tank-model 3.0.0b3。</td><td>19 / 20</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">topkapi</td><td>提交模型</td><td>TOPKAPI，将运动波积分为土壤、坡面和河道水库，来自 PyTOPKAPI v0.4.0。</td><td>21 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">hymod</td><td>提交模型</td><td>HYMOD，五参数概念模型，来自 hydromodel v0.4.0：概率分布土壤蓄水，三个快速水库和一个慢速水库。</td><td>22 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">xaj</td><td>提交模型</td><td>新安江模型，用于中国洪水预报的蓄满产流概念模型，来自 hydromodel v0.4.0。</td><td>20 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">gr4j</td><td>提交模型</td><td>GR4J，四参数日尺度降雨径流模型，通过 INRAE 的 airGR 1.7.9 运行。</td><td>22 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">topmodel</td><td>提交模型</td><td>TOPMODEL，Buytaert 的 R 包版本：由地形指数与根区产流，并带延迟函数。</td><td>21 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">tank</td><td>提交模型</td><td>Sugawara 与 Funiyuki 的四水箱概念模型，来自 nzahasan/tank-model 3.0.0b3。</td><td>20 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">topkapi</td><td>提交模型</td><td>TOPKAPI，将运动波积分为土壤、坡面和河道水库，来自 PyTOPKAPI v0.4.0。</td><td>22 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">cfe</td><td>提交模型</td><td>CFE，美国国家水模型的概念功能等价模型，来自 NOAA-OWP。按小时运行，多数日尺度探针无法驱动它。</td><td>1 / 1</td><td><span class="tag merged">通过</span></td></tr>
-<tr><td class="mono">simhyd</td><td>提交模型</td><td>SIMHYD，采用 MARRMoT v2.1.2 的形式 m_18_simhyd_7p_3s。</td><td>13 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mcp1</td><td>提交模型</td><td>单节点质量守恒感知机：一个蓄水和两个门控出流，在 Leaf 河训练，使用公开检查点。</td><td>18 / 20</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mcp2</td><td>提交模型</td><td>单节点质量守恒感知机，带状态相关的质量松弛（声明为 gwex），使用公开检查点。</td><td>15 / 20</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mcp3</td><td>提交模型</td><td>三节点 MA_5 质量守恒感知机，使用公开检查点。</td><td>17 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mcp4</td><td>提交模型</td><td>五节点分布式状态质量守恒感知机网络，使用公开检查点。</td><td>14 / 20</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mcp5</td><td>提交模型</td><td>三节点分布式输入质量守恒感知机网络，使用公开检查点。</td><td>14 / 20</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">hbvec_raven</td><td>提交模型</td><td>Raven v4.12 模拟的 HBV-EC：Raven 自带的 Alouette2 教程模型，使用算例的面积与容量。多数失败来自没有湖泊时的湖面蒸发项。</td><td>19 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">hype</td><td>提交模型</td><td>HYPE 5.36.0，瑞典气象水文研究所（SMHI）业务运行的模型，以单个子流域运行。</td><td>16 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">prms</td><td>提交模型</td><td>PRMS 6.0.0，美国地质调查局的降水径流模拟系统，以单个 HRU 汇入一个河段运行。</td><td>22 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">vic</td><td>提交模型</td><td>VIC 5.1.0 经典驱动。它无法接受日尺度输入行，因此每个日尺度行在 24 个小时求解步内保持不变。</td><td>18 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">mhm</td><td>提交模型</td><td>mHM v5.13.4，中尺度水文模型，带汇流模块 mRM，在单个网格上运行。</td><td>22 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">shud</td><td>提交模型</td><td>SHUD，使用上游 master 分支的提交 851fb8c（已包含尚无标签收录的冠层修复）和最小网格。余下的问题是蒸散发的重复计算和求解器噪声。</td><td>9 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
-<tr><td class="mono">noahmp</td><td>提交模型</td><td>Noah-MP v5.2.1，美国国家水模型与 WRF 的陆面方案。86400 秒的单步会触发模型自身的检查而中止，因此每个日尺度行在 24 个小时求解步内保持不变。</td><td>19 / 27</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">simhyd</td><td>提交模型</td><td>SIMHYD，采用 MARRMoT v2.1.2 的形式 m_18_simhyd_7p_3s。</td><td>14 / 23</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mcp1</td><td>提交模型</td><td>单节点质量守恒感知机：一个蓄水和两个门控出流，在 Leaf 河训练，使用公开检查点。</td><td>19 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mcp2</td><td>提交模型</td><td>单节点质量守恒感知机，带状态相关的质量松弛（声明为 gwex），使用公开检查点。</td><td>16 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mcp3</td><td>提交模型</td><td>三节点 MA_5 质量守恒感知机，使用公开检查点。</td><td>18 / 22</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mcp4</td><td>提交模型</td><td>五节点分布式状态质量守恒感知机网络，使用公开检查点。</td><td>15 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mcp5</td><td>提交模型</td><td>三节点分布式输入质量守恒感知机网络，使用公开检查点。</td><td>15 / 21</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">hbvec_raven</td><td>提交模型</td><td>Raven v4.12 模拟的 HBV-EC：Raven 自带的 Alouette2 教程模型，使用算例的面积与容量。多数失败来自没有湖泊时的湖面蒸发项。</td><td>20 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">hype</td><td>提交模型</td><td>HYPE 5.36.0，瑞典气象水文研究所（SMHI）业务运行的模型，以单个子流域运行。</td><td>17 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">prms</td><td>提交模型</td><td>PRMS 6.0.0，美国地质调查局的降水径流模拟系统，以单个 HRU 汇入一个河段运行。</td><td>23 / 25</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">vic</td><td>提交模型</td><td>VIC 5.1.0 经典驱动。它无法接受日尺度输入行，因此每个日尺度行在 24 个小时求解步内保持不变。</td><td>19 / 26</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">mhm</td><td>提交模型</td><td>mHM v5.13.4，中尺度水文模型，带汇流模块 mRM，在单个网格上运行。</td><td>23 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">shud</td><td>提交模型</td><td>SHUD，使用上游 master 分支的提交 851fb8c（已包含尚无标签收录的冠层修复）和最小网格。余下的问题是蒸散发的重复计算和求解器噪声。</td><td>10 / 24</td><td><span class="tag violation">未通过（违反）</span></td></tr>
+<tr><td class="mono">noahmp</td><td>提交模型</td><td>Noah-MP v5.2.1，美国国家水模型与 WRF 的陆面方案。86400 秒的单步会触发模型自身的检查而中止，因此每个日尺度行在 24 个小时求解步内保持不变。</td><td>20 / 28</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">rvic</td><td>提交模型</td><td>RVIC 1.1.1，Lohmann 汇流模型：固定脉冲响应与入流卷积。</td><td>0 / 1</td><td><span class="tag violation">未通过（违反）</span></td></tr>
 <tr><td class="mono">mizuroute</td><td>提交模型</td><td>mizuRoute v3.1.1，ESCOMP 的独立河道汇流模型，使用扩散波方案。</td><td>1 / 1</td><td><span class="tag merged">通过</span></td></tr>
-<tr><td class="mono">flex_lumped</td><td>物理模型</td><td>来自 chrimerss/HydrologicModels 的集总 FLEX/HBV：截留、beta 分配的土壤、快慢水库与基于几何的滞时。</td><td>27 / 27</td><td><span class="tag merged">通过</span></td></tr>
-<tr><td class="mono">flex_topo</td><td>物理模型</td><td>FLEX-Topo：台地、坡地与湿地单元按 Wark 流域的真实面积比共享一个地下水库。</td><td>26 / 26</td><td><span class="tag merged">通过</span></td></tr>
-<tr><td class="mono">sacsma_snow17</td><td>物理模型</td><td>美国国家气象局业务用 SAC-SMA + Snow-17 + 伽马单位线，由遗留 Fortran 移植并与之比对。</td><td>25 / 25</td><td><span class="tag merged">通过</span></td></tr>
+<tr><td class="mono">flex_lumped</td><td>物理模型</td><td>来自 chrimerss/HydrologicModels 的集总 FLEX/HBV：截留、beta 分配的土壤、快慢水库与基于几何的滞时。</td><td>28 / 28</td><td><span class="tag merged">通过</span></td></tr>
+<tr><td class="mono">flex_topo</td><td>物理模型</td><td>FLEX-Topo：台地、坡地与湿地单元按 Wark 流域的真实面积比共享一个地下水库。</td><td>27 / 27</td><td><span class="tag merged">通过</span></td></tr>
+<tr><td class="mono">sacsma_snow17</td><td>物理模型</td><td>美国国家气象局业务用 SAC-SMA + Snow-17 + 伽马单位线，由遗留 Fortran 移植并与之比对。</td><td>26 / 26</td><td><span class="tag merged">通过</span></td></tr>
 `,
   "probes.h":"检验项一览",
   "probes.intro":"<p>套件中的每一项检验，以及路线图正在等待的每一项。已合并的检验项已在仓库中，并在参照模型上通过验收闸门。征集中的检验项已有名字、尚无人认领，欢迎认领。</p>",
@@ -1504,6 +1511,7 @@ zh: {
   "probes.rows":`<tr><td class="mono">mass/catchment-closure</td><td>质量</td><td>十年生成气象之下，水量收支是否闭合？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/resolution-invariance</td><td>质量</td><td>同一个月按分钟、小时和日运行：体积是否一致？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/warming-response</td><td>质量</td><td>同样的降雨，气温升降 3 °C：径流是否双向都朝正确方向变化？</td><td><span class="tag merged">已合并</span></td></tr>
+<tr><td class="mono">mass/rain-demand-timing</td><td>质量</td><td>同样的降雨，先与高蒸发需求季节同步，再错开半年：错开后的降雨是否产生更多径流？</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/causality</td><td>质量</td><td>加入一场暴雨：之前不得有任何变化，之后必须有响应。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/dry-down</td><td>质量</td><td>两年无雨：径流只能下降，只有蓄存的水才能排出。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/steady-state</td><td>质量</td><td>连续三年同一天气：一切收敛，收支平衡。</td><td><span class="tag merged">已合并</span></td></tr>
