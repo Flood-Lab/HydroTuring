@@ -20,6 +20,7 @@ description: >
 
 requires:
   fluxes: [pr, evspsbl, mrro]
+  forcing: [pet]
   # canopy and any other stores are counted automatically when reported
   states: [mrso]
 
@@ -45,6 +46,7 @@ criteria:
       tolerance: 0.05
       response_floor: 0.015
       floor_mm: 1.0
+      runoff_gain_ratio: 0.5
 
 baselines:
   must_pass: [reference_bucket, flex_lumped, flex_topo, sacsma_snow17]

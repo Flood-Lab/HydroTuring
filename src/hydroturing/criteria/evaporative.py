@@ -12,10 +12,10 @@ fluxes integrated to depths in mm. The residual is
     R = delta evspsbl + delta mrro - delta gwex + delta(stores)
 
 using every store the model reports. `gwex` is positive into the catchment,
-so it is subtracted. The residual allowance is twenty times wider than the
-5 percent direction rule's denominator would suggest: it is five percent of
-the water the demand change actually moved, with a 1 mm floor, not five
-percent of the prescribed potential evaporation. The direction checks are
+so it is subtracted. The residual allowance is five percent of the water the
+demand change actually moved, with a 1 mm floor, not five percent of the
+prescribed potential evaporation; it is narrower than the direction rule's
+5 percent of Delta pet. The direction checks are
 normalised by the prescribed change in `pet`, which is fixed by the generator
 and never chosen by the model.
 """
@@ -131,7 +131,9 @@ def evaporative_demand_response(
     tolerance = float(params.get("tolerance", 0.05))
     response_floor = float(params.get("response_floor", 0.015))
     floor_mm = float(params.get("floor_mm", 1.0))
-    if not np.isfinite([tolerance, response_floor, floor_mm]).all() or tolerance < 0 or floor_mm < 0:
+    runoff_gain_limit = float(params.get("runoff_gain_ratio", 0.5))
+    if (not np.isfinite([tolerance, response_floor, floor_mm, runoff_gain_limit]).all()
+            or tolerance < 0 or floor_mm < 0 or runoff_gain_limit < 0):
         raise ValueError("evaporative_demand_response parameters must be finite and non-negative")
 
     low_run = pick(runs, params, "low", "demand_low")
@@ -242,13 +244,15 @@ def evaporative_demand_response(
             message="the paired budget terms overflowed to a non-finite value",
             diagnostics={"non_finite_terms": ["paired budget overflow"]},
         )
-    water_moved = max(abs(d_evspsbl), abs(d_mrro))
+    water_moved = max(abs(net_d_evspsbl), abs(d_mrro))
     residual_allowance = max(tolerance * water_moved, floor_mm)
 
     evap_fall = max(0.0, -d_evspsbl) / dpet
     runoff_rise = max(0.0, d_mrro) / dpet
     residual_share = abs(residual) / residual_allowance
     evap_response = net_d_evspsbl / dpet
+    evap_gain = max(0.0, net_d_evspsbl)
+    runoff_to_gain = (max(0.0, d_mrro) / evap_gain) if evap_gain > 0.0 else 0.0
 
     ranked: list[tuple[str, float, str]] = []
     if evap_fall > tolerance:
@@ -262,6 +266,12 @@ def evaporative_demand_response(
             "runoff_rise", runoff_rise / tolerance - 1,
             f"runoff rose with the higher demand ({d_mrro:+.2f} mm, "
             f"{runoff_rise:.1%} of the prescribed pet increase, limit {tolerance:.1%})",
+        ))
+    if evap_gain > 0.0 and runoff_to_gain > runoff_gain_limit:
+        ranked.append((
+            "runoff_gain_ratio", (runoff_to_gain / runoff_gain_limit - 1) if np.isfinite(runoff_to_gain) else 1e9,
+            f"runoff rose too much relative to the net evaporation gain ({d_mrro:+.2f} mm against "
+            f"{net_d_evspsbl:+.2f} mm net evaporation, limit {runoff_gain_limit:.2f} times the gain)",
         ))
     if residual_share > 1.0:
         ranked.append((
@@ -320,6 +330,9 @@ def evaporative_demand_response(
             "runoff_rise_share": runoff_rise,
             "residual_share": residual_share,
             "evap_response_share": evap_response,
+            "net_d_evspsbl_mm": net_d_evspsbl,
+            "runoff_to_evap_gain": runoff_to_gain,
+            "runoff_gain_limit": runoff_gain_limit,
             "tolerance": tolerance,
             "response_floor": response_floor,
             "floor_mm": floor_mm,

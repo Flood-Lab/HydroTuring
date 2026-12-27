@@ -20,13 +20,14 @@ R = Delta evspsbl + Delta mrro - Delta gwex
 forcing column that differs between the two runs is `pet`; `pr` and `tas`
 must be byte-identical.
 
-Four checks:
+Five checks:
 
 1. `max(0, -Delta evspsbl) / Delta pet <= 0.05` — higher demand may not lower
    evaporation.
 2. `max(0, Delta mrro) / Delta pet <= 0.05` — higher demand may not raise
    runoff.
-3. `abs(R) <= max(0.05 * max(abs(Delta evspsbl), abs(Delta mrro)), 1 mm)` —
+2a. `max(0, Delta mrro) <= 0.5 * max(0, Delta evspsbl - max(0, Delta gwex_import))` — runoff may not rise by more than half the net evaporation gain, in addition to the 5% `Delta pet` limit.
+3. `abs(R) <= max(0.05 * max(abs(Delta evspsbl - max(0, Delta gwex_import)), abs(Delta mrro)), 1 mm)` —
    the paired budget must account for the response. The allowance scales
    with the water the demand change actually moved, with a 1 mm floor.
 4. `(Delta evspsbl - max(0, Delta gwex_import)) / Delta pet >= 0.015` — the
@@ -64,8 +65,7 @@ from passing the floor by importing water to fund extra evaporation.
 
 `must_fail`:
 
-- `reference_thirsty` — evaporates a fixed share of its soil store and never
-  reads `pet`; the two runs are identical, so it fails the response floor.
+- `reference_thirsty` — its soil evaporation evaporates a fixed share of the soil store and ignores `pet`; its canopy evaporation still reads `pet`, so the two runs differ slightly, but it fails the response floor.
 - `reference_demand_leak` — adds extra evaporation proportional to demand
   without taking that water from any store; it fails the paired residual.
 

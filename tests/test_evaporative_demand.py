@@ -267,3 +267,23 @@ def test_paired_budget_overflow_fails():
     result = _score(low, high)
     assert not result.passed
     assert "non-finite" in result.message
+
+def test_runoff_rise_relative_to_net_evaporation_gain_is_caught():
+    # dpet = 2: dE = 0.02 (1% response, above floor), dQ = +0.015 (0.75% of dpet,
+    # below the absolute 5% limit), but the rise is 75% of the evaporation gain,
+    # over the 0.5 relative limit; storage closes R = 0.02 + 0.015 - 0.035 = 0.
+    result = _score(_low(et=0.0, mrro=0.0, storage=0.0),
+                    _high(et=0.02, mrro=0.015, storage=-0.035))
+    assert not result.passed
+    assert result.diagnostics["failing_check"] == "runoff_gain_ratio"
+
+
+def test_water_moved_uses_net_not_gross_evaporation():
+    # dE = 3, dQ = -1, dgwex = +2: net dE = 1; the water-moved scale is max(1, 1) = 1,
+    # not the gross evaporation 3.
+    result = _score(_low(et=0.0, mrro=0.0, gwex=0.0),
+                    _high(et=3.0, mrro=-1.0, gwex=2.0))
+    assert result.passed, result.message
+    assert result.diagnostics["water_moved_mm"] == pytest.approx(1.0)
+    assert result.diagnostics["residual_allowance_mm"] == pytest.approx(1.0)
+
