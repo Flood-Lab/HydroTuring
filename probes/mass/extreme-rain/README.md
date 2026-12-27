@@ -38,7 +38,10 @@ The last rung has its own floor because a capped response can hide behind
 the lower ones. When the storm falls on dry soil, the soil fills on the way
 up the ladder and drains later, so `reference_saturating` returned over a
 tenth of the added rain overall and passed version 1 on 214 of 300 fresh
-seeds. From five to ten times the storm it still returns nothing.
+seeds. From five to ten times the storm it returns nothing on most seeds.
+On a dry enough start the five-times storm does not fill the soil either, and
+it can still pass: it did on 9 of 120 fresh seeds taken one at a time, and on
+none of the 40 runs of three seeds.
 
 ## Results on the gate seeds
 
