@@ -76,9 +76,11 @@ The deficit starts at 0 (a full soil), the routing vectors empty. Solver setting
 
 ## Evaluation
 
-Gate seeds, all 40 probes, as packaged: **1 PASS, 20 FAIL, 19 N/A** (17 INCOMPLETE, 2
+Gate seeds, all 42 probes, as packaged: **1 PASS, 21 FAIL, 20 N/A** (18 INCOMPLETE, 2
 INCOMPATIBLE). The default window applies. The same suite with only the routing changed (quick flow
-at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 9 FAIL, 19 N/A**.
+at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 10 FAIL, 20 N/A**.
+`mass/soil-capacity-response` was not run with the routing changed. It fails on `mrso`, which the
+routing does not touch.
 
 | Probe | As packaged | Routing changed | Mechanism |
 | --- | --- | --- | --- |
@@ -97,6 +99,7 @@ at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 9 FAI
 | `mass/resolution-invariance` | FAIL `non_degenerate` | FAIL `resolution_invariance` | MARRMoT loses routed water below a day |
 | `mass/response-nonnegativity` | FAIL `non_degenerate` | PASS | routing |
 | `mass/runoff-bounds` | FAIL `non_degenerate` | PASS | routing |
+| `mass/soil-capacity-response` | FAIL `soil_capacity_response` | FAIL `soil_capacity_response` | soil uptake |
 | `mass/spinup-cycle-invariance` | FAIL `state_bounds`, `non_degenerate` | FAIL `state_bounds` | deficit |
 | `mass/steady-state` | PASS | PASS | |
 | `mass/time-origin-invariance` | FAIL `non_degenerate` | PASS | routing |
@@ -104,7 +107,7 @@ at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 9 FAI
 | `mass/warming-response` | FAIL `non_degenerate` | PASS | routing |
 | `momentum/routing-conservation` | FAIL `routing_conservation`, `non_degenerate` | FAIL `routing_conservation` | slow flow held as `channel` |
 
-N/A in both: 17 INCOMPLETE (outputs the model does not have, such as `gwex`, `snm`, `dis`, `stage`
+N/A in both: 18 INCOMPLETE (outputs the model does not have, such as `gwex`, `snm`, `dis`, `stage`
 and the groundwater-exchange components) and 2 INCOMPATIBLE (`mass/interception-response` and
 `momentum/routing-lag-consistency`, which need static inputs the model does not consume).
 
@@ -144,6 +147,18 @@ The same threshold fails `antecedent-monotonicity`. On two of three seeds the we
 still ends its wet month 69 and 58 mm past `d`, the 60 mm storm does not bring it back, and neither
 catchment makes any effective rainfall: both run off the same 0.87 and 2.36 mm. On the third seed
 the storm crosses the threshold and the wetter catchment runs off 14.2 mm more.
+
+### `mass/soil-capacity-response`: deeper soil starts the dry season little wetter
+
+The probe wants a 320 mm soil to enter its three dry spells holding at least 26.4 mm more in total
+than a 100 mm one. On the five gate seeds the surplus is 15.3, -1.7, 4.2, -51.8 and 61.0 mm, so
+four fail. The cause is the `(S1/d)^5` uptake above: each soil passes on most of the rain until its
+deficit nears its own `d`, so both reach the dry spell with `mrso` close to zero. The deeper soil
+does evaporate 388 to 436 mm more over the three years, by running further past its capacity.
+
+These numbers come from solving the two flux functions above on the probe's forcing, and they match
+the reported -51.77 mm on the worst seed. With `p = 1` instead of 5 the surplus is 79 to 205 mm on
+all five seeds.
 
 ### `mass/resolution-invariance`: MARRMoT loses routed water below a day
 
@@ -195,7 +210,7 @@ The model never reads `abstr`, so all 380 mm of the prescribed withdrawal is mis
 ## Caveats
 
 - Mid-range parameters are not a calibration. The routing in particular is not a typical IHACRES
-  routing at the midpoints, and the comparison above shows it decides 11 of the 20 failures. The
+  routing at the midpoints, and the comparison above shows it decides 11 of the 21 failures. The
   wilting point and flow threshold at the soil capacity decide how far the deficit runs past it.
 - `marrmot_water_balance_mm` in `run.json` is MARRMoT's `check_waterbalance`, which sums rain rates
   without `delta_t`, so it is a balance in mm only at a daily step and is left out otherwise.
