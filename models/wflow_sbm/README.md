@@ -78,6 +78,9 @@ kinematic-wave implementation and its fixed 900 s river routing sub-step.
 
 This path was added for `momentum/wave-celerity-bounds`, which needs to test
 the river-wave process without confounding it with the one-cell land model.
+The same path supplies `momentum/froude-similarity`. Its fixed 100 m source
+cell and 1 m bankfull depth remain unchanged between arms, so the comparison
+includes their effects on the downstream hourly mean.
 It does not change the no-`q_in` path. The reach-geometry keys are declared
 as optional inputs and are consumed whenever a case supplies them, whether or
 not `q_in` is present; the manifest therefore does not claim an input the
@@ -295,6 +298,7 @@ Built on aarch64 (Docker Desktop, Apple silicon); image 2.05 GB. One ten-year da
 ht verify-adapter --model wflow_sbm
 ht run --model wflow_sbm --gate-seeds
 ht run --model wflow_sbm --probe momentum/wave-celerity-bounds --gate-seeds
+ht run --model wflow_sbm --probe momentum/froude-similarity --gate-seeds
 ```
 
 ## Result

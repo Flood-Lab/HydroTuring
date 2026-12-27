@@ -56,8 +56,8 @@ long.
 | `mass/exchange-response` | Songkun Yan (University of Oklahoma) |
 | `momentum/uniform-flow-friction-consistency` | Mofan Zhang (Department of Civil and Environmental Engineering, Stanford University, Stanford, CA, USA) |
 | `momentum/froude-regime` | Yuanhang Liu (Independent Researcher) |
-
 | `momentum/wave-celerity-bounds` | Jingzhi Chen (Department of Computer Science and Engineering, State University of New York at Buffalo, Buffalo, NY, USA) |
+| `momentum/froude-similarity` | Zongzheng Zhang (Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China) |
 
 ## Models
 

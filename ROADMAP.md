@@ -394,3 +394,14 @@ speed is inconsistent with the reach geometry.
 Contributed by Jingzhi Chen (Department of Computer Science and Engineering,
 State University of New York at Buffalo, Buffalo, NY, USA; GitHub:
 mimosapudical).
+
+### `momentum/froude-similarity` &middot; **merged**
+Quadruple the length and width of a rectangular reach at fixed slope, multiply
+Manning roughness by 4^(1/6), double the duration of a flood and multiply
+discharge by 32. After reversing the time and discharge scales at the outlet,
+the integrated absolute difference between the two excess hydrographs must
+stay within 5% of the prescribed base-case flood volume.
+*Discriminates:* a fixed wave speed and a two-path router that gets the
+small-signal mean travel time right but retains a fixed delay as the reach grows.
+Contributed by Zongzheng Zhang (Institute for AI Industry Research (AIR),
+Tsinghua University, Beijing, China).

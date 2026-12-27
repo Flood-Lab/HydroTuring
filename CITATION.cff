@@ -109,6 +109,9 @@ authors:
   - given-names: Xiao
     family-names: Cui
     affiliation: University of Science and Technology of China (USTC), Hefei, China
+  - given-names: Zongzheng
+    family-names: Zhang
+    affiliation: Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0

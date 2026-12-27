@@ -10,13 +10,14 @@ own Makefile, unmodified. Issue #132.
 | Probe | Verdict | Note |
 | --- | --- | --- |
 | `momentum/wave-celerity-bounds` | PASS | Diffusive wave, 0.9 to 1.6% below the Manning `dQ/dA` at all three states on all three gate seeds, and rising with the state. Mechanism verified, below |
-| The other 36 probes | N/A (INCOMPLETE) | Each needs a flux, store or diagnostic this model does not have: `mrro`, `pr`, `evspsbl`, `stage`, a soil or snow store, a heat flux. Most are also daily. No probe was stopped by anything else |
+| `momentum/froude-similarity` | PASS | The second reach of the two-reach diffusive-wave setup preserves the broad outlet hydrograph under Froude and Manning scaling. |
+| The other 41 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
 
-**One pass, on one probe, in one of five schemes, and the scheme decides it.** The table
-in "The five schemes" is as much the result as the verdict is. These results describe one
-documented point in parameter space.
+**Two passes with the diffusive-wave scheme.** The comparison in "The five
+schemes" concerns the wave-speed probe. The similarity run uses the same
+diffusive-wave configuration with a prescribed upstream discharge.
 
-### Why it passes
+### Why the wave-speed test passes
 
 `diffusive_wave` in `dfw_route.f90` recomputes the wave speed at every step: `ck` is
 `celerity(Qbar, ...)` at a three-point mean of the reach's current discharge, with the width,
