@@ -77,9 +77,9 @@ The deficit starts at 0 (a full soil), the routing vectors empty. Solver setting
 
 ## Evaluation
 
-Gate seeds, all 42 probes, as packaged: **1 PASS, 21 FAIL, 20 N/A** (18 INCOMPLETE, 2
+Gate seeds, all 43 probes, as packaged: **2 PASS, 21 FAIL, 20 N/A** (18 INCOMPLETE, 2
 INCOMPATIBLE). The default window applies. The same suite with only the routing changed (quick flow
-at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 10 FAIL, 20 N/A**.
+at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FAIL, 20 N/A**.
 
 | Probe | As packaged | Routing changed | Mechanism |
 | --- | --- | --- | --- |
@@ -95,6 +95,7 @@ at a 2-day e-folding time, no pure delay; see "Routing" below): **12 PASS, 10 FA
 | `mass/multi-decadal-drift` | FAIL `non_degenerate` | PASS | routing |
 | `mass/phase-counterfactual` | FAIL `non_degenerate` | PASS | routing |
 | `mass/precipitation-counterfactual` | FAIL `state_bounds` | FAIL `state_bounds` | deficit |
+| `mass/rain-demand-timing` | PASS | PASS | |
 | `mass/resolution-invariance` | FAIL `non_degenerate` | FAIL `resolution_invariance` | MARRMoT loses routed water below a day |
 | `mass/response-nonnegativity` | FAIL `non_degenerate` | PASS | routing |
 | `mass/runoff-bounds` | FAIL `non_degenerate` | PASS | routing |
@@ -214,7 +215,7 @@ The model never reads `abstr`, so all 380 mm of the prescribed withdrawal is mis
   wilting point and flow threshold at the soil capacity decide how far the deficit runs past it.
 - Several verdicts depend on `lp` being set to the soil capacity. With the routing changed and `lp`
   at half the capacity, `antecedent-monotonicity`, `dry-down`, `precipitation-counterfactual` and
-  `soil-capacity-response` pass and `energy/pet-consistency` fails: 15 PASS, 7 FAIL, 20 N/A.
+  `soil-capacity-response` pass and `energy/pet-consistency` fails: 16 PASS, 7 FAIL, 20 N/A.
   `state_bounds` still fails on four probes, with `mrso` down to -22 mm instead of -310 mm.
 - `marrmot_water_balance_mm` in `run.json` is MARRMoT's `check_waterbalance`, which sums rain rates
   without `delta_t`, so it is a balance in mm only at a daily step and is left out otherwise.
