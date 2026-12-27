@@ -1,0 +1,20 @@
+name: reference_pulse_leak
+version: "1.0.0"
+description: >
+  Deliberately broken routing reference for momentum/slope-roughness-monotonicity.
+  It moves the pulse at the exact Manning celerity but delivers only 90 percent of
+  it. The base flow is untouched, so only the pulse volume shows the loss.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: []
+needs_forcing: [q_in]
+needs_static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

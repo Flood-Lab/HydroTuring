@@ -73,11 +73,15 @@ HEADLINES = {
     "mass/warming-response": ("response_sign",),
     "mass/snowpack-mass-closure": ("closure", "snowpack_response",),
     "momentum/froude-regime": ("froude_subcritical",),
+    "momentum/passive-reach-attenuation": (
+        "flood_peak_growth", "flood_dip", "flood_peak_length_order",
+    ),
     "momentum/routing-conservation": ("routing_conservation",),
     "momentum/routing-lag-consistency": (
         "lag_time_bounds",
         "scaling_monotonicity",
     ),
+    "momentum/slope-roughness-monotonicity": ("slope_roughness_ordering", "slope_roughness_scaling"),
     "momentum/stage-discharge-monotonic": ("rating_monotonic", "rating_loop", "non_degenerate"),
     "momentum/uniform-flow-friction-consistency": ("uniform_flow_friction",),
     "momentum/wave-celerity-bounds": ("wave_celerity_bounds",),

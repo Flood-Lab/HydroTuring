@@ -1,0 +1,21 @@
+name: reference_fixed_depth_celerity
+version: "1.0.0"
+description: >
+  Deliberately broken routing reference for momentum/slope-roughness-monotonicity.
+  Its speed varies as S^(1/2) / n, which is Manning at a fixed depth. A real reach
+  runs shallower on a steeper bed and deeper on a rougher one, so both responses
+  have the right sign and the wrong size. The pulse volume is conserved.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: []
+needs_forcing: [q_in]
+needs_static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

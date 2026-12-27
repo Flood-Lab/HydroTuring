@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Returns the first row's flow whatever enters the reach."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+MODEL = {"name": "reference_frozen_router", "version": "1.0.0"}
+
+
+def _route(q: np.ndarray, static: dict) -> np.ndarray:
+    return np.full_like(q, q[0])
+
+
+def simulate(forcing: list[dict], static: dict) -> list[dict]:
+    if str(static["cross_section_shape"]).strip().lower() != "rectangular":
+        raise ValueError("reference_frozen_router requires a rectangular section")
+    q = np.asarray([float(row["q_in"]) for row in forcing])
+    routed = _route(q, static)
+    return [{"time": row["time"], "dis": float(value)} for row, value in zip(forcing, routed)]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--request", required=True)
+    args = parser.parse_args()
+    request_path = Path(args.request).resolve()
+    request = json.loads(request_path.read_text())
+    io_dir = request_path.parent
+    with open(io_dir / request["input"]["forcing"], newline="") as fh:
+        forcing = list(csv.DictReader(fh))
+    static = json.loads((io_dir / request["input"]["static"]).read_text())
+    rows = simulate(forcing, static)
+
+    output = io_dir / request["output"]["table"]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with open(output, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=["time", "dis"])
+        writer.writeheader()
+        writer.writerows(rows)
+    (io_dir / request["output"]["run"]).write_text(json.dumps({"status": "ok", "model": MODEL}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
