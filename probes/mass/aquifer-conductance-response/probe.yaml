@@ -1,0 +1,77 @@
+id: mass/aquifer-conductance-response
+title: Confined aquifer relaxation follows prescribed river conductance
+law: mass
+track: synthetic
+version: 1
+authors:
+- name: Xiao Cui
+  affiliation: University of Science and Technology of China (USTC), Hefei, China
+  github: "2018cx"
+description: A well-mixed confined aquifer follows the transient rate prescribed by river conductance and uniform storativity.
+requires:
+  fluxes:
+  - gw_sw_exchange
+  - gw_to_sw
+  - sw_to_gw
+  states:
+  - gw
+  forcing:
+  - gw_recharge
+  - sw_stage_m
+  static:
+  - area_km2
+  - aquifer_storage_coefficient
+  - aquifer_well_mixed
+  - aquifer_specific_yield
+  - aquifer_initial_head_m
+  - aquifer_top_m
+  - aquifer_bottom_m
+  - river_conductance_m2_per_day
+  - river_bottom_offset_m
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_days: 240
+  spinup_days: 2
+  min_window_days: 240
+  max_output_mb: 2.0
+  max_runtime_s: 60
+  variants:
+  - half_raised
+  - half_lowered
+  - base_raised
+  - base_lowered
+  - double_raised
+  - double_lowered
+
+criteria:
+- aquifer_conductance_response:
+    # Maximum absolute error divided by |B| = 1000 sigma |delta H| >= 1 mm.
+    # 5% allows daily first-order integration at dt/tau <= 0.05.
+    rel_tol: 0.05
+    boundary_abs_tol_mm: 1.0e-06
+- groundwater_balance:
+    sources:
+    - gw_boundary
+    rel_tol: 0.01
+    abs_tol_mm: 0.0002
+    all_variants: true
+- exchange_components:
+    rel_tol: 1.0e-06
+    abs_tol: 0.0001
+    all_variants: true
+- state_bounds:
+    gw: [0.0, null]
+    all_variants: true
+baselines:
+  must_pass:
+  - reference_confined_aquifer
+  - reference_confined_aquifer_implicit
+  must_fail:
+    reference_ignored_aquifer_conductance: aquifer_conductance_response
+    reference_half_aquifer_conductance: aquifer_conductance_response
+  must_fail_only:
+  - reference_ignored_aquifer_conductance
+  - reference_half_aquifer_conductance
+provenance: Synthetic deterministic cases. Accepted proposal https://github.com/Flood-Lab/HydroTuring/issues/252.
