@@ -17,7 +17,9 @@ could have held.
 
 ## What it measures
 
-Four variants of the same weather, with one day scaled. The criterion sorts
+Four variants of the same weather, with one day scaled: the largest that
+falls as rain. A storm below the snow threshold is skipped, because an exact
+model can still hold it as snow when the record ends. The criterion sorts
 them by rain, checks each rung for a fall in runoff or a rise beyond the
 rain added, checks the whole ladder and its last rung alone for at least a
 tenth of the added rain returning as runoff, and checks every variant

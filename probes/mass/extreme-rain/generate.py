@@ -2,8 +2,9 @@
 storm scaled up a ladder.
 
 Deterministic given a seed and a variant. All variants carry the same
-weather, drawn once; the largest scored day of rain is found once, and each
-variant multiplies that one day by its factor. Ten times the largest day of
+weather, drawn once; the largest scored day of rain, at or above the snow
+threshold, is found once, and each variant multiplies that one day by its
+factor. Ten times the largest day of
 a temperate record is several hundred millimetres, outside anything the
 model will have been fitted to, which is the point.
 """
@@ -51,6 +52,13 @@ def _weather(rng: np.random.Generator, n: int) -> tuple[np.ndarray, np.ndarray, 
     return pr, tas, pet
 
 
+def _storm_day(pr: np.ndarray, tas: np.ndarray) -> int:
+    """The largest scored day that falls as rain. A storm below the snow
+    threshold is stored as snow, so an exact model would not return it."""
+    rain = np.where(tas >= STATIC["snow_threshold_degC"], pr, 0.0)
+    return SPINUP_DAYS + int(np.argmax(rain[SPINUP_DAYS:]))
+
+
 def _frame(pr, tas, pet) -> pd.DataFrame:
     time = pd.date_range("2000-01-01", periods=len(pr), freq="D")
     return pd.DataFrame({
@@ -66,7 +74,7 @@ def generate(seed: int, variant: str = "control") -> tuple[pd.DataFrame, dict]:
         raise ValueError(f"unknown variant {variant!r}; expected one of {VARIANTS}")
     rng = np.random.default_rng(seed)
     pr, tas, pet = _weather(rng, N_STEPS)
-    storm = SPINUP_DAYS + int(np.argmax(pr[SPINUP_DAYS:]))
+    storm = _storm_day(pr, tas)
     pr = pr.copy()
     pr[storm] *= FACTORS[variant]
     return _frame(pr, tas, pet), dict(STATIC)
@@ -74,7 +82,7 @@ def generate(seed: int, variant: str = "control") -> tuple[pd.DataFrame, dict]:
 
 if __name__ == "__main__":
     control, _ = generate(20260903, "control")
-    storm = SPINUP_DAYS + int(np.argmax(control["pr"].to_numpy()[SPINUP_DAYS:]))
+    storm = _storm_day(control["pr"].to_numpy(), control["tas"].to_numpy())
     print(f"{N_STEPS} steps; largest storm {control['pr'].iloc[storm]:.0f} mm on {control['time'].iloc[storm]}")
     for name in VARIANTS:
         frame, _ = generate(20260903, name)

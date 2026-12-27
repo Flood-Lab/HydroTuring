@@ -280,6 +280,22 @@ def test_extreme_rain_catches_a_cap_the_whole_ladder_hides():
     assert good.verdict == PASS, good.failing
 
 
+def test_extreme_rain_scales_a_day_that_falls_as_rain():
+    """On seed 1273760 the largest event falls at -0.5 degC, and the exact
+    bucket still held its last rung as snow when the record ended."""
+    probe = registry.find_probe("mass/extreme-rain")
+    case = build_case(probe, 1273760, "control")
+    control, top = case.forcing, build_case(probe, 1273760, "x10").forcing
+    scaled = np.flatnonzero(control["pr"].to_numpy() != top["pr"].to_numpy())
+    assert len(scaled) == 1
+    assert control["tas"].iloc[scaled[0]] >= case.static["snow_threshold_degC"]
+
+    good = run_probe(registry.find_model("reference_bucket"), probe, [1273760])
+    assert good.verdict == PASS, good.failing
+    bad = run_probe(registry.find_model("reference_saturating"), probe, [1273760])
+    assert bad.verdict != PASS
+
+
 def test_extreme_rain_catches_amplification():
     """Runoff that grows faster than the rain added is water from nowhere."""
     probe = registry.find_probe("mass/extreme-rain")
