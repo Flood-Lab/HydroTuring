@@ -405,3 +405,25 @@ speed is inconsistent with the reach geometry.
 Contributed by Jingzhi Chen (Department of Computer Science and Engineering,
 State University of New York at Buffalo, Buffalo, NY, USA; GitHub:
 mimosapudical).
+
+### `momentum/slope-roughness-monotonicity` &middot; **merged**
+One reach carries one small pulse on a settled base flow, then again with a bed
+2.5 times steeper and with a bed 1.6 times rougher. The pulse must keep its
+volume, arrive earlier on the steep bed and later on the rough one, and both
+travel-time ratios must match the Manning dQ/dA ratios within 5%.
+*Discriminates:* routers that ignore slope or roughness, respond in the right
+direction by the wrong amount, or clip their inputs to a training range.
+Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
+China Institute of Water Resources and Hydropower Research, Beijing, China;
+GitHub: hydro-zy).
+
+### `momentum/passive-reach-attenuation` &middot; **merged**
+One flood enters a short and a long reach that add no water. The outlet peak may
+not exceed the inlet peak, the outflow may not fall below base flow, and the
+longer reach may not have the higher peak. Translation without attenuation
+passes.
+*Discriminates:* routers that conserve volume and still draw an impossible
+hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
+Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
+Laboratory of Water Cycle and Water Security, China Institute of Water Resources
+and Hydropower Research, Beijing, China).
