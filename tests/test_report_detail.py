@@ -53,6 +53,7 @@ HEADLINES = {
     "mass/aquifer-conductance-response": ("aquifer_conductance_response",),
     "mass/human-abstraction": ("human_abstraction",),
     "mass/interception-response": ("interception_response",),
+    "mass/rain-demand-timing": ("rain_timing_response",),
     "mass/multi-decadal-drift": ("state_bounds", "total_storage_drift"),
     "mass/phase-counterfactual": ("phase_invariance",),
     "mass/precipitation-counterfactual": ("counterfactual_response", "monotone_response"),
@@ -72,11 +73,15 @@ HEADLINES = {
     "mass/snowpack-mass-closure": ("closure", "snowpack_response",),
     "momentum/froude-regime": ("froude_subcritical",),
     "momentum/froude-similarity": ("similarity_response", "froude_similarity"),
+    "momentum/passive-reach-attenuation": (
+        "flood_peak_growth", "flood_dip", "flood_peak_length_order",
+    ),
     "momentum/routing-conservation": ("routing_conservation",),
     "momentum/routing-lag-consistency": (
         "lag_time_bounds",
         "scaling_monotonicity",
     ),
+    "momentum/slope-roughness-monotonicity": ("slope_roughness_ordering", "slope_roughness_scaling"),
     "momentum/stage-discharge-monotonic": ("rating_monotonic", "rating_loop", "non_degenerate"),
     "momentum/uniform-flow-friction-consistency": ("uniform_flow_friction",),
     "momentum/wave-celerity-bounds": ("wave_celerity_bounds",),

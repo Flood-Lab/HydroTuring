@@ -151,6 +151,14 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_saint_venant",
     "reference_fixed_celerity",
     "reference_split_delay",
+    "reference_fixed_depth_celerity",
+    "reference_inverted_friction",
+    "reference_clamped_geometry",
+    "reference_pulse_leak",
+    "reference_single_step_muskingum",
+    "reference_sharpening_router",
+    "reference_inverse_attenuation",
+    "reference_frozen_router",
     "reference_wrong_roughness",
     "reference_wrong_slope",
     "reference_network_exact",
@@ -175,6 +183,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_channel_park",
     "reference_soil_relabel",
     "reference_soil_gwex_import",
+    "reference_annual_budyko",
 }
 
 

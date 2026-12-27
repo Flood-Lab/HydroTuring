@@ -109,6 +109,17 @@ authors:
   - given-names: Xiao
     family-names: Cui
     affiliation: University of Science and Technology of China (USTC), Hefei, China
+  - given-names: Valmik
+    family-names: Nahata
+    affiliation: University of California San Diego
+    orcid: "https://orcid.org/0000-0003-2162-7286"
+  - given-names: Yao
+    family-names: Zhao
+    affiliation: State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China
+    orcid: "https://orcid.org/0009-0006-2733-7553"
+  - given-names: JinCheng
+    family-names: Xie
+    affiliation: State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China
   - given-names: Zongzheng
     family-names: Zhang
     affiliation: Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China

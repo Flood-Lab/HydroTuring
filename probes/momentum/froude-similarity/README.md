@@ -89,6 +89,11 @@ the existing [wave-speed check](../wave-celerity-bounds) while its dispersion
 breaks similarity. It failed the shape test on 109 pilot pairs (8.11–17.70%).
 
 This is a necessary symmetry. A wrong speed that scales correctly can pass.
+Even a fixed delay of 0.5 or 1 h in both reaches can pass. The timing
+error is small relative to the 56–76 h pulse. The same 1 h delay fails
+all three [wave-speed](../wave-celerity-bounds) gate seeds because the
+short and long reaches have identical outlet centroids.
+
 Within-bin differences can average away. Review instantaneous samples,
 fixed source cells (Wflow.sbm has a 100 m source cell), unscaled tailwater,
 floodplains or additional time scales before attributing failures to routing.

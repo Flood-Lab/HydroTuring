@@ -184,6 +184,17 @@ store under `mrso` without adding catchment storage, or substitute external
 
 Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
 
+### `mass/rain-demand-timing` &middot; **merged**
+The same rain in step with the season of high evaporative demand, then rotated
+half a year out of it: every year carries the same rain and the demand is
+identical day by day, so the shifted rain, falling when little of it can
+evaporate, must run off more.
+*Discriminates:* models that know the climate only as annual totals of rain
+and demand, or from static attributes, and so cannot see when the water meets
+the demand.
+
+Contributed by Valmik Nahata.
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the
@@ -395,6 +406,17 @@ Contributed by Jingzhi Chen (Department of Computer Science and Engineering,
 State University of New York at Buffalo, Buffalo, NY, USA; GitHub:
 mimosapudical).
 
+### `momentum/slope-roughness-monotonicity` &middot; **merged**
+One reach carries one small pulse on a settled base flow, then again with a bed
+2.5 times steeper and with a bed 1.6 times rougher. The pulse must keep its
+volume, arrive earlier on the steep bed and later on the rough one, and both
+travel-time ratios must match the Manning dQ/dA ratios within 5%.
+*Discriminates:* routers that ignore slope or roughness, respond in the right
+direction by the wrong amount, or clip their inputs to a training range.
+Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
+China Institute of Water Resources and Hydropower Research, Beijing, China;
+GitHub: hydro-zy).
+
 ### `momentum/froude-similarity` &middot; **merged**
 Quadruple the length and width of a rectangular reach at fixed slope, multiply
 Manning roughness by 4^(1/6), double the duration of a flood and multiply
@@ -405,3 +427,14 @@ stay within 5% of the prescribed base-case flood volume.
 small-signal mean travel time right but retains a fixed delay as the reach grows.
 Contributed by Zongzheng Zhang (Institute for AI Industry Research (AIR),
 Tsinghua University, Beijing, China).
+
+### `momentum/passive-reach-attenuation` &middot; **merged**
+One flood enters a short and a long reach that add no water. The outlet peak may
+not exceed the inlet peak, the outflow may not fall below base flow, and the
+longer reach may not have the higher peak. Translation without attenuation
+passes.
+*Discriminates:* routers that conserve volume and still draw an impossible
+hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
+Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
+Laboratory of Water Cycle and Water Security, China Institute of Water Resources
+and Hydropower Research, Beijing, China).

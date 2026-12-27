@@ -6,15 +6,17 @@ impulse response, built once before the run and convolved with the inflow. Issue
 
 ## Verdict
 
-Version `1.1.1-ht.4` passes **1 of 2 scored** on the gate seeds. The original
-wave-speed experiment used Docker on Apple Silicon at `3e86a79`. The similarity
-experiment used Docker on Linux. For the exact runs see [the archive](../result.csv).
+**3 of 4 scored probes passed** on the [archived gate seeds](../result.csv). The wave-speed
+run used Docker on Apple Silicon at `3e86a79`. The similarity run used Docker
+on Linux. Both used adapter `1.1.1-ht.4`.
 
 | Probe | Verdict | Mechanism |
 | --- | --- | --- |
 | `momentum/wave-celerity-bounds` | FAIL (VIOLATION) | The impulse response has one velocity for the whole record, so the wave travels at the same speed at 8, 16 and 32 m3/s: 0.734, 0.746 and 0.783 m/s across all three states on the three gate seeds, against a Manning `dQ/dA` that rises by 73%. Verified, below |
+| `momentum/slope-roughness-monotonicity` | PASS | [The response to changes in the river bed](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone) is consistent with the prescribed slope and roughness. |
+| `momentum/passive-reach-attenuation` | PASS | [Peak, dip and flood volume](../../probes/momentum/passive-reach-attenuation/README.md#why-the-gate-uses-reference_saint_venant-alone) stay within the specified bounds. |
 | `momentum/froude-similarity` | PASS | The impulse response is rebuilt for each reach. Its speed can change between scaled runs even though it stays fixed within each run. |
-| The other 41 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
+| The other 42 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
 
 The parameter checks in "Alternative parameters" concern the wave-speed verdict.
 
