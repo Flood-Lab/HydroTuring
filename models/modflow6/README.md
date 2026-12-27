@@ -13,7 +13,7 @@ The supplied Dockerfile downloads the official MODFLOW 6.7.0 Linux asset
 `mf6.7.0_linux.zip` and verifies SHA-256 before installing it. The release is
 published at https://github.com/MODFLOW-ORG/modflow6/releases/tag/6.7.0.
 
-The model is a transient 10 x 10 aquifer with one RIV cell; the grid's cell
+By default the model is a transient 10 x 10 aquifer with one RIV cell; the grid's cell
 size is derived from `area_km2` (not fixed), so the RIV/RCHA/STO flows are
 always converted over the area the recharge actually fell on. The probe
 supplies daily recharge and river stage, while `static.json` supplies the
@@ -22,6 +22,13 @@ and river-bottom offset. MODFLOW 6 supplies the RIV and STO budget terms; the
 adapter converts them from m3/day to mm/day over the model area and
 accumulates groundwater storage from the STO-SS and STO-SY release terms
 rather than reconstructing it from mean head.
+
+For the explicitly prescribed `aquifer_well_mixed: 1` experiment, the
+adapter uses one native cell covering the total area; its one RIV boundary
+uses the supplied C unchanged. The setting changes the experiment's
+physical geometry, not the solver, timestep, storage terms or output
+mapping. The default distributed case and all old case inputs are unchanged.
+This is not an approximation that the 10 x 10 head field is uniform.
 
 Two simplifications from a single RIV cell:
 

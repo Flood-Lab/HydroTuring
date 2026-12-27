@@ -109,6 +109,11 @@ by its prescribed river head and storativity. Conservative references with
 an amplified boundary head or inflated storativity distinguish this absolute
 bound from recharge ordering. Contributed by Tommaso Cerruti (ETH Zurich).
 
+### `mass/aquifer-conductance-response` &middot; **merged**
+
+A prescribed well-mixed confined aquifer must relax at the rate implied by
+river conductance and storativity. Contributed by Xiao Cui (USTC).
+
 ### `mass/groundwater-datum-invariance` &middot; **merged**
 
 A common translation of all absolute groundwater heads and river elevations must leave the exchange trajectory unchanged.
@@ -162,6 +167,22 @@ account for the difference, and the evaporation response must exist.
 allocate the intercepted water the wrong way.
 
 Contributed by Yuanhang Liu.
+
+### `mass/soil-capacity-response` &middot; **merged**
+The same four-year alternating storm and demand-rich drydown weather with
+root-zone `soil_capacity_mm` 100 mm and 320 mm: a deeper soil column must
+reduce storm runoff, raise cumulative and rainless-drydown evaporation without
+external-exchange subsidies, carry additional soil moisture (`mrso`) and total
+reported storage into and draw both down across drydowns, and close both
+whole-record and per-drydown paired budgets across all reported stores.
+*Discriminates:* models that declare `soil_capacity_mm` and ignore it, invert
+its response, leak the buffered water, shift wet-day or dry-day evaporation
+without carrying additional `mrso` and total storage into and across drydowns,
+park storm overflow outside the soil in `channel` or `gw`, relabel another
+store under `mrso` without adding catchment storage, or substitute external
+`gwex` imports for storm-runoff buffering.
+
+Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
 
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a

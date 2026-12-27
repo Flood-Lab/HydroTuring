@@ -67,6 +67,8 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_confined_aquifer",
     "reference_confined_aquifer_implicit",
     "reference_amplified_river_head",
+    "reference_ignored_aquifer_conductance",
+    "reference_half_aquifer_conductance",
     "reference_inflated_aquifer_storage",
     "reference_spatial_capacity",
     "reference_spatial_et",
@@ -164,6 +166,14 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_interception_drier",
     "reference_interception_leaky",
     "reference_interception_no_canopy",
+    "reference_soil_capacity_blind",
+    "reference_soil_capacity_inverted",
+    "reference_soil_capacity_leaky",
+    "reference_soil_unbuffered",
+    "reference_soil_repartition",
+    "reference_soil_channel_park",
+    "reference_soil_relabel",
+    "reference_soil_gwex_import",
 }
 
 
