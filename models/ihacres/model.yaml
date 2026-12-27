@@ -1,5 +1,5 @@
 name: ihacres
-version: "2.1.2-ht.1"
+version: "2.1.2-ht.2"
 description: >
   IHACRES with the catchment moisture deficit module, in the form the MARRMoT toolbox
   gives it, m_05_ihacres_7p_1s from v2.1.2: one deficit store feeding effective
@@ -11,8 +11,8 @@ description: >
   point and the flow threshold set to the case's soil capacity, and the deficit starts
   at zero. The deficit is reported as absolute storage against soil_capacity_mm, and the
   water still in the routing as channel. README.md gives the provenance and the
-  sensitivity. The model has no snow, interception or groundwater store, which are
-  reported as identically zero under `zero_stores`.
+  sensitivity. The model has no snow or interception store, which are reported as
+  identically zero under `zero_stores`, and no groundwater store, which is not reported.
 authors:
   - "Barry Croke and Anthony Jakeman (IHACRES catchment moisture deficit module, 2004)"
   - "Wouter Knoben, Luca Trotter, and the MARRMoT contributors (toolbox and this formulation)"
@@ -28,7 +28,7 @@ timestep: PT1D
 
 emits:
   fluxes: [pr, evspsbl, mrro]
-  states: [mrso, snw, canopy, gw, channel]
+  states: [mrso, snw, canopy, channel]
 
 needs_forcing: [pr, pet]
 uses_static: [soil_capacity_mm]

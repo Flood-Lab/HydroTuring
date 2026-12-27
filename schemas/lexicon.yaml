@@ -393,5 +393,4 @@ crosswalk:
     mrso: "soil_capacity_mm - S1"
     snw: "0"
     canopy: "0"
-    gw: "0"
     channel: "sum(uhs{1}(2,:)) + sum(uhs{2}(2,:)) + sum(uhs{3}(2,:))"

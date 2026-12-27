@@ -48,8 +48,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-MODEL = {"name": "ihacres", "version": "2.1.2-ht.1"}
-COLUMNS = ["time", "pr", "evspsbl", "mrro", "mrso", "snw", "canopy", "gw", "channel"]
+MODEL = {"name": "ihacres", "version": "2.1.2-ht.2"}
+COLUMNS = ["time", "pr", "evspsbl", "mrro", "mrso", "snw", "canopy", "channel"]
 STEP_DAYS = {
     "PT1D": 1.0,
     "PT1H": 1.0 / 24.0,
@@ -267,7 +267,6 @@ def main() -> int:
                 f"{capacity - row[index['S1']]:.15g}",
                 0.0,
                 0.0,
-                0.0,
                 f"{routed:.15g}",
             ])
 
@@ -288,9 +287,9 @@ def main() -> int:
         "zero_stores": {
             "snw": "the model has no snow store; all precipitation enters as rain",
             "canopy": "the model has no interception store",
-            "gw": "the model has no groundwater store; slow flow is a unit hydrograph",
         },
         "not_reported": {
+            "gw": "the model has no groundwater store; slow flow is a unit hydrograph",
             "dis": "the model produces a depth of runoff, not a routed discharge",
         },
         "water_budget": water_budget(rows, forcing, dt_days, capacity, channel, uh_content, stdout),
