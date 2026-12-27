@@ -216,7 +216,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `summa` | 9 / 21 | 1 / 3 | 1 / 1 | 11 / 25 |
 | `cwatm` | 18 / 21 | 0 / 1 | 1 / 1 | 19 / 23 |
 | `lisflood` | 19 / 21 | 1 / 1 | 1 / 1 | 21 / 23 |
-| `modflow6` | 4 / 4 | – | – | 4 / 4 |
+| `modflow6` | 5 / 5 | – | – | 5 / 5 |
 | `hymod` | 19 / 20 | 1 / 1 | 1 / 1 | 21 / 22 |
 | `xaj` | 17 / 20 | 1 / 1 | 1 / 1 | 19 / 22 |
 | `gr4j` | 19 / 20 | 1 / 1 | 1 / 1 | 21 / 22 |
