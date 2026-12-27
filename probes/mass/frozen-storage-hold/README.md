@@ -129,8 +129,15 @@ Off the gate, `reference_sublimating`, `reference_snow_bypass` and
 `reference_calendar` pass; the last repeats its baseflow by the year, but its
 snow is driven by the air.
 
-`flex_lumped` and `flex_topo` declare that they have no snow module and are
-N/A. The packaged models that run in containers have not been scored yet.
+`flex_lumped` and `flex_topo` declare that they have no snow module and are N/A.
+
+Of the packaged models that run in containers, eleven pass on the gate seeds and
+on ten other seeds each: `cwatm`, `hbvec_raven`, `hype`, `lisflood`, `mhm`,
+`noahmp`, `prms`, `shud`, `summa`, `vic` and `wflow_sbm`. `google_flood_forecast`
+fails *held*, by a small margin: 7.9% of the added water is in the river before
+the frost ends on the gate seeds, and on the ten others between 4.1% and 7.3%,
+with six of the ten over the limit. One of the six also releases too little,
+15.8%.
 
 ## Adapting a model to this probe
 
