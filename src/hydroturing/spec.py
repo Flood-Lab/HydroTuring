@@ -150,6 +150,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_uniform_flow",
     "reference_saint_venant",
     "reference_fixed_celerity",
+    "reference_split_delay",
     "reference_wrong_roughness",
     "reference_wrong_slope",
     "reference_network_exact",
