@@ -19,8 +19,10 @@ These results describe one documented point in parameter space. The verdict does
 depend on the point, which is the finding: see "Alternative parameters".
 
 **Added since.** The figures above are the first evaluation. The model has since been
-scored on `momentum/slope-roughness-monotonicity`, which it passes; see
-[that probe's README](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone).
+scored on two more probes and passes both: `momentum/slope-roughness-monotonicity`, see
+[that probe's README](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone),
+and `momentum/passive-reach-attenuation`, see
+[that probe's README](../../probes/momentum/passive-reach-attenuation/README.md#why-the-gate-uses-reference_saint_venant-alone).
 
 ### The failure
 

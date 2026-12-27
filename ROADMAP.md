@@ -416,3 +416,14 @@ direction by the wrong amount, or clip their inputs to a training range.
 Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
 China Institute of Water Resources and Hydropower Research, Beijing, China;
 GitHub: hydro-zy).
+
+### `momentum/passive-reach-attenuation` &middot; **merged**
+One flood enters a short and a long reach that add no water. The outlet peak may
+not exceed the inlet peak, the outflow may not fall below base flow, and the
+longer reach may not have the higher peak. Translation without attenuation
+passes.
+*Discriminates:* routers that conserve volume and still draw an impossible
+hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
+Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
+Laboratory of Water Cycle and Water Security, China Institute of Water Resources
+and Hydropower Research, Beijing, China).
