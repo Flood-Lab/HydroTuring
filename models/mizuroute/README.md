@@ -16,6 +16,14 @@ own Makefile, unmodified. Issue #132.
 in "The five schemes" is as much the result as the verdict is. These results describe one
 documented point in parameter space.
 
+**Added since.** The table above is the first evaluation. The model has since been
+scored on two more probes. It passes `momentum/slope-roughness-monotonicity`; see
+[that probe's README](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone).
+On `momentum/passive-reach-attenuation` it is FAIL (VIOLATION) on
+`flood_volume`: a 20 km reach given as one segment does not return to its initial
+storage after a flood. The failure depends on the segment length and on the seed;
+see [that probe's README](../../probes/momentum/passive-reach-attenuation/README.md#what-the-mizuroute-failure-means).
+
 ### Why it passes
 
 `diffusive_wave` in `dfw_route.f90` recomputes the wave speed at every step: `ck` is
