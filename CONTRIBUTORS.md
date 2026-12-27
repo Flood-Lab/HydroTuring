@@ -29,6 +29,7 @@ long.
 | `mass/groundwater-datum-invariance` | Zhenjiang Wu (Xi’an Jiaotong University) |
 | `mass/aquifer-recharge-ordering` | Zhenjiang Wu (Institute of Global Environmental Change, Xi’an Jiaotong University) |
 | `mass/aquifer-equilibrium-bounds` | Tommaso Cerruti (Department of Computer Science, ETH Zurich, Zurich, Switzerland) |
+| `mass/aquifer-conductance-response` | Xiao Cui (University of Science and Technology of China, Hefei, China) |
 | `mass/area-invariance` | Zhi Li (CU Boulder) |
 | `mass/response-nonnegativity` | Zhi Li (CU Boulder) |
 | `mass/antecedent-monotonicity` | Zhi Li (CU Boulder) |
@@ -37,6 +38,7 @@ long.
 | `mass/precipitation-counterfactual` | Qingyi Yang (Politecnico di Milano) |
 | `mass/human-abstraction` | Yuanhang Liu (Independent Researcher) |
 | `mass/interception-response` | Yuanhang Liu (Independent Researcher) |
+| `mass/soil-capacity-response` | Junwei He (University of Chinese Academy of Sciences, Beijing, China) |
 | `mass/extreme-event-closure` | Taiqi Lian (Laboratory of Catchment Hydrology and Geomorphology, École Polytechnique Fédérale de Lausanne (EPFL), 1951 Sion, Switzerland) |
 | `mass/snowpack-mass-closure` | Jinlong Hu (State Key Laboratory of Earth Surface Processes and Disaster Risk Reduction, Faculty of Geographical Science, Beijing Normal University, Beijing, China) |
 | `mass/gw-sw-exchange-consistency` | Yaji Wang (University of Illinois Urbana-Champaign) |

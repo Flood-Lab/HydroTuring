@@ -1,0 +1,25 @@
+name: reference_soil_relabel
+version: "1.0.0"
+description: >
+  Synthetic negative control for mass/soil-capacity-response. Runs an identical
+  fixed 80 mm soil bucket over a groundwater store on both declared capacities
+  (total storage mrso + gw + snw + canopy is bit-identical on every step). On
+  the 320 mm run it reports half of gw under mrso (within soil_capacity_mm) and
+  diverts up to 60% of daily runoff to evaporation within PET. Conserves water
+  exactly on every step, keeps all states in bounds, respects PET, clears all
+  flux floors, and passes an mrso-only storage_carryover check despite zero
+  extra total catchment storage at drydown onset or drawdown — caught
+  specifically by requiring both mrso and total reported storage carryover.
+authors: ["Junwei He"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy, gw]
+needs_forcing: [pr, tas, pet]
+needs_static: [soil_capacity_mm, canopy_capacity_mm]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
