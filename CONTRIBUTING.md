@@ -108,6 +108,27 @@ is submitted before all listed authors have seen and approved it.
 If you are unsure whether what you have in mind clears the bar, ask in your
 proposal issue. We would rather tell you up front than have you guess.
 
+## License of contributions
+
+You keep the copyright in what you contribute. By opening a pull request, you
+agree to license your contribution to the project, and to everyone who
+receives it, under these terms:
+
+| What you contribute | License |
+| --- | --- |
+| Code, including probes, tests, adapters and configuration files | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Documentation, figures and data | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+You also confirm that you have the right to do so. If your employer or
+university owns your work, get its permission first. If your contribution
+includes someone else's work, name the source and its license in the pull
+request. A packaged model keeps its own license, as named in its `model.yaml`.
+
+The repository as a whole is still released under the terms in
+[LICENSE](LICENSE). These terms let the project move to an open-source license
+later. They apply to pull requests opened after this section was added.
+Authors of earlier contributions are asked separately.
+
 ## Contributing a probe
 
 ### 0. Pick something from the roadmap
