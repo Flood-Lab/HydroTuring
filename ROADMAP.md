@@ -195,6 +195,17 @@ the demand.
 
 Contributed by Valmik Nahata.
 
+### `mass/snow-cooling-response` &middot; **merged**
+The same precipitation under winters 1, 2 and 4 degrees colder: more of it is
+held as snow and released later, so averaged over the water years the runoff
+must move later and the winter runoff fall, and a reported snowpack may not shrink or melt out
+earlier along the ladder.
+*Discriminates:* models whose snow, or whose runoff seasonality, comes from
+the calendar or from climatology rather than from the air; they pass
+phase-counterfactual by doing nothing.
+
+Contributed by Valmik Nahata.
+
 ### `mass/frozen-storage-hold` &middot; **merged**
 A known depth of precipitation added inside a long hard frost, then on the same
 days in mild air. The snow may not move the river before the frost ends and
