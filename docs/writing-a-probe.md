@@ -140,6 +140,7 @@ Every one is binary.
 | `response_nonnegativity` | after an added storm the perturbed runoff is never below the control's, on any step | paired runs |
 | `antecedent_monotonicity` | the same storm after more rain runs off more, and no more than the extra rain | paired runs |
 | `phase_invariance` | the same water as rain instead of snow leaves the integrated volumes within a share of the rain | paired runs |
+| `cooling_response` | along a ladder of colder winters over the same precipitation, the coldest rung moves the runoff centre of timing, averaged over the water years, at least 3 days later with at least 5% less winter runoff, and a reported snowpack neither shrinks nor melts out earlier at any rung; N/A for a model that declares no snow store and reports none | paired runs, a ladder |
 | `demand_consistency` | evaporation reaches demand when the model's own soil is wettest, never exceeds it, and falls when driest | one run |
 | `energy_closure` | net radiation is accounted for by the heat fluxes leaving the surface: the cumulative residual of signed `rn` against the `sinks` stays within `threshold` of accumulated `abs(rn)`, or the mean step residual within the absolute `floor` | one run |
 | `energy_closure_by_phase` | the mean absolute surface-energy residual in each contiguous day or night stays within the larger of the relative radiation tolerance and the absolute flux floor | one run, contiguous day/night blocks |
@@ -175,7 +176,7 @@ Picking a denominator for `closure` and `regime_transfer`:
 | Denominator | Use for | Floor |
 | --- | --- | --- |
 | `sum_pr` | water budgets | not needed, precipitation is non-negative |
-| `sum_inflow` | routing, `closure` only | not needed |
+| `sum_inflow` | routing | not needed |
 
 Both are non-negative, so the same series is the budget's source and its
 denominator. An energy budget is not a denominator of `closure`: net
@@ -189,13 +190,27 @@ criteria now refuse it by name.
 
 `sum_inflow` reads the public forcing column `q_in`: prescribed river inflow
 in m3/s, positive into the routing control volume. Before comparing it with
-the suite's mm/day water fluxes and mm storages, `closure` converts each row
-to catchment-equivalent depth using `area_km2`; a probe using this denominator
-therefore also needs that static area. `regime_transfer` does not make that
-conversion yet, so it would read 1 m3/s as 1 mm/day and report a balanced
-routing budget as leaking; it refuses `sum_inflow` until it does. The probe must list `q_in` under
+the suite's mm/day water fluxes and mm storages, both criteria convert each
+row to catchment-equivalent depth using `area_km2`, through one shared
+conversion, as `q_in * 86.4 * dt_days / area_km2`; a probe using this
+denominator therefore also needs that static area, and either criterion
+refuses the case when it is missing or not positive. Read as raw m3/s, 1 m3/s
+through 100 km2 balanced by 0.864 mm/day of outflow would show a 13.6 %
+residual. The probe must list `q_in` under
 `requires.forcing`, and an eligible model must actually consume it through
-`needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`.
+`needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`. A
+missing or infinite `q_in` in the scored window is malformed forcing, and both
+criteria refuse the case rather than score it.
+
+The same conversion applies to the other side of the budget. A routing model
+such as mizuRoute or RVIC reports its routed outflow only as `dis`, in m3/s,
+so a probe scoring it lists `sinks: [dis]`, and every water budget spreads a
+`dis` term over `area_km2` exactly as it spreads `q_in`. That holds for the
+sinks of `closure` and `regime_transfer` and for the terms of
+`counterfactual_response` and `human_abstraction`, whatever the denominator,
+and each refuses a `dis` term when the area is missing or not positive. Left
+in raw m3/s, a reach passing on all of its inflow would show a 15.7 %
+residual, and one losing 10 % of it would pass at 4.2 %.
 
 ### Labelled stretches
 
@@ -204,7 +219,9 @@ which is how a failure confined to a rare stretch is kept from being diluted
 by an ordinary one. The generator marks each step with a `_regime` column.
 Like `closure`, it counts a declared exchange with the outside (`gwex` unless
 `sources` names others) as a source in each stretch's budget and leaves it out
-of the denominator.
+of the denominator. A model may leave an optional term out, but one it reports
+with a missing or infinite value fails the criterion, which names the column.
+That covers the scored window and, for a store, the state carried into it.
 
 Any column whose name begins with `_` is an annotation: the criteria see it and
 the harness strips it before staging, so the model never receives it. That is

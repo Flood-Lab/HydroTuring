@@ -77,9 +77,9 @@ The deficit starts at 0 (a full soil), the routing vectors empty. Solver setting
 
 ## Evaluation
 
-Gate seeds, all 45 probes, as packaged: **2 PASS, 21 FAIL, 22 N/A** (20 INCOMPLETE, 2
+Gate seeds, all 46 probes, as packaged: **2 PASS, 21 FAIL, 23 N/A** (20 INCOMPLETE, 3
 INCOMPATIBLE). The default window applies. The same suite with only the routing changed (quick flow
-at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FAIL, 22 N/A**.
+at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FAIL, 23 N/A**.
 
 | Probe | As packaged | Routing changed | Mechanism |
 | --- | --- | --- | --- |
@@ -108,8 +108,9 @@ at a 2-day e-folding time, no pure delay; see "Routing" below): **13 PASS, 10 FA
 | `momentum/routing-conservation` | FAIL `routing_conservation`, `non_degenerate` | FAIL `routing_conservation` | slow flow held as `channel` |
 
 N/A in both: 20 INCOMPLETE (outputs the model does not have, such as `gwex`, `snm`, `dis`, `stage`
-and the groundwater-exchange components) and 2 INCOMPATIBLE (`mass/interception-response` and
-`momentum/routing-lag-consistency`, which need static inputs the model does not consume).
+and the groundwater-exchange components) and 3 INCOMPATIBLE (`mass/interception-response` and
+`momentum/routing-lag-consistency`, which need static inputs the model does not consume, and
+`mass/snow-cooling-response`, which needs `tas`).
 
 Every mechanism below was checked on the harness's own cases, against MARRMoT's fluxes or the
 model's stores. The flux functions are MARRMoT's. The parameter values are this package's, and
@@ -215,7 +216,7 @@ The model never reads `abstr`, so all 380 mm of the prescribed withdrawal is mis
   wilting point and flow threshold at the soil capacity decide how far the deficit runs past it.
 - Several verdicts depend on `lp` being set to the soil capacity. With the routing changed and `lp`
   at half the capacity, `antecedent-monotonicity`, `dry-down`, `precipitation-counterfactual` and
-  `soil-capacity-response` pass and `energy/pet-consistency` fails: 16 PASS, 7 FAIL, 22 N/A.
+  `soil-capacity-response` pass and `energy/pet-consistency` fails: 16 PASS, 7 FAIL, 23 N/A.
   `state_bounds` still fails on four probes, with `mrso` down to -22 mm instead of -310 mm.
 - `marrmot_water_balance_mm` in `run.json` is MARRMoT's `check_waterbalance`, which sums rain rates
   without `delta_t`, so it is a balance in mm only at a daily step and is left out otherwise.
