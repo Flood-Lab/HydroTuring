@@ -244,9 +244,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `noahmp` | 18 / 24 | 3 / 5 | – | 21 / 29 |
 | `rvic` | – | – | 2 / 3 | 2 / 3 |
 | `mizuroute` | – | – | 2 / 3 | 2 / 3 |
-| `flex_lumped` | 22 / 22 | 1 / 1 | 5 / 5 | 28 / 28 |
-| `flex_topo` | 22 / 22 | 1 / 1 | 4 / 4 | 27 / 27 |
-| `sacsma_snow17` | 22 / 22 | 1 / 1 | 4 / 4 | 27 / 27 |
+| `flex_lumped` | 22 / 22 | 1 / 1 | 6 / 6 | 29 / 29 |
+| `flex_topo` | 22 / 22 | 1 / 1 | 5 / 5 | 28 / 28 |
+| `sacsma_snow17` | 22 / 22 | 1 / 1 | 5 / 5 | 28 / 28 |
 
 </details>
 <!-- /law-numbers -->
