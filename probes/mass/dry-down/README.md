@@ -27,6 +27,9 @@ catchment that could hold 322, rising with each winter. An LSTM that has
 learned a baseflow floor from its training basins does the same thing more
 quietly.
 
+When a model reports a non-zero `gwex`, the result also shows its net total over the
+dry years next to the runoff. It is not scored.
+
 Demand is constant because a seasonal one can raise the flow without rain.
 SAC-SMA evaporates water from the channel in proportion to unmet demand, so
 a cool week takes less and the flow rises slightly. Version 1 kept the

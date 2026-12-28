@@ -172,6 +172,11 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
         if var in w.state0.index:
             bound += max(0.0, float(w.state0[var]))
     days = len(runoff) * w.dt_days
+    # Shown, not scored: a declared exchange can hold a store up through the
+    # drought, and the runoff total alone does not say so.
+    exchange = None
+    if "gwex" in w.table.columns:
+        exchange = float(w.volume(w.table["gwex"].to_numpy(dtype=float)).sum())
 
     failures = []
     if runoff.min() < -1e-9:
@@ -203,19 +208,23 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
             )
 
     ok = not failures
+    message = (
+        f"drains without rain: {total:.0f} mm over {days:g} dry days against a "
+        f"{bound:.0f} mm bound, and nothing rises"
+        if ok
+        else "; ".join(failures)
+    )
+    if exchange:
+        message += f" (not scored: net gwex {exchange:+.1f} mm, {total:.1f} mm ran off)"
     return CriterionResult(
         name="dry_down",
         status=PASS if ok else FAIL,
         value=total / bound if bound > 0 else None,
         threshold=1.0,
-        message=(
-            f"drains without rain: {total:.0f} mm over {days:g} dry days against a "
-            f"{bound:.0f} mm bound, and nothing rises"
-            if ok
-            else "; ".join(failures)
-        ),
+        message=message,
         diagnostics={
             "runoff_total_mm": total,
+            "gwex_total_mm": exchange,
             "storage_bound_mm": bound,
             "dry_days": days,
             "worst_block_rise": rises,

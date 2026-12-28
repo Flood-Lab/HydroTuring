@@ -133,6 +133,21 @@ def test_exact_model_drains_and_a_climatology_keeps_flowing():
     assert "more than" in drain.message and "rose" in drain.message
 
 
+def test_dry_down_shows_a_declared_exchange_without_scoring_it():
+    probe = registry.find_probe("mass/dry-down")
+    run = _runs(probe, "reference_bucket", 3)["_"]
+    params = _params(probe, "dry_down")
+    plain = get("dry_down")(run, probe, params)
+    assert plain.diagnostics["gwex_total_mm"] == 0
+    assert "gwex" not in plain.message
+
+    run.table["gwex"] = 0.5
+    shown = get("dry_down")(run, probe, params)
+    assert (shown.status, shown.value) == (plain.status, plain.value)
+    assert shown.diagnostics["gwex_total_mm"] == pytest.approx(0.5 * 730)
+    assert "net gwex +365.0 mm" in shown.message
+
+
 def test_dry_down_refuses_a_record_with_rain():
     closure = registry.find_probe("mass/catchment-closure")
     runs = _runs(closure, "reference_bucket", 3)
