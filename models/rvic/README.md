@@ -16,7 +16,7 @@ on Linux. Both used adapter `1.1.1-ht.4`.
 | `momentum/slope-roughness-monotonicity` | PASS | [The response to changes in the river bed](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone) is consistent with the prescribed slope and roughness. |
 | `momentum/passive-reach-attenuation` | PASS | [Peak, dip and flood volume](../../probes/momentum/passive-reach-attenuation/README.md#why-the-gate-uses-reference_saint_venant-alone) stay within the specified bounds. |
 | `momentum/froude-similarity` | PASS | The impulse response is rebuilt for each reach. Its speed can change between scaled runs even though it stays fixed within each run. |
-| The other 42 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
+| The other 43 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
 
 The parameter checks in "Alternative parameters" concern the wave-speed verdict.
 
