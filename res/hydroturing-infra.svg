@@ -148,6 +148,8 @@
 <text x="496" y="229" class="probe">subcritical</text>
 <circle cx="488" cy="239.5" r="2.4" fill="#2C7A57"/>
 <text x="496" y="243" class="probe">wave speed</text>
+<circle cx="488" cy="251.5" r="2.4" fill="#2C7A57"/>
+<text x="496" y="255" class="probe">roughness</text>
 <circle cx="488" cy="253.5" r="2.4" fill="#2C7A57"/>
 <text x="496" y="257" class="probe">bed response</text>
 <circle cx="488" cy="267.5" r="2.4" fill="#2C7A57"/>
