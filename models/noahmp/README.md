@@ -54,6 +54,8 @@ the column's soil water and runoff, about the size of single-precision rounding 
 | `ts` | `TemperatureRadSfc` | Noah-MP inverts it from `RadLwEmitSfc` |
 | `hfg_bottom` | `2 k1 (T1 - T2) / -z2` | Fourier flux through the base of the first soil layer, from the conductivity and end-of-step temperatures of the implicit solve; not a residual of the temperature change |
 | `tsoil_layer` | `TemperatureSoilSnow(1)` | first soil layer, end of step |
+| `sensible_heat_conductance` | `DensityAirRefHeight * ConstHeatCapacAir / ResistanceShBareGrd` | bare-ground native bulk conductance for sensible heat, averaged with `hfss` over substeps |
+| `ts_sensible` | conductance-weighted `TemperatureGrdBare` | aerodynamic bare-ground surface temperature weighted by native bulk conductance over substeps |
 | `mrso` | `SoilMoisture` over layer thickness | liquid and ice |
 | `snw` | `SnowWaterEquiv` | |
 | `canopy` | `CanopyLiqWater + CanopyIce` | |

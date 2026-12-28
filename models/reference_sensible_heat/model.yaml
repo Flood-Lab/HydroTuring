@@ -1,0 +1,21 @@
+name: reference_sensible_heat
+version: "1.0.0"
+description: >
+  Bare-surface dry slab with wind-dependent bulk sensible-heat conductance and
+  nonlinear radiative surface balance integrated with RK4 quadrature. Reports
+  matching interval-mean hfss, sensible_heat_conductance and conductance-weighted
+  ts_sensible. Synthetic positive reference for energy/sensible-heat-consistency.
+authors: ["Haoyang Su"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [pr, hfls, hfss, hfg, hfg_bottom]
+  states: []
+  diagnostics: [sensible_heat_conductance, ts_sensible]
+needs_forcing: [pr, tas, rsds, rlds, sfcWind, huss, ps]
+needs_static: [canopy_capacity_mm, soil_porosity, soil_water_content_initial, soil_temperature_initial]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

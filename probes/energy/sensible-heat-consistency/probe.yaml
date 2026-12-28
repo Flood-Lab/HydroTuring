@@ -1,0 +1,71 @@
+id: energy/sensible-heat-consistency
+title: Sensible heat must match native conductance and temperature difference
+law: energy
+track: synthetic
+version: 1
+
+authors:
+  - name: Haoyang Su
+    affiliation: >-
+      Fudan University and Shanghai Innovation Institute, Shanghai, China
+    orcid: "0000-0003-3378-1440"
+    github: Hoyant-Su
+
+description: >
+  In a warm, dry bare-soil column driven by hourly radiation and varying wind,
+  the reported interval-mean sensible heat flux must agree with the model's
+  reported native bulk conductance multiplied by the difference between its
+  conductance-weighted aerodynamic surface temperature and forcing air
+  temperature. Every scored hour must agree within 5 percent of the implied
+  flux magnitude or 2 W m-2, whichever is larger, and every diurnal cycle must
+  excite at least one interval above 40 W m-2.
+
+requires:
+  fluxes: [hfss]
+  states: []
+  diagnostics: [sensible_heat_conductance, ts_sensible]
+  forcing: [pr, tas, rsds, rlds, sfcWind, huss, ps]
+  static:
+    - canopy_capacity_mm
+    - soil_porosity
+    - soil_water_content_initial
+    - soil_temperature_initial
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1H
+  period_days: 3
+  spinup_days: 2
+  min_window_days: 3
+  max_output_mb: 2.0
+  max_runtime_s: 60
+
+criteria:
+  - sensible_heat_identity:
+      flux: hfss
+      conductance: sensible_heat_conductance
+      surface_temperature: ts_sensible
+      air_temperature: tas
+      rel_tol: 0.05
+      abs_floor: 2.0
+      min_excitation: 40.0
+      cycle_hours: 24.0
+
+baselines:
+  must_pass: [reference_sensible_heat]
+  must_fail:
+    reference_half_conductance: sensible_heat_identity
+    reference_double_conductance: sensible_heat_identity
+    reference_zero_sensible: sensible_heat_identity
+
+provenance: >
+  Synthetic, generated at run time from the recorded seed. Incoming diurnal
+  shortwave, downward longwave, warm near-surface air temperature and hourly
+  wind vary by seed over a dry, snow-free bare-soil surface (canopy capacity 0,
+  soil porosity 0.464, initial volumetric soil water content 0.005). Each model
+  computes its own surface exchange and aerodynamic resistance from incoming
+  weather; the criterion checks internal consistency between reported sensible
+  heat, mean native conductance and conductance-weighted surface temperature.
+  Proposal and agreed scope:
+  https://github.com/Flood-Lab/HydroTuring/issues/196.

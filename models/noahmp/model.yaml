@@ -33,7 +33,7 @@ substep: {PT1D: PT1H}
 emits:
   fluxes: [pr, evspsbl, mrro, sbl, snm, hfls, hfss, hfg, rlus, hfg_bottom]
   states: [mrso, snw, canopy]
-  diagnostics: [ts, tsoil_layer]
+  diagnostics: [ts, tsoil_layer, sensible_heat_conductance, ts_sensible]
 
 # pet builds the sky wherever a case supplies neither rn nor both rsds and rlds.
 needs_forcing: [pr, tas, pet]

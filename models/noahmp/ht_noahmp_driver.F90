@@ -23,6 +23,7 @@
 program ht_noahmp_driver
 
   use Machine
+  use ConstantDefineMod, only: ConstHeatCapacAir
   use NoahmpVarType
   use NoahmpIOVarType
   use NoahmpIOVarInitMod
@@ -49,7 +50,7 @@ program ht_noahmp_driver
   implicit none
 
   integer, parameter :: FORCING_COLUMNS = 10
-  integer, parameter :: OUTPUT_COLUMNS = 49
+  integer, parameter :: OUTPUT_COLUMNS = 51
 
   type(NoahmpIO_type) :: NoahmpIO
 
@@ -316,7 +317,7 @@ contains
     type(noahmp_type), intent(in) :: noahmp
     real(8), intent(out) :: out(OUTPUT_COLUMNS)
     integer :: k
-    real(8) :: soil_water, flux_bottom
+    real(8) :: soil_water, flux_bottom, g_sensible, g_ts_sensible
 
     soil_water = 0.d0
     do k = 1, noahmp%config%domain%NumSoilLayer
@@ -329,6 +330,13 @@ contains
     flux_bottom = 2.d0 * dble(noahmp%energy%state%ThermConductSoilSnow(1)) * &
          (dble(noahmp%energy%state%TemperatureSoilSnow(1)) - dble(noahmp%energy%state%TemperatureSoilSnow(2))) / &
          (-dble(noahmp%config%domain%DepthSoilLayer(2)))
+    if (dble(noahmp%energy%state%ResistanceShBareGrd) > 0.d0) then
+       g_sensible = dble(noahmp%energy%state%DensityAirRefHeight) * &
+            dble(ConstHeatCapacAir) / dble(noahmp%energy%state%ResistanceShBareGrd)
+    else
+       g_sensible = 0.d0
+    endif
+    g_ts_sensible = g_sensible * dble(noahmp%energy%state%TemperatureGrdBare)
 
     out = (/ &
          dble(noahmp%forcing%RadSwDownRefHeight), &           !  1
@@ -380,7 +388,9 @@ contains
          flux_bottom, &                                       ! 47
          dble(noahmp%energy%state%HeatCapacSoilSnow(1)), &    ! 48
          merge(dble(noahmp%water%flux%RainfallGround), 0.d0, &
-               noahmp%config%domain%NumSnowLayerNeg == 0) /)  ! 49
+               noahmp%config%domain%NumSnowLayerNeg == 0), &  ! 49
+         g_sensible, &                                        ! 50
+         g_ts_sensible /)                                     ! 51
   end subroutine read_column
 
 end program ht_noahmp_driver

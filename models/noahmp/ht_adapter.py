@@ -119,7 +119,7 @@ import numpy as np
 
 MODEL = {"name": "noahmp", "version": "5.2.1-17751dc.5"}
 COLUMNS = ["time", "pr", "evspsbl", "mrro", "sbl", "snm", "hfls", "hfss", "hfg", "rlus", "hfg_bottom",
-           "mrso", "snw", "canopy", "ts", "tsoil_layer"]
+           "mrso", "snw", "canopy", "ts", "tsoil_layer", "sensible_heat_conductance", "ts_sensible"]
 
 DRIVER = os.environ.get("NOAHMP_DRIVER", "/opt/noahmp/ht_noahmp_driver")
 SHIPPED = Path(os.environ.get("NOAHMP_SETTINGS", "/opt/noahmp"))
@@ -136,6 +136,7 @@ OUTPUT_NAMES = [
     "PondSfcThinSnwMelt", "PondSfcThinSnwComb", "PondSfcThinSnwTrans", "SoilWater", "SnowWaterEquiv", "SnowDepth",
     "CanopyLiqWater", "CanopyIce", "WaterStorageAquifer", "NumSnowLayerNeg", "VegFrac", "VegAreaIndEff",
     "TemperatureSoil1", "HeatSoil1Bottom", "HeatCapacSoil1", "RainWithoutPack",
+    "SensibleHeatConductance", "SensibleConductanceTimesTs",
 ]
 
 # Eight significant digits, about what single precision resolves, and single precision is
@@ -439,6 +440,8 @@ def simulate(rows: list[dict], columns: list[str], static: dict, timestep: str, 
 
     per_day = SECONDS_PER_DAY
     ponds = out["PondSfcThinSnwMelt"] + out["PondSfcThinSnwComb"] + out["PondSfcThinSnwTrans"]
+    g_sensible = out["SensibleHeatConductance"]
+    ts_sensible = np.where(g_sensible > 0.0, out["SensibleConductanceTimesTs"] / np.where(g_sensible > 0.0, g_sensible, 1.0), out["TemperatureGrd"])
     result = {
         "evspsbl": (out["EvapCanopyNet"] + out["Transpiration"] + out["EvapGroundNet"]) * per_day,
         "mrro": (out["RunoffSurface"] + out["RunoffSubsurface"]) / noah_days,
@@ -454,6 +457,8 @@ def simulate(rows: list[dict], columns: list[str], static: dict, timestep: str, 
         "canopy": out["CanopyLiqWater"] + out["CanopyIce"],
         "ts": out["TemperatureRadSfc"],
         "tsoil_layer": out["TemperatureSoil1"],
+        "sensible_heat_conductance": g_sensible,
+        "ts_sensible": ts_sensible,
     }
     for name, values in result.items():
         if not np.isfinite(values).all():
