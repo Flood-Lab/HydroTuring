@@ -183,6 +183,10 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_relabel",
     "reference_soil_gwex_import",
     "reference_annual_budyko",
+    "reference_linear_reservoir",
+    "reference_block_budyko",
+    "reference_intermittency_inverted",
+    "reference_storm_leaky",
 }
 
 

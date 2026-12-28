@@ -1,0 +1,19 @@
+name: reference_intermittency_inverted
+version: "1.0.0"
+description: >
+  Negative control for mass/rainfall-intermittency-response. Conserves mass
+  and obeys 0 <= evspsbl <= pet, yet routes gentle showers directly to fast
+  runoff while absorbing heavy storms into slow soil retention, producing
+  negative dQ_net and positive dE under storm concentration.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [pr, evspsbl, mrro, dis]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

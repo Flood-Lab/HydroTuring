@@ -1,0 +1,19 @@
+name: reference_block_budyko
+version: "1.0.0"
+description: >
+  Negative control for mass/rainfall-intermittency-response. Applies Fu's
+  Budyko curve to trailing 45-day means of pr and pet with exact daily storage
+  closure. Passes seasonal rain-demand-timing yet sees identical 45-day block
+  totals under dispersed and concentrated rainfall.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [pr, evspsbl, mrro, dis]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

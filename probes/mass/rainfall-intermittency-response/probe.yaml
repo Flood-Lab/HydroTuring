@@ -1,0 +1,110 @@
+id: mass/rainfall-intermittency-response
+title: Concentrating the same rain into intense storms under constant demand must raise runoff and lower evaporation
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  A paired forcing counterfactual testing rainfall intermittency (storm
+  concentration) partitioning under strictly constant evaporative demand and
+  identical block-by-block total precipitation. Two three-year daily runs
+  share byte-identical catchment attributes, constant warm snow-free air
+  temperature, constant daily PET, and identical total precipitation inside
+  every repeating 45-day block: in dispersed, each block's rain falls as 22
+  alternating gentle showers; in concentrated, the exact same block rain
+  falls as a 6-day storm spell followed by 39 dry days. Saturating canopy
+  interception, upper-soil storage, and daily evaporative demand must raise
+  cumulative runoff by at least 3% of total rain (net of any extra gwex
+  import) and lower cumulative evaporation by at least 2% of total rain while
+  closing both single-run and paired differential mass budgets.
+
+requires:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_years: 3
+  spinup_days: 365
+  min_window_days: 1095
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  variants: [dispersed, concentrated]
+
+criteria:
+  # Precondition 1: single-run water budget closes within 5% of P in both variants.
+  - closure:
+      sinks: [evspsbl, mrro]
+      denominator: sum_pr
+      threshold: 0.05
+      all_variants: true
+
+  # Precondition 2: cumulative evaporation stays within [0, PET] in both variants.
+  - et_plausible:
+      all_variants: true
+
+  # Precondition 3: non-trivial runoff partition and variability in both variants.
+  - non_degenerate:
+      runoff_ratio: [0.02, 0.98]
+      min_flux_cv: 0.1
+      cv_variables: [mrro]
+      all_variants: true
+
+  # Precondition 4: reported precipitation matches supplied forcing in both variants.
+  - forcing_fidelity:
+      variables: [pr]
+      rtol: 1.0e-6
+      all_variants: true
+
+  # Paired intermittency criterion bundling Checks 1-4:
+  # - paired differential mass closure: |R_pair| <= max(0.05 * P, 1.0 mm)
+  #   (P is strictly bounded in [3855, 5962] mm over the sampling box)
+  # - storm-concentration runoff increase (net of extra gwex import):
+  #   0.03 <= dQ_net / P <= 0.60 (canonical baselines span +0.096 to +0.386)
+  # - storm-concentration evaporation decrease:
+  #   dE / P <= -0.02 (canonical baselines span -0.387 to -0.099)
+  # - pair-integrity guard: identical pet and tas day by day, identical total pr
+  - rainfall_intermittency_response:
+      control: dispersed
+      perturbed: concentrated
+      pair_closure_threshold: 0.05
+      pair_closure_floor_mm: 1.0
+      min_runoff_share: 0.03
+      max_runoff_share: 0.60
+      max_evap_share: -0.02
+      forcing_rtol: 1.0e-6
+
+baselines:
+  must_pass: [reference_bucket, flex_lumped, flex_topo, sacsma_snow17]
+  must_fail:
+    # Linear storage-ET reservoir: closes budgets, passes seasonal rain-demand-timing,
+    # fails under constant PET because temporal superposition erases clustering.
+    reference_linear_reservoir: rainfall_intermittency_response
+    # Trailing 45-day Fu Budyko model: closes budgets, passes seasonal
+    # rain-demand-timing, sees identical 45-day block totals here.
+    reference_block_budyko: rainfall_intermittency_response
+    # Routes gentle showers to runoff and heavy storms to slow soil retention
+    # (conserves mass, fails partitioning in the opposite direction).
+    reference_intermittency_inverted: rainfall_intermittency_response
+    # Existing annual-total Budyko model.
+    reference_annual_budyko: rainfall_intermittency_response
+    # Drops 45% of storm-day runoff without storage accounting (closure sanity control).
+    reference_storm_leaky: rainfall_intermittency_response
+  must_fail_only:
+    - reference_linear_reservoir
+    - reference_block_budyko
+    - reference_intermittency_inverted
+
+provenance: >
+  Synthetic, generated at run time from the recorded seed. Constant warm tas,
+  constant daily pet, catchment attributes, and per-45-day-block precipitation
+  totals are drawn once per seed before branching on variant (dispersed vs
+  concentrated), guaranteeing identical block-by-block and total precipitation.
+  Proposal: https://github.com/Flood-Lab/HydroTuring/issues/298.

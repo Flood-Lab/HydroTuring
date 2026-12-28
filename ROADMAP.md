@@ -206,6 +206,20 @@ phase-counterfactual by doing nothing.
 
 Contributed by Valmik Nahata.
 
+### `mass/rainfall-intermittency-response` &middot; **merged**
+Two three-year daily runs share identical catchment attributes, constant warm
+temperature, constant daily PET, and identical total precipitation inside every
+45-day block: 22 alternating gentle showers (`dispersed`) versus a 6-day storm
+spell (`concentrated`). Concentrating rain into intense storms must raise
+cumulative runoff by at least 3% of total rain (net of extra `gwex` import)
+and lower cumulative evaporation by at least 2% of total rain while closing
+both single-run and paired differential water budgets within 5% (1 mm floor).
+*Discriminates:* linear storage-ET reservoirs and sub-monthly (45-day) Budyko
+models that close mass and pass seasonal `mass/rain-demand-timing`, plus
+inverted-intermittency and storm-leaky controls.
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the
