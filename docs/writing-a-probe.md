@@ -146,6 +146,7 @@ Every one is binary.
 | `energy_closure_by_phase` | the mean absolute surface-energy residual in each contiguous day or night stays within the larger of the relative radiation tolerance and the absolute flux floor | one run, contiguous day/night blocks |
 | `radiative_identity` | upward longwave equals what the reported surface temperature emits plus the reflected downward longwave, at every step, within the larger of a relative tolerance and an absolute floor; emissivity comes from `static.json` | one run, instantaneous values |
 | `soil_heat_storage` | interval boundary heat input agrees with fixed-layer temperature change and prescribed heat capacity | one run, separate heating/recovery phases |
+| `soil_heat_capacity_response` | across paired low/high areal heat capacity variants under identical radiative heating, enforces non-trivial thermal excitation, paired differential heat-storage closure within 5% (1 W m-2 floor), the passive-conduction inertia bracket (`E_high / E_low >= 0.95`, `dT_high / dT_low <= 0.92`), and stronger dark-recovery temperature retention at +12 h | paired runs, two capacity variants |
 | `melt_energy` | over a labelled melt block, the surface energy residual equals the fusion the reported ice change demanded plus what warming the pack cost; the ice is `snw - lwsnl` and the warming is `-d(csnow)`, both self-reported, so the two rows it differences carry seven contract checks, one of them read on every step | one run, labelled blocks |
 | `routing_conservation` | the channel store is non-negative and never exceeds `max_lag_days` of the largest recent runoff, plus `min_allowance_mm` | one run |
 | `lag_time_bounds` | rainfall-to-runoff peak lag lies inside a broad duration-corrected Snyder envelope derived from public catchment geometry | paired runs, a geometry ladder |
@@ -467,9 +468,13 @@ The reference models available today:
 | `reference_wrong_slope` | computes its stage with bed slope 6% above the declared value, giving a 6% near-boundary friction residual | `uniform_flow_friction` |
 | `reference_shallow_rating` | draws its gauge for a section five times the declared width: the right depth for a different channel, with its water conserved exactly and its rating still single-valued and monotone | `froude_subcritical`, and `uniform_flow_friction` at steady flow |
 | `reference_coupled` | the bucket with snow sublimation and a surface energy budget; every kilogram converted at the latent heat of the phase it actually underwent | nothing, it must pass the energy probes |
-| `reference_soil_heat` | a synthetic fixed-layer fixture with conductive boundary fluxes and temperature integrated consistently | nothing, it must pass `soil_heat_storage` |
+| `reference_soil_heat` | a synthetic fixed-layer fixture with conductive boundary fluxes and temperature integrated consistently | nothing, it must pass `soil_heat_storage` and `soil_heat_capacity_response` |
 | `reference_frozen_soil` | keeps the conductive fluxes but reports a constant soil temperature | `soil_heat_storage` |
 | `reference_half_soil` | keeps the conductive fluxes but halves the reported temperature change | `soil_heat_storage` |
+| `reference_capacity_blind_cheater` | uses a fixed internal heat capacity and fabricates `hfg_bottom = hfg - C_A * dT/dt` to close single-run storage identically | `soil_heat_capacity_response` only |
+| `reference_zero_soil_response` | reports zero boundary fluxes and constant soil temperature | `soil_heat_capacity_response` only |
+| `reference_overdamped_soil` | scales temperature rise as `1 / C_A^2` while closing the single-run budget | `soil_heat_capacity_response` only |
+| `reference_capacity_blind` | uses a fixed internal heat capacity without altering `hfg_bottom` | `soil_heat_storage`, `soil_heat_capacity_response` |
 | `reference_snow_energy` | an energy-balance snowpack: melt bought from its own surface budget, liquid held in the pore space and reported as `lwsnl`, cold content carried and reported as `csnow` | nothing, it must pass `energy/snowmelt-energy-water` |
 | `reference_degree_day` | the same pack melted on air temperature, with an energy budget that closes around its evaporation alone | `melt_energy` |
 | `reference_warming_free` | melts on the energy available and reports its cold content, but charges the budget for the fusion alone | `melt_energy` |

@@ -81,7 +81,7 @@ the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fourteen of the forty-six require no model output
+with any probe pull request. Fourteen of the forty-seven require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -144,6 +144,7 @@ are welcome too.
 | [`energy/surface-energy-closure`](probes/energy/surface-energy-closure) | energy | Does each day and night close its hourly surface energy budget, without opposite errors cancelling? | `reference_diurnal_bias` |
 | [`energy/radiation-consistency`](probes/energy/radiation-consistency) | energy | The surface temperature a model reports and the upward longwave it reports: do they describe one surface, hour by hour, at the emissivity it was given? | `reference_air_emitter`, `reference_no_reflection` |
 | [`energy/soil-heat-storage-consistency`](probes/energy/soil-heat-storage-consistency) | energy | Does heat retained in a soil layer agree with its temperature change during heating and recovery? | `reference_frozen_soil`, `reference_half_soil` |
+| [`energy/soil-heat-capacity-response`](probes/energy/soil-heat-capacity-response) | energy | Raising prescribed soil areal heat capacity by 2.5x under identical radiative heating: do both runs close layer heat storage, does the paired differential budget close, does the temperature-rise ratio stay inside the passive-conduction inertia bracket, and does higher heat capacity retain more heat into dark recovery? | `reference_capacity_blind_cheater`, `reference_zero_soil_response`, `reference_overdamped_soil`, `reference_capacity_blind` |
 | [`energy/snowmelt-energy-water`](probes/energy/snowmelt-energy-water) | energy | A pack built over a cold winter and then melted down over a dry block that opens below -14 C and warms through zero: does the surface energy budget pay both the fusion for the ice that changed phase and the cold content of warming the pack? | `reference_degree_day`, `reference_warming_free` |
 | [`mass/exchange-response`](probes/mass/exchange-response) | mass | A declared head-driven exchange must respond to its external head: the same weather with the prescribed head as given, raised and lowered from the first scored step — a model that declares it consumes the head must answer with more inflow when it is raised and less when lowered, by at least a share of how much its own exchange moves that any head-driven boundary clears. | `reference_noise_sink`, `reference_token_exchange` |
 | [`momentum/routing-conservation`](probes/momentum/routing-conservation) | momentum | The channel store is never negative and never holds more than its hydrograph can. | `reference_stuck_router`, `reference_leaky_router` |
@@ -314,9 +315,13 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_snow_energy` | exact | an energy-balance snowpack: melt bought with `max(0, Rn - H - LE - G) / lambda_f`, liquid held in the pore space and reported as `lwsnl`, cold content carried as an energy deficit and reported as `csnow` | must pass every criterion of `energy/snowmelt-energy-water`; supports daily and hourly steps |
 | `reference_degree_day` | broken | the same snowpack melted on air temperature through a degree-day factor, with a surface energy budget that closes around its evaporation alone, so nothing charges the fusion | caught by `melt_energy` |
 | `reference_warming_free` | broken | melts on the energy actually available and reports its cold content honestly, but charges its budget for the fusion alone, so the pack warms towards 0 °C for nothing | caught by `melt_energy` |
-| `reference_soil_heat` | exact | a synthetic fixed-layer fixture driven by incoming radiation, with prescribed depth, heat capacity and initial temperature | must pass `soil_heat_storage`; checks budget consistency, not temperature accuracy |
+| `reference_soil_heat` | exact | a synthetic fixed-layer fixture driven by incoming radiation, with prescribed depth, heat capacity and initial temperature | must pass `soil_heat_storage` and `soil_heat_capacity_response` |
 | `reference_frozen_soil` | broken | retains the conductive fluxes but reports a frozen soil temperature | caught by `soil_heat_storage` |
 | `reference_half_soil` | broken | retains the conductive fluxes but halves the reported soil-temperature change | caught by `soil_heat_storage` |
+| `reference_capacity_blind_cheater` | broken | integrates temperature with a fixed internal heat capacity and fabricates `hfg_bottom` to close the single-run budget | caught by `soil_heat_capacity_response` only |
+| `reference_zero_soil_response` | broken | reports zero boundary fluxes and constant soil temperature | caught by `soil_heat_capacity_response` only |
+| `reference_overdamped_soil` | broken | scales temperature rise inversely as `C_A^2` while adjusting `hfg_bottom` to close the single-run budget | caught by `soil_heat_capacity_response` only |
+| `reference_capacity_blind` | broken | integrates temperature with a fixed internal heat capacity without altering `hfg_bottom` | caught by `soil_heat_storage` and `soil_heat_capacity_response` |
 | `reference_spatial_loss` | broken | Attribute-dependent loss fault; exact bucket in the declared reference domain | caught by `closure` |
 | `reference_spatial_gain` | broken | Attribute-dependent gain fault; exact bucket in the declared reference domain | caught by `closure` |
 | `reference_spatial_capacity` | broken | Fixed storage-output offset outside the declared reference domain | caught by `state_bounds` |

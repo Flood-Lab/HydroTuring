@@ -51,6 +51,7 @@ long.
 | `energy/surface-energy-closure` | Han Wang (The Hong Kong University of Science and Technology) |
 | `energy/radiation-consistency` | Xin Lan (Michigan State University) |
 | `energy/soil-heat-storage-consistency` | Han Wang (The Hong Kong University of Science and Technology) |
+| `energy/soil-heat-capacity-response` | Junhao Chen (SIGS, Tsinghua University, Shenzhen) |
 | `energy/snowmelt-energy-water` | Siddik Barbhuiya (IIT Mandi) |
 | `momentum/routing-conservation` | Zhi Li (CU Boulder), Yuanhang Liu (Independent Researcher) |
 | `momentum/routing-lag-consistency` | Binlan Zhang (Institute of Mountain Hazards and Environment, Chinese Academy of Sciences, Chengdu, China) |

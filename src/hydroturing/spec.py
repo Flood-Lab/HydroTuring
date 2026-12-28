@@ -183,6 +183,10 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_relabel",
     "reference_soil_gwex_import",
     "reference_annual_budyko",
+    "reference_capacity_blind_cheater",
+    "reference_zero_soil_response",
+    "reference_overdamped_soil",
+    "reference_capacity_blind",
 }
 
 

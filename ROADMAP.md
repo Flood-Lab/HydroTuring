@@ -302,6 +302,21 @@ Heating and recovery are scored separately, so a closed surface budget
 cannot hide a frozen or half-amplitude soil temperature.
 Contributed by Han Wang ([@cehw](https://github.com/cehw)).
 
+### `energy/soil-heat-capacity-response` &middot; **merged**
+A paired counterfactual scaling prescribed `soil_heat_capacity_areal` by 2.5x
+on a warm, dry bare soil layer under identical radiative forcing. Both runs
+must close single-run layer heat storage, heating excitation must be
+non-trivial, paired differential heat storage must close within 5% (1 W/m2
+floor), stored energy and temperature-rise ratios must satisfy the
+passive-conduction thermodynamic bracket (`E_high / E_low >= 0.95` and
+`dT_high / dT_low <= 0.92`), and the higher-capacity layer must retain a larger
+fraction of excess temperature 12 hours into dark recovery.
+*Discriminates:* zero-flux models, capacity-blind models that fabricate
+`hfg_bottom` to pass single-run closure, and over-damped models violating
+passive conduction.
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).
+
 ### `energy/snowpack-ripening` &middot; hard &middot; **in progress**
 Claimed by Siddik Barbhuiya in
 [#147](https://github.com/Flood-Lab/HydroTuring/issues/147), with implementation in
