@@ -91,21 +91,18 @@ def _build_synthetic_runs(
 
         table = pd.DataFrame({"time": forcing["time"], "dis": q, "stage": stage})
         case = Case(
-            case_id=f"test-{variant}",
-            probe_id=probe.id,
+            probe_id=f"{probe.id}@{variant}",
             seed=seed,
-            variant=variant,
-            timestep=probe.timestep,
-            spinup_steps=probe.spinup_days,
             forcing=forcing,
             static=static,
+            spinup_steps=probe.spinup_days,
+            timestep=probe.timestep,
         )
         runs[variant] = RunResult(
             case=case,
-            model_name="synthetic",
-            model_version="1.0",
             table=table,
-            run_meta={"status": "ok"},
+            meta={"status": "ok"},
+            wall_seconds=0.0,
         )
     return runs, probe
 
