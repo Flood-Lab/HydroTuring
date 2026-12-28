@@ -81,7 +81,7 @@ the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fourteen of the forty-six require no model output
+with any probe pull request. Fourteen of the forty-seven require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -154,6 +154,7 @@ are welcome too.
 | [`momentum/wave-celerity-bounds`](probes/momentum/wave-celerity-bounds) | momentum | Across low, medium and high hydraulic states, does a short/long reach pair imply positive flood-wave celerity near the declared Manning dQ/dA expectation, with speed increasing as flow rises? | `reference_fixed_celerity` |
 | [`momentum/slope-roughness-monotonicity`](probes/momentum/slope-roughness-monotonicity) | momentum | One reach, one small flood pulse, then a steeper or a rougher bed: does the travel time change in the direction and by the amount Manning's equation requires? | `reference_fixed_celerity`, `reference_inverted_friction`, `reference_fixed_depth_celerity`, `reference_clamped_geometry`, `reference_pulse_leak` |
 | [`momentum/passive-reach-attenuation`](probes/momentum/passive-reach-attenuation) | momentum | One flood enters a short and a long reach that add no water: does the outlet peak stay below the inlet peak, does the outflow stay above base flow, and does the longer reach not have the higher peak? | `reference_single_step_muskingum`, `reference_sharpening_router`, `reference_inverse_attenuation`, `reference_frozen_router` |
+| [`momentum/gravity-friction-invariance`](probes/momentum/gravity-friction-invariance) | momentum | Scaling bed slope by 4 and Manning roughness by 2 leaves `n / sqrt(S_0)` unchanged while steeper slope alone must lower steady depth: does stage stay invariant under compensation and drop by the Manning ratio when slope alone rises? | `reference_slope_blind`, `reference_linear_slope`, `reference_fixed_geometry`, `reference_roughness_blind` |
 
 </details>
 
@@ -307,9 +308,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_datum_exact` | exact | linear single-aquifer reference with all absolute heads and elevations shifted consistently | must pass `mass/groundwater-datum-invariance` |
 | `reference_datum_dependent` | broken | positive exchange whose conductance depends on the numerical initial head | caught by `datum_flux_invariance` |
 | `reference_zero_exchange` | broken | frozen aquifer reporting no exchange | caught by `datum_flux_invariance` |
-| [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 28 of 28 |
-| [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 27 of 27 |
-| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 27 of 27 |
+| [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 29 of 29 |
+| [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 28 of 28 |
+| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 28 of 28 |
 | `reference_coupled` | exact | the bucket with snow sublimation and a surface energy budget: every kilogram converted at the latent heat of the phase it actually underwent | must pass every criterion of the three energy-flux probes; supports daily and hourly steps |
 | `reference_snow_energy` | exact | an energy-balance snowpack: melt bought with `max(0, Rn - H - LE - G) / lambda_f`, liquid held in the pore space and reported as `lwsnl`, cold content carried as an energy deficit and reported as `csnow` | must pass every criterion of `energy/snowmelt-energy-water`; supports daily and hourly steps |
 | `reference_degree_day` | broken | the same snowpack melted on air temperature through a degree-day factor, with a surface energy budget that closes around its evaporation alone, so nothing charges the fusion | caught by `melt_energy` |
@@ -377,8 +378,8 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_soil_repartition` | broken | redirects dry-day baseflow and wet-day runoff from `mrro` to `evspsbl` over an identical fixed 80 mm bucket, passing both evaporation floors with zero additional stored water | caught by `soil_capacity_response` (storage carryover floor alone) |
 | `reference_soil_channel_park` | broken | parks 12% of wet-day storm overflow in `channel` over a fixed 80 mm soil bucket (`mrso` bit-identical) and evaporates it once soil dries, passing total-storage carryover and flux floors | caught by `soil_capacity_response` (`mrso`-only storage carryover floor alone) |
 | `reference_soil_gwex_import` | broken | leaves runoff bit-identical on a fixed 80 mm bucket while importing `gwex` on wet days into an auxiliary buffer inside `mrso` and evaporating it during drydowns | caught by `soil_capacity_response` (runoff reduction floor and `gwex`-import-netted evaporation floors) |
-| `reference_uniform_flow` | exact | converts constant effective rainfall to discharge and solves exact rectangular Manning normal depth above the declared bed | must pass `uniform_flow_friction` |
-| `reference_saint_venant` | exact | advances one-dimensional continuity and momentum with a finite-volume solver from a non-equilibrium state; no normal-depth lookup | must pass `uniform_flow_friction`, `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation` |
+| `reference_uniform_flow` | exact | converts constant effective rainfall to discharge and solves exact rectangular Manning normal depth above the declared bed | must pass `uniform_flow_friction` and `gravity_friction_invariance` |
+| `reference_saint_venant` | exact | advances one-dimensional continuity and momentum with a finite-volume solver from a non-equilibrium state; no normal-depth lookup | must pass `uniform_flow_friction`, `gravity_friction_invariance`, `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation` |
 | `reference_inverted_friction` | broken | uses the exact Manning celerity with roughness inverted, so a rougher bed speeds the pulse up | caught by `slope_roughness_ordering` |
 | `reference_fixed_depth_celerity` | broken | moves a pulse at a speed of `S^(1/2) / n`, as if the depth never adjusted: right directions, wrong sizes | caught by `slope_roughness_scaling` only |
 | `reference_clamped_geometry` | broken | uses the exact Manning celerity but clips slope and roughness to a training range | caught by `slope_roughness_scaling` |
@@ -389,6 +390,10 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_frozen_router` | broken | returns the base flow whatever enters the reach | caught by `flood_volume` only |
 | `reference_wrong_roughness` | broken | computes stage with Manning roughness 3% above the declared value, a 5.74% near-boundary residual | caught by `uniform_flow_friction` |
 | `reference_wrong_slope` | broken | computes stage with bed slope 6% above the declared value, a 6% near-boundary residual | caught by `uniform_flow_friction` |
+| `reference_slope_blind` | broken | consumes `manning_n` accurately in the rectangular Manning relation but hard-codes `slope = 0.0004` | caught by `gravity_friction_invariance` |
+| `reference_linear_slope` | broken | consumes `manning_n` accurately but scales conveyance linearly with `slope` instead of `sqrt(slope)` | caught by `gravity_friction_invariance` |
+| `reference_fixed_geometry` | broken | hard-codes both `slope = 0.0004` and `manning_n = 0.035`; passes compensation trivially, caught by the steep arm | caught by `gravity_friction_invariance` |
+| `reference_roughness_blind` | broken | consumes `slope` accurately (passes the steep arm) while hard-coding `manning_n = 0.035` | caught by `gravity_friction_invariance` |
 | `reference_shallow_rating` | broken | draws its gauge from a section five times wider than the one the case declares, so the depth is right for a different reach and too shallow for this one | caught by `froude_subcritical`, and by `uniform_flow_friction` at steady flow |
 | `reference_streamflow_only` | honest limit | reports discharge only, from a store that never reads the temperature | N/A (INCOMPLETE) on budget probes; caught by `response_sign` |
 | `reference_in_sample` | broken | removes surface runoff above a fixed 55 mm daily precipitation cutoff | caught by `event_water_closure` |

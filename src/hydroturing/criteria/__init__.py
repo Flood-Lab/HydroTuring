@@ -26,6 +26,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     exchange,
     flood_attenuation,
     froude,
+    gravity_friction,
     groundwater,
     human,
     interception,
