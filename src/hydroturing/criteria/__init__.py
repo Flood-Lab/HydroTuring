@@ -23,6 +23,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     equilibrium,
     aquifer_conductance,
     event_water_closure,
+    evaporative,
     exchange,
     flood_attenuation,
     froude,
