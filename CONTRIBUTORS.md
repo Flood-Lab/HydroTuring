@@ -38,6 +38,7 @@ long.
 | `mass/precipitation-counterfactual` | Qingyi Yang (Politecnico di Milano) |
 | `mass/human-abstraction` | Yuanhang Liu (Independent Researcher) |
 | `mass/interception-response` | Yuanhang Liu (Independent Researcher) |
+| `mass/evaporative-demand-response` | Yuanhang Liu (Independent Researcher) |
 | `mass/soil-capacity-response` | Junwei He (University of Chinese Academy of Sciences, Beijing, China) |
 | `mass/rain-demand-timing` | Valmik Nahata (University of California San Diego) |
 | `mass/snow-cooling-response` | Valmik Nahata (University of California San Diego) |
