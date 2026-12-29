@@ -76,7 +76,8 @@ def frozen_pulse(
     a day's range can honestly melt a little.
 
     There is no ceiling on the release: added water can push out water that was
-    already stored. A model that declares it has no snow store is N/A.
+    already stored. A model that declares it has no snow store is N/A, as long as
+    its record bears that out: a declaration may never help a model.
     """
     names = {}
     for key in ("cold", "mild"):
@@ -122,12 +123,6 @@ def frozen_pulse(
     if cold_air[spell[0]:stop].max() >= freezing or mild_air[spell[0]:stop].min() <= freezing:
         raise ValueError("the cold spell must stay below freezing and the mild one above it")
 
-    if any(_declares_no_snow(runs[n]) for n in windows):
-        raise CriterionIncompatibleError(
-            "the model declares in run.json that it has no snow store, so it "
-            "has nothing to hold frozen water in"
-        )
-
     def difference(base: str, more: str) -> np.ndarray:
         a, b = (windows[n].volume(windows[n].table["mrro"]) for n in (base, more))
         return (b - a) / added
@@ -137,6 +132,23 @@ def frozen_pulse(
     leak = float(np.abs(d_cold[:stop]).sum())
     release = float(d_cold[stop:].sum())
     response = float(d_mild[first:stop].sum())
+
+    # A declaration may never help a model, so it counts only where the record
+    # bears it out: no snow reported, and a runoff that answers the water in the
+    # frost about as it does in mild air. A store that holds it back is a snow store.
+    snow = [np.asarray(w.table["snw"], dtype=float) for w in windows.values() if "snw" in w.table]
+    if (
+        all(_declares_no_snow(runs[n]) for n in windows)
+        and not any(s.any() for s in snow)
+        and np.isfinite(d_cold).all()
+        and np.isfinite(d_mild).all()
+        and response >= min_mild
+        and float(d_cold[first:stop].sum()) >= 0.9 * response
+    ):
+        raise CriterionIncompatibleError(
+            "the model declares in run.json that it has no snow store, so it "
+            "has nothing to hold frozen water in"
+        )
 
     # Written as `not (x <= limit)` so that a non-finite value fails.
     failures = []

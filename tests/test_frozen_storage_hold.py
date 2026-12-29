@@ -51,13 +51,18 @@ def _stretch(cases):
     return int(np.flatnonzero(extra)[0]), int(np.flatnonzero(air["cold"] != air["mild"])[-1]) + 1
 
 
-def _score(probe, cases, limits, runoff, meta=None):
-    """`runoff` maps a case to its mrro series, in mm per day."""
+def _score(probe, cases, limits, runoff, meta=None, **columns):
+    """`runoff` maps a case to its mrro series, in mm per day.
+
+    `meta` and the extra `columns` may also be functions of the variant.
+    """
     runs = {
         v: RunResult(
             case=c,
-            table=pd.DataFrame({"time": c.forcing["time"], "mrro": runoff(c)}),
-            meta=meta or {},
+            table=pd.DataFrame({"time": c.forcing["time"], "mrro": runoff(c)}).assign(
+                **{k: x(v) if callable(x) else x for k, x in columns.items()}
+            ),
+            meta=(meta(v) if callable(meta) else meta) or {},
             wall_seconds=0.0,
         )
         for v, c in cases.items()
@@ -76,6 +81,10 @@ def _ideal(case, *, leak=0.0, drop=0.0):
         else:
             q[t], pack = 0.8 * pr[t] + pack, 0.0
     return q
+
+
+def _snowless(case):
+    return 0.8 * case.forcing["pr"].to_numpy()
 
 
 def _clauses(result, limits):
@@ -237,6 +246,44 @@ def test_one_non_finite_value_fails(probe, cases, limits, variant, bad):
     assert _score(probe, cases, limits, broken).status == CRIT_FAIL
 
 
+# Where the limits are
+
+
+@pytest.mark.parametrize(
+    "fault, status",
+    [
+        ({"leak": 0.045}, CRIT_PASS),
+        ({"leak": 0.055}, CRIT_FAIL),
+        ({"drop": 0.79}, CRIT_PASS),
+        ({"drop": 0.81}, CRIT_FAIL),
+    ],
+)
+def test_the_hold_and_release_limits(probe, cases, limits, fault, status):
+    assert _score(probe, cases, limits, lambda c: _ideal(c, **fault)).status == status
+
+
+@pytest.mark.parametrize("share, status", [(0.09, CRIT_FAIL), (0.11, CRIT_PASS)])
+def test_the_mild_limit(probe, cases, limits, share, status):
+    def weak(case):
+        rain = np.where(case.forcing["tas"] >= 0, case.forcing["pr"], 0.0)
+        return _ideal(case) - (0.8 - share) * rain
+
+    assert _score(probe, cases, limits, weak).status == status
+
+
+@pytest.mark.parametrize("after, status", [(-1, CRIT_FAIL), (0, CRIT_PASS)])
+def test_the_hold_lasts_to_the_last_day_of_the_spell(probe, cases, limits, after, status):
+    _, stop = _stretch(cases)
+
+    def late(case):
+        q = _ideal(case)
+        if case is cases["cold_added"]:
+            q[stop + after] += 15.0
+        return q
+
+    assert _score(probe, cases, limits, late).status == status
+
+
 # Who is asked
 
 
@@ -256,9 +303,45 @@ def test_one_non_finite_value_fails(probe, cases, limits, variant, bad):
 def test_only_a_declaration_exempts(probe, cases, limits, meta, exempt):
     if exempt:
         with pytest.raises(CriterionIncompatibleError, match="no snow store"):
-            _score(probe, cases, limits, _ideal, meta)
+            _score(probe, cases, limits, _snowless, meta)
     else:
-        assert _score(probe, cases, limits, _ideal, meta).status == CRIT_PASS
+        assert _score(probe, cases, limits, _snowless, meta).status == CRIT_FAIL
+
+
+NO_SNOW = {"zero_stores": {"snw": "no snow module"}}
+
+
+@pytest.mark.parametrize("columns", [{}, {"snw": 0.0}], ids=["snw not reported", "snw zero"])
+@pytest.mark.parametrize("leak, status", [(0.0, CRIT_PASS), (0.10, CRIT_FAIL)])
+def test_a_declaration_the_runoff_contradicts_is_ignored(probe, cases, limits, columns, leak, status):
+    """A pack that holds the water is a snow store, whatever run.json says."""
+    result = _score(probe, cases, limits, lambda c: _ideal(c, leak=leak), NO_SNOW, **columns)
+    assert result.status == status, result.message
+
+
+@pytest.mark.parametrize(
+    "runoff, meta, columns",
+    [
+        (_snowless, NO_SNOW, {"snw": lambda variant: 5.0 if variant == "cold_added" else 0.0}),
+        (_snowless, lambda variant: NO_SNOW if variant == "mild" else {}, {}),
+        (lambda case: np.ones(len(case.forcing)), NO_SNOW, {}),
+    ],
+    ids=["snow in one variant", "declared in one variant", "runoff that answers neither pair"],
+)
+def test_no_other_declaration_buys_an_exemption(probe, cases, limits, runoff, meta, columns):
+    assert _score(probe, cases, limits, runoff, meta, **columns).status == CRIT_FAIL
+
+
+def test_infinite_runoff_does_not_buy_an_exemption(probe, cases, limits):
+    first, _ = _stretch(cases)
+
+    def infinite(case):
+        q = _snowless(case)
+        if case is cases["cold_added"]:
+            q[first] = np.inf
+        return q
+
+    assert _score(probe, cases, limits, infinite, NO_SNOW).status == CRIT_FAIL
 
 
 def test_declared_snow_free_model_is_not_applicable(probe):

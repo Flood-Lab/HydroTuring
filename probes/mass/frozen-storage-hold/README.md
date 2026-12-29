@@ -16,9 +16,11 @@ the pack's own fluxes and storage. It needs `snm` and `snw`, so a model that
 reports runoff alone is N/A there. `mass/phase-counterfactual` does reach such
 a model, but it compares volumes integrated over the record, and a leak moves
 water in time rather than in volume. `reference_cold_leak`, the bucket with a
-tenth of every snowfall in the river the day it falls, passes it. This probe
-follows one prescribed depth of water through the runoff, under sustained
-freezing and then after it.
+tenth of every snowfall in the river the day it falls, passes it. The nearest
+probe is `mass/snow-cooling-response`, which also reaches a model that reports
+runoff alone: it asks that colder winters move the season's timing, and accepts
+`reference_cold_leak` too. This probe follows one prescribed depth of water
+through the runoff, under sustained freezing and then after it, and catches it.
 
 ## The case
 
@@ -74,7 +76,7 @@ not been looked at. Extremes over all 600:
 | `reference_bucket` | 0.000 | 0.895 | 0.880 | 600 of 600 |
 | `sacsma_snow17` | 0.0001 | 0.839 | 0.912 | 600 of 600 |
 | `reference_sublimating` | 0.000 | 0.276 | 0.727 | 600 of 600 |
-| degree-day pack above a store draining 0.6% a day | 0.000 | 0.342 | 0.132 | 600 of 600 |
+| degree-day pack above a store that gets 60% of the water and drains 0.6% a day | 0.000 | 0.342 | 0.132 | 600 of 600 |
 
 - *Held*, 0.05, is the suite's engineering rule. The leaking control sits at
   0.100 on every seed.
@@ -107,8 +109,18 @@ draining 0.2% and 1% a day.
   moves its winter runoff by more than 5% of the added depth that way fails
   *held* without releasing any snow.
 - **It needs a basin that answers rain within the spell.** The limits allow a
-  slow one, not any: with all its liquid water through one linear store, an
-  honest degree-day pack passes at 0.6% a day and fails *warm-state* at 0.3%, on every seed.
+  slow one, not any: an honest degree-day pack above a linear store that receives
+  60% of the liquid water passes when the store drains 0.6% a day and fails
+  *warm-state* at 0.3%, on every seed. With all the water through the store it
+  still passes at 0.3%.
+- **It misses a drip that does not depend on the added snow.** A pack that drips
+  2 mm a day in any air passes on nearly every seed, because both cold runs drip
+  alike.
+- **It assumes little open water.** Snow that falls on open water and goes straight
+  to the river counts as a leak, so a model that does this fails *held* once the
+  water covers more than 5% of the basin.
+- **It can fail a pack that loses most of its snow to the air.** One that loses 60%
+  fails *released* on about a quarter of the seeds.
 - **It does not prove a snowpack, or a closed budget.** These pass, and are left to other
   probes: `reference_snow_bypass`, which sends 15% of snowfall to the soil and
   shows at most 0.045 in the river; a queue that holds rain while the air is
@@ -139,15 +151,20 @@ snow is driven by the air.
 
 Of the packaged models that run in containers, eleven pass on the gate seeds and
 on ten other seeds each: `cwatm`, `hbvec_raven`, `hype`, `lisflood`, `mhm`,
-`noahmp`, `prms`, `shud`, `summa`, `vic` and `wflow_sbm`. `google_flood_forecast`
-fails *held*, by a small margin: before the frost ends its runoff moves by 7.9%
-of the added water on the gate seeds, and on the ten others by 4.1% to 7.3%,
-with six of the ten over the limit. One of the six also releases too little,
-15.8%.
+`noahmp`, `prms`, `shud`, `summa`, `vic` and `wflow_sbm`. `dhbv2` passes on the
+gate seeds. `google_flood_forecast` fails *held*, by a small margin: before the
+frost ends its runoff moves by 7.9% of the added water on the gate seeds, and on
+the ten others by 4.1% to 7.3%, with six of the ten over the limit. One of the
+six also releases too little, 15.8%.
 
 ## Adapting a model to this probe
 
 Only `mrro` is required, plus consuming `tas`. An adapter that derives other
-inputs from temperature should let them move. A model with no snow store should
-say so with `snw` under `zero_stores` in run.json and reads N/A; snow that is
-merely zero is not a declaration, and is scored.
+inputs from temperature should let them move.
+
+A model with no snow store should say so with `snw` under `zero_stores` in
+run.json, in all four variants. It reads N/A if its runoff is finite, no variant
+reports snow and the river gets at least 0.9 times as much of the added water
+during the frost as it does in mild air, where it has to get the 0.10 that
+*warm-state responsiveness* asks. Otherwise the declaration is ignored and the
+model is scored. Snow that is merely zero is not a declaration, and is scored.
