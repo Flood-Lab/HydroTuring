@@ -38,6 +38,7 @@ HEADLINES = {
     "energy/snowmelt-energy-water": ("melt_energy",),
     "energy/soil-heat-storage-consistency": ("soil_heat_storage",),
     "energy/surface-energy-closure": ("energy_closure_by_phase",),
+    "energy/vpd-evaporative-response": ("penman_monteith_vpd_response",),
     "mass/antecedent-monotonicity": ("antecedent_monotonicity",),
     "mass/area-invariance": ("invariance",),
     "mass/catchment-closure": ("closure", "state_bounds", "non_degenerate"),

@@ -183,6 +183,11 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_relabel",
     "reference_soil_gwex_import",
     "reference_annual_budyko",
+    "reference_penman_monteith",
+    "reference_vpd_blind",
+    "reference_wind_blind",
+    "reference_vpd_inverted",
+    "reference_pm_energy_unbalanced",
 }
 
 

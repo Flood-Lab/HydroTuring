@@ -71,17 +71,17 @@ not.
 
 ## The probes
 
-Forty-six: thirty-one under mass, seven under energy and eight under momentum.
+Forty-seven: thirty-one under mass, eight under energy and eight under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
 hand-written FLEX models and the NWS's SAC-SMA with Snow-17, must pass
-every probe that can ask them anything; six of the seven energy probes and
+every probe that can ask them anything; seven of the eight energy probes and
 the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fourteen of the forty-six require no model output
+with any probe pull request. Fourteen of the forty-seven require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -145,6 +145,7 @@ are welcome too.
 | [`energy/radiation-consistency`](probes/energy/radiation-consistency) | energy | The surface temperature a model reports and the upward longwave it reports: do they describe one surface, hour by hour, at the emissivity it was given? | `reference_air_emitter`, `reference_no_reflection` |
 | [`energy/soil-heat-storage-consistency`](probes/energy/soil-heat-storage-consistency) | energy | Does heat retained in a soil layer agree with its temperature change during heating and recovery? | `reference_frozen_soil`, `reference_half_soil` |
 | [`energy/snowmelt-energy-water`](probes/energy/snowmelt-energy-water) | energy | A pack built over a cold winter and then melted down over a dry block that opens below -14 C and warms through zero: does the surface energy budget pay both the fusion for the ice that changed phase and the cold content of warming the pack? | `reference_degree_day`, `reference_warming_free` |
+| [`energy/vpd-evaporative-response`](probes/energy/vpd-evaporative-response) | energy | Three hourly runs under identical radiation stepping atmospheric vapor pressure deficit and wind speed: do evaporation and latent heat rise, does the surface cool within open-water aerodynamic scaling, and does differential First-Law energy `d(hfls + hfss + hfg + rlus) ~= 0` hold? | `reference_vpd_blind`, `reference_wind_blind`, `reference_vpd_inverted`, `reference_pm_energy_unbalanced` |
 | [`mass/exchange-response`](probes/mass/exchange-response) | mass | A declared head-driven exchange must respond to its external head: the same weather with the prescribed head as given, raised and lowered from the first scored step — a model that declares it consumes the head must answer with more inflow when it is raised and less when lowered, by at least a share of how much its own exchange moves that any head-driven boundary clears. | `reference_noise_sink`, `reference_token_exchange` |
 | [`momentum/routing-conservation`](probes/momentum/routing-conservation) | momentum | The channel store is never negative and never holds more than its hydrograph can. | `reference_stuck_router`, `reference_leaky_router` |
 | [`momentum/routing-lag-consistency`](probes/momentum/routing-lag-consistency) | momentum | The same isolated storm crosses four synthetic catchment geometries: does the runoff peak lie on a broad Snyder travel-time scale and grow across the geometry ladder? | `reference_instant_router`, `reference_inverse_router` |
@@ -168,10 +169,10 @@ hand-written conceptual models from
 and the NWS's SAC-SMA with Snow-17 must pass every probe that can ask them
 anything, so a probe that fails one is wrong until shown otherwise. All four
 report water and no energy, so all four are N/A, with reason INCOMPLETE, on
-the six probes that need an energy output: the four that need the latent,
+the seven probes that need an energy output: the five that need the latent,
 sensible and ground heat fluxes, `energy/latent-heat-et-consistency`,
-`energy/evaporative-partition`, `energy/surface-energy-closure` and
-`energy/snowmelt-energy-water`, and
+`energy/evaporative-partition`, `energy/surface-energy-closure`,
+`energy/snowmelt-energy-water` and `energy/vpd-evaporative-response`, and
 `energy/radiation-consistency`, which needs a surface temperature and its
 upward longwave, and `energy/soil-heat-storage-consistency`, which needs
 layer boundary heat fluxes and soil temperature. Not scored rather than passing: they have not
@@ -569,7 +570,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-six probes, thirty-one mass, seven energy, eight momentum, synthetic track only. More
+Suite `0.1.0`. Forty-seven probes, thirty-one mass, eight energy, eight momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

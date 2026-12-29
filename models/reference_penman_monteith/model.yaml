@@ -1,0 +1,25 @@
+name: reference_penman_monteith
+version: "1.0.0"
+description: >
+  Coupled nonlinear Penman-Monteith, Stefan-Boltzmann gray-body, soil thermal
+  slab, and water-bucket reference land-surface model. Solves exact hourly
+  surface energy balance for skin temperature ts by Newton-Raphson using
+  Clausius-Clapeyron vapor pressure, wind-dependent aerodynamic conductance,
+  and surface resistance while conserving water mass and latent-heat identity
+  to machine precision.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro, hfls, hfss, hfg, rlus]
+  states: [mrso, snw, canopy]
+  diagnostics: [ts]
+needs_forcing: [pr, tas, rsds, rlds, huss, sfcWind, ps]
+uses_forcing: [pet]
+needs_static: [eps]
+uses_static: [soil_capacity_mm, canopy_capacity_mm, soil_temperature_initial, soil_water_content_initial]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
