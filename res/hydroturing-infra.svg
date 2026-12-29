@@ -152,8 +152,10 @@
 <text x="496" y="257" class="probe">bed response</text>
 <circle cx="488" cy="267.5" r="2.4" fill="#2C7A57"/>
 <text x="496" y="271" class="probe">flood peak</text>
-<rect x="484" y="286" width="68" height="40" rx="5" fill="none" stroke="#B6C6C9" stroke-dasharray="3 3"/>
-<text x="518" y="310" class="note" text-anchor="middle">probes wanted</text>
+<circle cx="488" cy="281.5" r="2.4" fill="#2C7A57"/>
+<text x="496" y="285" class="probe">flood speed</text>
+<rect x="484" y="300" width="68" height="40" rx="5" fill="none" stroke="#B6C6C9" stroke-dasharray="3 3"/>
+<text x="518" y="324" class="note" text-anchor="middle">probes wanted</text>
 <g transform="translate(0 148)">
 <text x="417" y="378" class="mono-small" text-anchor="middle">seed → case → run → one bit</text>
 <rect x="272" y="384" width="68" height="72" rx="6" fill="#FFFFFF" stroke="#D6E0E2"/>
