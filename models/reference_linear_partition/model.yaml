@@ -1,0 +1,22 @@
+name: reference_linear_partition
+version: "1.0.0"
+description: >
+  Negative control for mass/runoff-convexity-response. An exact conservative
+  implicit linear storage-ET reservoir whose evaporation rate is linear in
+  both storage and potential evaporation (E = alpha * PET * S) and whose
+  runoff rate is linear in storage (Q = k_q * S). It closes mass to machine
+  precision and passes monotone precipitation scaling and seasonal
+  rain-demand-timing, yet obeys amplitude superposition (kappa_Q = kappa_E = 0)
+  under fixed evaporative demand.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

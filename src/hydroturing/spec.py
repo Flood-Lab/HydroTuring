@@ -183,6 +183,9 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_relabel",
     "reference_soil_gwex_import",
     "reference_annual_budyko",
+    "reference_linear_partition",
+    "reference_concave_partition",
+    "reference_curvature_leaky",
 }
 
 

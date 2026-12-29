@@ -1,0 +1,111 @@
+id: mass/runoff-convexity-response
+title: Runoff must be convex and evaporation concave in precipitation under fixed evaporative demand
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  Three four-year daily runs after an identical one-year spinup share
+  byte-identical warm snow-free temperature, constant daily potential
+  evaporation, catchment attributes and wet-day timing, while scored
+  precipitation is scaled symmetrically around the water-to-energy transition:
+  high (1.75x), mid (1.00x) and low (0.25x). Because pr_high - 2*pr_mid +
+  pr_low vanishes at every timestep, the second-order differential water
+  budget across all reported stores must close to zero, and crossing from the
+  water-limited regime to the energy-limited regime (Budyko 1974) requires
+  strictly convex runoff (higher marginal runoff ratio on the wet side than
+  the dry side) and strictly concave evaporation (diminishing marginal
+  evaporative return as demand saturates). Linear storage-ET reservoirs that
+  close mass and pass monotone precipitation perturbations have identically
+  zero curvature and fail here.
+
+citation: https://doi.org/10.1016/B978-0-12-139450-9.50013-0
+
+requires:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_years: 4
+  spinup_days: 365
+  min_window_days: 1460
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  # `high` is first (the control for single-run preconditions) so non-degeneracy
+  # is evaluated on the wettest variant where runoff is active and variable
+  # across all physical models, while closure and forcing fidelity cover all three.
+  variants: [high, mid, low]
+
+criteria:
+  # Single-run water-budget closure on every variant (suite-wide 5% convention).
+  - closure:
+      denominator: sum_pr
+      threshold: 0.05
+      sinks: [evspsbl, mrro]
+      all_variants: true
+
+  # Precipitation echoed by the model must match the staged forcing on all variants.
+  - forcing_fidelity:
+      variables: [pr]
+      rtol: 1.0e-6
+      all_variants: true
+
+  # Checked on the wet control (`high`) without an artificial runoff floor or
+  # et_plausible ceiling, matching `mass/rain-demand-timing` so physical models
+  # with conservative drainage or canopy-wet ET ratios are never falsely failed.
+  - non_degenerate:
+      runoff_ratio: [0.0, 0.98]
+      min_flux_cv: 0.1
+      min_response: null
+      cv_variables: [mrro]
+
+  # Second-order water-energy transition criterion:
+  #   dP = P_high - P_mid = P_mid - P_low (denominator, strictly positive)
+  #   |R_curv| <= max(0.05 * dP, 1.0 mm) across all reported stores and gwex
+  #   kappa_Q = (d2Q - max(d2G, 0)) / dP >= 0.05
+  #   kappa_E = d2E / dP <= -0.05
+  # Over 100 seeds the four physical references span kappa_Q in [0.22, 0.69]
+  # and kappa_E in [-0.68, -0.22], over 4x beyond the 0.05 physical floor.
+  - runoff_convexity_response:
+      high: high
+      mid: mid
+      low: low
+      min_runoff_convexity: 0.05
+      min_evap_concavity: 0.05
+      closure_threshold: 0.05
+      closure_floor_mm: 1.0
+      forcing_rtol: 1.0e-6
+
+baselines:
+  must_pass: [reference_bucket, flex_lumped, flex_topo, sacsma_snow17]
+  must_fail:
+    # Exact conservative linear storage-ET reservoir: closes mass and passes
+    # monotone precipitation-counterfactual and rain-demand-timing, yet has
+    # identically zero runoff convexity and evaporation concavity.
+    reference_linear_partition: runoff_convexity_response
+    # Exact conservative saturating-runoff bucket: closes mass yet produces
+    # concave runoff and convex evaporation across the aridity transition.
+    reference_concave_partition: runoff_convexity_response
+    # Passes 5% single-run closure on all three variants and shows physical
+    # convexity, yet hides a mid-moisture sink that breaks the zero-forcing
+    # second-order differential mass identity.
+    reference_curvature_leaky: runoff_convexity_response
+    # Linear runoff share with residual storage closure.
+    reference_cheater: runoff_convexity_response
+  must_fail_only:
+    - reference_linear_partition
+    - reference_concave_partition
+    - reference_curvature_leaky
+
+provenance: >
+  Synthetic four-year daily catchment forcing generated at run time from the
+  recorded seed, preceded by an identical 365-day spinup across all three
+  precipitation-scaling variants. Nothing is committed as data.

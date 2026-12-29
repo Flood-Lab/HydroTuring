@@ -1,0 +1,21 @@
+name: reference_concave_partition
+version: "1.0.0"
+description: >
+  Negative control for mass/runoff-convexity-response. An exact conservative
+  saturating-runoff bucket that sends light rain (up to a daily threshold)
+  directly to runoff and routes heavier storm excess into an evaporative
+  reservoir. It closes mass to machine precision and responds monotonically
+  to added rain, yet produces concave runoff (kappa_Q < 0) and convex
+  evaporation (kappa_E > 0) across the aridity transition.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

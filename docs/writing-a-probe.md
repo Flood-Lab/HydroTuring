@@ -132,6 +132,7 @@ Every one is binary.
 | `resolution_invariance` | integrated volumes agree between the same weather at two steps | paired runs at different steps |
 | `response_sign` | perturb one driver both ways, hold the rest: each response must point the way physics says, by a real share of the change in demand | paired runs |
 | `rain_timing_response` | the same rain moved from the season of high demand into the season of low demand must run off more, by a real share of the rain, and evaporation must not rise | paired runs |
+| `runoff_convexity_response` | scaling precipitation symmetrically (`high`, `mid`, `low`) around the water-to-energy transition under fixed demand must close the zero-forcing second-order water budget within 5% of `dP` (1 mm floor) while producing strictly convex runoff (`kappa_Q >= 0.05`, net of positive `gwex` curvature) and strictly concave evaporation (`kappa_E <= -0.05`) | paired runs, symmetric triplet |
 | `causality` | nothing may change before an added storm, and runoff must answer it after | paired runs |
 | `dry_down` | without rain, runoff and storages only fall, and no more drains than was held | one run, rainless record |
 | `steady_state` | under constant weather everything settles, runoff stays below the rain, and the budget balances | one run, constant record |
@@ -446,6 +447,9 @@ The reference models available today:
 | `reference_sublimating` | loses 40% of every snowfall unreported | `phase_invariance` |
 | `reference_thirsty` | evaporates a fixed share of its soil store whatever the demand | `demand_consistency` |
 | `reference_annual_budyko` | partitions rain by Fu's curve on trailing annual totals of rain and demand; sees no timing | `rain_timing_response` |
+| `reference_linear_partition` | exact conservative implicit linear storage-ET reservoir; passes `mass/precipitation-counterfactual` and `mass/rain-demand-timing` yet has zero runoff convexity and evaporation concavity | `runoff_convexity_response` only |
+| `reference_concave_partition` | exact conservative saturating-runoff bucket producing concave runoff and convex evaporation | `runoff_convexity_response` only |
+| `reference_curvature_leaky` | bucket with a subtle signed moisture-regime bias that stays under 5% single-run `closure` on every variant yet breaks the zero-forcing second-order differential water budget | `runoff_convexity_response` only |
 | `reference_stuck_router` | a routing kernel summing to 0.9 | `routing_conservation` |
 | `reference_driven_exchange` | a head-driven boundary exchange against a constant catchment head; must pass `mass/exchange-response` | nothing, it must pass |
 | `reference_evolving_exchange` | the same boundary against a catchment head that moves, five-day time constant; must pass | nothing, it must pass |
