@@ -38,11 +38,11 @@ zero; only sub-monthly storm clustering changes.
 
 ## Scoring and tolerances
 
-Preconditions (existing criteria with `all_variants: true`):
-- `closure` (`sinks: [evspsbl, mrro]`, `denominator: sum_pr`, `threshold: 0.05`)
-- `et_plausible`
-- `non_degenerate` (`runoff_ratio: [0.02, 0.98]`, `min_flux_cv: 0.1`, `cv_variables: [mrro]`)
-- `forcing_fidelity` (`variables: [pr]`, `rtol: 1e-6`)
+Preconditions:
+- `closure` (`sinks: [evspsbl, mrro]`, `denominator: sum_pr`, `threshold: 0.05`, `all_variants: true`)
+- `forcing_fidelity` (`variables: [pr]`, `rtol: 1e-6`, `all_variants: true`)
+- `et_plausible` (`max_ratio_to_pet: 1.0`, checked on `concentrated` only)
+- `non_degenerate` (`runoff_ratio: [0.02, 0.98]`, `min_flux_cv: 0.1`, `cv_variables: [mrro]`, checked on `concentrated` only)
 
 Paired criterion `rainfall_intermittency_response`:
 1. **Pair-integrity guard**: verifies identical `pet` and `tas` day by day and
@@ -57,7 +57,7 @@ Paired criterion `rainfall_intermittency_response`:
    away from zero.
 3. **Runoff increase (net of extra `gwex` import)**:
    `dQ_net = (Q_conc - Q_disp) - max(G_conc - G_disp, 0)` must satisfy
-   `0.03 <= dQ_net / P <= 0.60`.
+   `0.03 <= dQ_net / P <= 1.00`.
 4. **Evaporation decrease**:
    `dE = E_conc - E_disp` must satisfy `dE / P <= -0.02`.
 

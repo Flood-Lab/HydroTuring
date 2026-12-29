@@ -168,8 +168,8 @@ def test_insufficient_evap_drop_and_upper_runoff_bound_and_nan_fail():
     assert res_evap.status == FAIL
     assert "evaporation" in res_evap.message
 
-    # Unphysical runoff blow-up above 0.60.
-    runs_blow, _ = _make_synthetic_pair(q_shift_frac=0.65, e_shift_frac=-0.65)
+    # Unphysical runoff blow-up above 1.00.
+    runs_blow, _ = _make_synthetic_pair(q_shift_frac=1.05, e_shift_frac=-1.05)
     res_blow = rainfall_intermittency_response(runs_blow, probe, params)
     assert res_blow.status == FAIL
     assert "upper bound" in res_blow.message

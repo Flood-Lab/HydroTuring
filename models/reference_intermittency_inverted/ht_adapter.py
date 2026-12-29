@@ -28,8 +28,8 @@ def simulate(forcing, static):
         pr = float(step["pr"])
         pet = max(0.0, float(step["pet"]))
         if pr <= INTENSITY_THRESHOLD:
-            # Unphysically sends 45% of gentle showers directly to fast runoff.
-            fast_q = 0.45 * pr
+            # Unphysically sends 60% of gentle showers directly to fast runoff.
+            fast_q = 0.60 * pr
             infil = pr - fast_q
         else:
             # Unphysically absorbs heavy storms completely into slow soil retention.

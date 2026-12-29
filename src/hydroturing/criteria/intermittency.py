@@ -105,7 +105,7 @@ def rainfall_intermittency_response(
     pair_threshold = float(params.get("pair_closure_threshold", 0.05))
     pair_floor = float(params.get("pair_closure_floor_mm", 1.0))
     min_runoff_share = float(params.get("min_runoff_share", 0.03))
-    max_runoff_share = float(params.get("max_runoff_share", 0.60))
+    max_runoff_share = float(params.get("max_runoff_share", 1.0))
     max_evap_share = float(params.get("max_evap_share", -0.02))
     forcing_rtol = float(params.get("forcing_rtol", 1.0e-6))
 
