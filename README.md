@@ -71,7 +71,7 @@ not.
 
 ## The probes
 
-Forty-six: thirty-one under mass, seven under energy and eight under momentum.
+Forty-seven: thirty-one under mass, seven under energy and nine under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
@@ -154,6 +154,7 @@ are welcome too.
 | [`momentum/wave-celerity-bounds`](probes/momentum/wave-celerity-bounds) | momentum | Across low, medium and high hydraulic states, does a short/long reach pair imply positive flood-wave celerity near the declared Manning dQ/dA expectation, with speed increasing as flow rises? | `reference_fixed_celerity` |
 | [`momentum/slope-roughness-monotonicity`](probes/momentum/slope-roughness-monotonicity) | momentum | One reach, one small flood pulse, then a steeper or a rougher bed: does the travel time change in the direction and by the amount Manning's equation requires? | `reference_fixed_celerity`, `reference_inverted_friction`, `reference_fixed_depth_celerity`, `reference_clamped_geometry`, `reference_pulse_leak` |
 | [`momentum/passive-reach-attenuation`](probes/momentum/passive-reach-attenuation) | momentum | One flood enters a short and a long reach that add no water: does the outlet peak stay below the inlet peak, does the outflow stay above base flow, and does the longer reach not have the higher peak? | `reference_single_step_muskingum`, `reference_sharpening_router`, `reference_inverse_attenuation`, `reference_frozen_router` |
+| [`momentum/channel-routing-mass`](probes/momentum/channel-routing-mass) | momentum | One flood crosses a baseline and a 1.8x rougher reach under prescribed inflow `q_in`: does reach storage close phase-resolved mass, stay Courant-Peclet passive, obey Little's Law within the Manning wave-celerity bracket, and hold more water for longer on the rougher bed? | `reference_reach_mass_leaky`, `reference_cancelling_channel_bias`, `reference_unstable_muskingum`, `reference_storage_cheat_router`, `reference_roughness_blind_router` |
 
 </details>
 
@@ -569,7 +570,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-six probes, thirty-one mass, seven energy, eight momentum, synthetic track only. More
+Suite `0.1.0`. Forty-seven probes, thirty-one mass, seven energy, nine momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

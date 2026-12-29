@@ -1,0 +1,20 @@
+name: reference_storage_cheat_router
+version: "1.0.0"
+description: >
+  Closes-by-construction channel-storage cheat: routes outflow with a fixed
+  half-step lag independent of reach geometry and sets channel storage to the
+  exact cumulative inflow-minus-outflow integral. Passes phase-segmented
+  closure to machine zero; must fail channel_routing_mass alone.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1H, PT15M]
+emits:
+  fluxes: [dis]
+  states: [channel]
+needs_forcing: [q_in]
+needs_static: [area_km2, width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

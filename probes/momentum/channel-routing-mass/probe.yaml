@@ -1,0 +1,97 @@
+id: momentum/channel-routing-mass
+title: Reach channel storage must close phase-resolved inflow-outflow mass and scale with Manning wave celerity
+law: momentum
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  A single prismatic rectangular river reach receives a smooth raised-cosine
+  flood wave superimposed on a settled base flow, paired between a baseline
+  bed roughness (`reference`) and a 1.8x rougher bed (`rough`) carrying
+  byte-identical prescribed inflow `q_in`, width, slope, and reach length.
+  Three contiguous phases (`pre_flood`, `fill`, `drain`) separate steady base
+  flow, rising-limb storage accumulation, and falling-limb storage drainage.
+  Phase-segmented inflow-outflow closure requires
+  `sum(q_in)*dt - sum(dis)*dt - d(channel) = 0` inside every phase so storage
+  errors during rising fill cannot cancel against drainage. A closes-by-
+  construction storage cheat (`channel = cumsum(q_in - dis)`) is defeated by
+  requiring non-negative passive reach stability (no Courant-Peclet outflow
+  dip, peak amplification, or negative storage excursion), discrete Little's
+  Law agreement between channel storage and hydrograph moments, storage
+  residence time within the Manning kinematic-wave celerity bracket
+  `[0.65 L/c(Q_peak), 1.35 L/c(Q_0)]`, and strictly longer storage residence
+  time and larger peak flood storage on the rougher reach.
+
+citation: https://doi.org/10.1080/00221686909500264
+
+requires:
+  fluxes: [dis]
+  states: [channel]
+  forcing: [q_in]
+  static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1H
+  period_days: 5
+  spinup_days: 5
+  min_window_days: 5
+  max_output_mb: 1.5
+  max_runtime_s: 300
+  variants: [reference, rough]
+
+criteria:
+  # Reach-only control-volume conservation across pre_flood, fill, and drain on
+  # both variants. `sources: []` excludes lateral catchment inflows, and
+  # `states: [channel]` isolates the reach storage ledger even on full-catchment
+  # models such as wflow_sbm.
+  - closure:
+      all_variants: true
+      denominator: sum_inflow
+      sinks: [dis]
+      sources: []
+      states: [channel]
+      segment_column: _phase
+      threshold: 0.02
+
+  - channel_routing_mass:
+      reference: reference
+      rough: rough
+      pre_phase: pre_flood
+      fill_phase: fill
+      drain_phase: drain
+      max_dip_ratio: 0.07
+      max_growth_ratio: 0.05
+      max_storage_dip_ratio: 0.07
+      max_little_residual: 0.15
+      celerity_low_factor: 0.65
+      celerity_high_factor: 1.35
+      min_roughness_lag_ratio: 1.15
+      max_rough_peak_excess: 0.03
+
+baselines:
+  must_pass:
+    - reference_muskingum_cunge
+  must_fail:
+    reference_reach_mass_leaky: closure
+    reference_cancelling_channel_bias: closure
+    reference_unstable_muskingum: channel_routing_mass
+    reference_storage_cheat_router: channel_routing_mass
+    reference_roughness_blind_router: channel_routing_mass
+  must_fail_only:
+    - reference_cancelling_channel_bias
+    - reference_unstable_muskingum
+    - reference_storage_cheat_router
+    - reference_roughness_blind_router
+
+provenance: >
+  Synthetic hourly single-reach flood wave and rectangular channel geometry,
+  generated at run time from the recorded seed. Implements the unclaimed
+  ROADMAP.md entry `momentum/channel-routing-mass` using prescribed inflow
+  `q_in` and reach storage `channel`.

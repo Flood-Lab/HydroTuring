@@ -163,6 +163,7 @@ Every one is binary.
 | `flood_peak_growth` | the outlet peak exceeds the inlet peak by no more than a share of the prescribed flood amplitude | paired runs, each of two reach lengths |
 | `flood_dip` | the outflow falls below the prescribed base flow by no more than a share of the flood amplitude | paired runs, each of two reach lengths |
 | `flood_peak_length_order` | the longer reach's peak exceeds the shorter one's by no more than a share of the flood amplitude | paired runs, two reach lengths |
+| `channel_routing_mass` | verifies non-negative channel storage, Courant-Peclet outflow and storage passivity, discrete Little's Law consistency between channel storage and hydrograph moments, storage residence time within the Manning kinematic-wave celerity bracket, and roughness-driven increases in storage residence time and peak flood storage | paired runs, `reference` and `rough` |
 | `froude_subcritical` | the share of scored steps on which the reach went supercritical (`Fr > 1 + tolerance`) stays within `max_exceed_fraction`, with `Fr = abs(Q) / (w * d**1.5 * sqrt(g))` read from the model's own stage and discharge and the case's declared width, the depth being `stage - bed_elevation_m`; a step is excused only when no flow column the model reports shows water moving, so a zero written into `dis` while `mrro` still carries the water is scored on `mrro`, and a shallow depth is scored at the one-centimetre floor rather than skipped and a depth above `max_depth_m` is refused rather than scored; a model reporting a depth where the contract asks for a level is N/A (INCOMPATIBLE) rather than failed, a non-finite reading is failed rather than dropped out of the mask, and below `min_scored_fraction` steps carrying flow the case is degenerate and the criterion refuses to score | one run |
 
 `stage` is an elevation on a case-declared fixed datum. A criterion that forms
@@ -478,6 +479,11 @@ The reference models available today:
 | `reference_single_step_muskingum` | Muskingum-Cunge with the whole reach as one step, so the outflow falls as the flood arrives; volume is conserved | `flood_dip` only |
 | `reference_sharpening_router` | a kinematic wave plus two hours of its own time derivative, so the outlet peak exceeds the inlet peak | `flood_peak_growth` |
 | `reference_inverse_attenuation` | a linear store that drains faster the longer the reach is, so the longer reach has the higher peak | `flood_peak_length_order` only |
+| `reference_reach_mass_leaky` | loses 8% of routed outlet discharge while reporting physical channel storage | `closure` |
+| `reference_cancelling_channel_bias` | introduces a zero-sum channel-storage bias at the fill/drain boundary while preserving whole-record closure and Little's Law | `closure` only |
+| `reference_unstable_muskingum` | exact mass-conserving single-step Muskingum router with `X = 0.72` (violating `X in [0, 0.5]`, `C0 < 0`) producing a pre-rise outflow dip and overshoot | `channel_routing_mass` only |
+| `reference_storage_cheat_router` | fixed half-step lag with `channel = S0 + cumsum((q_in - dis) * dt)` that closes by construction while ignoring reach geometry | `channel_routing_mass` only |
+| `reference_roughness_blind_router` | conservative diffusive-wave router that ignores static `manning_n` | `channel_routing_mass` only |
 | `reference_frozen_router` | returns the base flow whatever enters the reach | `flood_volume` only |
 | `reference_wrong_roughness` | computes its stage with Manning roughness 3% above the declared value, giving a 5.74% near-boundary friction residual | `uniform_flow_friction` |
 | `reference_wrong_slope` | computes its stage with bed slope 6% above the declared value, giving a 6% near-boundary friction residual | `uniform_flow_friction` |

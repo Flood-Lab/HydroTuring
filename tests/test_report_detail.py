@@ -81,6 +81,7 @@ HEADLINES = {
         "lag_time_bounds",
         "scaling_monotonicity",
     ),
+    "momentum/channel-routing-mass": ("channel_routing_mass",),
     "momentum/slope-roughness-monotonicity": ("slope_roughness_ordering", "slope_roughness_scaling"),
     "momentum/stage-discharge-monotonic": ("rating_monotonic", "rating_loop", "non_degenerate"),
     "momentum/uniform-flow-friction-consistency": ("uniform_flow_friction",),
