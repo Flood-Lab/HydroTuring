@@ -183,6 +183,11 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_relabel",
     "reference_soil_gwex_import",
     "reference_annual_budyko",
+    "reference_green_ampt",
+    "reference_linear_infiltrator",
+    "reference_constant_phi",
+    "reference_ponding_inverted",
+    "reference_phase_cancelling_infilt",
 }
 
 

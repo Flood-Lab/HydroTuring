@@ -28,6 +28,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     froude,
     groundwater,
     human,
+    infiltration,
     interception,
     limits,
     radiation,

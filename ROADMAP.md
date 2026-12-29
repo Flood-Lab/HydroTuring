@@ -206,6 +206,21 @@ phase-counterfactual by doing nothing.
 
 Contributed by Valmik Nahata.
 
+### `mass/infiltration-ponding-response` &middot; **merged**
+A warm, snow-free catchment dries down for 45 days and receives an isolated
+eight-day steady storm under minimal evaporative demand, paired between a
+`ponding` storm that exceeds soil wetting capacity and a lighter `sub_ponding`
+storm of identical duration. Early rain must infiltrate into the dry profile so
+late-storm runoff ratio exceeds early-storm runoff ratio under the same steady
+rate, cumulative storm infiltration stays monotone, the ponding storm produces
+a higher event runoff ratio than the sub-ponding storm, and phase-segmented
+closure holds across `pre_storm`, `early_storm`, `late_storm`, and `recession`.
+*Discriminates:* conservative linear reservoirs (`reference_linear_infiltrator`),
+constant infiltration-share partitions (`reference_constant_phi`), inverted
+ponding models (`reference_ponding_inverted`), and phase-cancelling storage
+biases (`reference_phase_cancelling_infilt`).
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen).
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the
