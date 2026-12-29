@@ -72,6 +72,7 @@ HEADLINES = {
     ),
     "mass/warming-response": ("response_sign",),
     "mass/snowpack-mass-closure": ("closure", "snowpack_response",),
+    "momentum/flood-amplitude-celerity": ("flood_amplitude_celerity",),
     "momentum/froude-regime": ("froude_subcritical",),
     "momentum/passive-reach-attenuation": (
         "flood_peak_growth", "flood_dip", "flood_peak_length_order",

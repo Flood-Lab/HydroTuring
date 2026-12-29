@@ -1,0 +1,91 @@
+id: momentum/flood-amplitude-celerity
+title: A larger flood wave on the same base flow must propagate faster at the Manning finite-amplitude speed ratio
+law: momentum
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  Two smooth symmetric flood waves of identical shape and duration ride on the
+  exact same settled base flow through the exact same prismatic rectangular
+  reach: a small wave (0.15x base flow) and a large subcritical flood wave
+  (3.00x base flow). By integrated continuity dA/dt + dQ/dx = 0 and the
+  concavity of rectangular Manning cross-sectional area A_n(Q), the larger
+  flood raises water depth and hydraulic radius and must arrive earlier than
+  the small wave, with the travel-time ratio T_small / T_large matching the
+  exact Manning finite-amplitude integral ratio (in which reach length cancels)
+  within 5%. Linear time-invariant routers calibrated at base flow pass both
+  slope-roughness-monotonicity and passive-reach-attenuation yet yield a unity
+  speed ratio here.
+
+citation: https://doi.org/10.1098/rspa.1955.0088
+
+requires:
+  fluxes: [dis]
+  forcing: [q_in]
+  static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+
+case:
+  generator: generate.py
+  n_seeds: 3
+  timestep: PT1H
+  period_days: 7
+  # Matches slope-roughness-monotonicity and passive-reach-attenuation so
+  # routers starting from an empty reach settle fully on base_flow.
+  spinup_days: 20
+  min_window_days: 7
+  max_output_mb: 1.0
+  max_runtime_s: 300
+  variants: [small_wave, large_wave]
+
+criteria:
+  # Precondition on both variants: outlet settles on the prescribed base flow
+  # within 1%, and the full flood volume leaves the reach within 5%.
+  - pulse_volume:
+      all_variants: true
+      relative_tolerance: 0.05
+      base_flow_relative_tolerance: 0.01
+
+  # Finite-amplitude nonlinear wave-speedup criterion:
+  #   - Both travel times exceed 0.25 h.
+  #   - Larger flood wave arrives strictly faster (T_small / T_large > 1 + 0.02).
+  #   - Speed ratio T_small / T_large agrees within 5% with the exact
+  #     integrated-continuity Manning area-excess ratio (typically 1.23 to 1.25).
+  #     The 1D finite-volume Saint-Venant reference clears this within 0.3%.
+  - flood_amplitude_celerity:
+      small: small_wave
+      large: large_wave
+      relative_tolerance: 0.05
+      min_travel_time_hours: 0.25
+      min_speedup_fraction: 0.02
+
+baselines:
+  must_pass:
+    - reference_saint_venant
+  must_fail:
+    # Linear router translating at exact base-flow Manning celerity c(Q_0):
+    # passes slope-roughness-monotonicity and passive-reach-attenuation, yet
+    # obeys amplitude superposition (T_small / T_large == 1.000).
+    reference_linear_celerity_router: flood_amplitude_celerity
+    # Conservative nonlinear router whose celerity decreases with discharge
+    # (convex A(Q)), slowing the larger flood wave.
+    reference_inverted_amplitude_router: flood_amplitude_celerity
+    # Conservative nonlinear router with c(Q) proportional to Q^1 instead of
+    # Manning's Q^(2/5): right direction, wrong finite-amplitude speed ratio.
+    reference_linear_q_celerity: flood_amplitude_celerity
+    # Exact Manning nonlinear wave speed with a silent 10% excess-volume leak.
+    reference_amplitude_leaky_router: pulse_volume
+  must_fail_only:
+    - reference_linear_celerity_router
+    - reference_inverted_amplitude_router
+    - reference_linear_q_celerity
+    - reference_amplitude_leaky_router
+
+provenance: >
+  Synthetic hourly prescribed river inflow and seeded prismatic rectangular
+  reach geometry generated at run time. The positive reference solves the 1D
+  finite-volume Saint-Venant equations without normal-depth lookups.

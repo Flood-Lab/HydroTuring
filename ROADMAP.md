@@ -438,3 +438,18 @@ hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
 Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
 Laboratory of Water Cycle and Water Security, China Institute of Water Resources
 and Hydropower Research, Beijing, China).
+
+### `momentum/flood-amplitude-celerity` &middot; **merged**
+Two smooth symmetric flood waves (0.15x and 3.00x base flow) enter the exact
+same prismatic rectangular reach on the exact same settled base flow. Both must
+conserve flood volume within 5%, the larger subcritical flood wave must arrive
+strictly faster, and the travel-time speed ratio `T_small / T_large` must agree
+within 5% with the exact integrated-continuity Manning finite-amplitude
+area-excess ratio (reach length cancels).
+*Discriminates:* linear time-invariant routers calibrated at base flow that pass
+both `momentum/slope-roughness-monotonicity` and
+`momentum/passive-reach-attenuation` yet obey amplitude superposition,
+inverted-amplitude routers that slow larger floods, and wrong-exponent nonlinear
+routers (`c ~ Q^1`) whose speedup overshoots Manning scaling.
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).

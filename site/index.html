@@ -458,8 +458,10 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="496" y="257" class="probe" data-i18n="infra.probe.bedresponse">bed response</text>
       <circle cx="488" cy="267.5" r="2.4" fill="var(--pass)"/>
       <text x="496" y="271" class="probe" data-i18n="infra.probe.floodpeak">flood peak</text>
-      <rect x="484" y="286" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-      <text x="518" y="310" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
+      <circle cx="488" cy="281.5" r="2.4" fill="var(--pass)"/>
+      <text x="496" y="285" class="probe" data-i18n="infra.probe.floodamp">flood speed</text>
+      <rect x="484" y="300" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+      <text x="518" y="324" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
       <g transform="translate(0 148)">
       <text x="417" y="378" class="mono-small" data-i18n="infra.flow" text-anchor="middle">seed → case → run → one bit</text>
       <rect x="272" y="384" width="68" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/>
@@ -857,6 +859,7 @@ en: {
   "infra.probe.celerity":"wave speed",
   "infra.probe.bedresponse":"bed response",
   "infra.probe.floodpeak":"flood peak",
+  "infra.probe.floodamp":"flood speed",
   "infra.flow":"seed → case → run → one bit",
   "infra.s1a":"seeded",
   "infra.s1b":"generator",
@@ -1004,7 +1007,8 @@ en: {
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>momentum</td><td>At three steady flows, discharge and stage must satisfy one Manning balance with the declared rectangular geometry and roughness.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/wave-celerity-bounds</td><td>momentum</td><td>Across low, medium and high flow, paired short and long reaches must imply downstream transient celerity near the Manning expectation and increasing with hydraulic state.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>momentum</td><td>Making one reach steeper or rougher must change the travel time of a flood pulse in the direction and by the ratio Manning's equation requires.</td><td><span class="tag merged">merged</span></td></tr>
-<tr><td class="mono">momentum/passive-reach-attenuation</td><td>momentum</td><td>In a reach that adds no water, a flood may not leave with a higher peak than it entered with, fall below base flow, or peak higher after a longer reach.</td><td><span class="tag merged">merged</span></td></tr>`,
+<tr><td class="mono">momentum/passive-reach-attenuation</td><td>momentum</td><td>In a reach that adds no water, a flood may not leave with a higher peak than it entered with, fall below base flow, or peak higher after a longer reach.</td><td><span class="tag merged">merged</span></td></tr>
+<tr><td class="mono">momentum/flood-amplitude-celerity</td><td>momentum</td><td>On the same reach and base flow, a larger flood wave must conserve volume and arrive faster at the exact Manning finite-amplitude speed ratio.</td><td><span class="tag merged">merged</span></td></tr>`,
   "verdict.h":"Verdicts",
   "verdict.body":`<p>A probe that can ask the model something passes or fails it, with the reason recorded separately, because these mean very different things. A probe that cannot ask it anything is <strong>N/A</strong>: not scored, and neither a pass nor a fail.</p>
 <ul><li><strong>VIOLATION</strong> — the model reported its budget and the budget did not close. The probe fails.</li>
@@ -1143,6 +1147,7 @@ es: {
   "infra.probe.celerity":"celeridad",
   "infra.probe.bedresponse":"pendiente",
   "infra.probe.floodpeak":"pico crecida",
+  "infra.probe.floodamp":"vel. crecida",
   "infra.flow":"semilla → caso → ejecución → un bit",
   "infra.s1a":"generador",
   "infra.s1b":"con semilla",
@@ -1290,7 +1295,8 @@ es: {
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>momento</td><td>En tres caudales estacionarios, caudal y cota deben satisfacer un mismo balance de Manning con la geometría rectangular y rugosidad declaradas.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/wave-celerity-bounds</td><td>momento</td><td>Entre caudales bajos, medios y altos, los pares de tramos corto/largo deben implicar una celeridad transitoria aguas abajo cercana a la expectativa de Manning y creciente con el estado hidráulico.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>momento</td><td>Al hacer un tramo más empinado o más rugoso, el tiempo de viaje de un pulso de crecida debe cambiar en el sentido y en la proporción que exige la ecuación de Manning.</td><td><span class="tag merged">integrada</span></td></tr>
-<tr><td class="mono">momentum/passive-reach-attenuation</td><td>momento</td><td>En un tramo que no aporta agua, una crecida no puede salir con un pico mayor que el de entrada, bajar del caudal base ni tener un pico mayor tras un tramo más largo.</td><td><span class="tag merged">integrada</span></td></tr>`,
+<tr><td class="mono">momentum/passive-reach-attenuation</td><td>momento</td><td>En un tramo que no aporta agua, una crecida no puede salir con un pico mayor que el de entrada, bajar del caudal base ni tener un pico mayor tras un tramo más largo.</td><td><span class="tag merged">integrada</span></td></tr>
+<tr><td class="mono">momentum/flood-amplitude-celerity</td><td>momento</td><td>En el mismo tramo y caudal base, una crecida mayor debe conservar su volumen y llegar antes según la razón de celeridad de Manning.</td><td><span class="tag merged">integrada</span></td></tr>`,
   "verdict.h":"Veredictos",
   "verdict.body":`<p>Una prueba que puede preguntarle algo al modelo lo aprueba o lo reprueba, con el motivo registrado por separado, porque significan cosas muy distintas. Una prueba que no puede preguntarle nada es <strong>N/A</strong>: no se puntúa, y no es ni un aprobado ni un fallo.</p>
 <ul><li><strong>VIOLATION</strong> — el modelo informó su balance y el balance no cerró. La prueba falla.</li>
@@ -1429,6 +1435,7 @@ zh: {
   "infra.probe.celerity":"波速",
   "infra.probe.bedresponse":"坡度糙率",
   "infra.probe.floodpeak":"洪峰界限",
+  "infra.probe.floodamp":"洪幅波速",
   "infra.flow":"种子 → 案例 → 运行 → 一位判定",
   "infra.s1a":"带种子的",
   "infra.s1b":"生成器",
@@ -1576,7 +1583,8 @@ zh: {
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>动量</td><td>在三个稳态流量下，流量与水位必须和所声明的矩形河道几何及糙率满足同一个曼宁平衡。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/wave-celerity-bounds</td><td>动量</td><td>在低、中、高流量下，短/长河段配对应给出向下游传播、接近曼宁预期且随水力状态增大的瞬态波速。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>动量</td><td>同一河段变陡或变糙时，洪水脉冲的传播时间必须按曼宁公式要求的方向和比例变化。</td><td><span class="tag merged">已合并</span></td></tr>
-<tr><td class="mono">momentum/passive-reach-attenuation</td><td>动量</td><td>在没有旁侧入流的河段中，洪水的出口洪峰不得高于入口洪峰，出流不得低于基流，更长的河段也不得有更高的洪峰。</td><td><span class="tag merged">已合并</span></td></tr>`,
+<tr><td class="mono">momentum/passive-reach-attenuation</td><td>动量</td><td>在没有旁侧入流的河段中，洪水的出口洪峰不得高于入口洪峰，出流不得低于基流，更长的河段也不得有更高的洪峰。</td><td><span class="tag merged">已合并</span></td></tr>
+<tr><td class="mono">momentum/flood-amplitude-celerity</td><td>动量</td><td>同一河段与相同基流下，更大幅度的洪水波必须守恒体积并以精确曼宁有限振幅波速比更快到达出口。</td><td><span class="tag merged">已合并</span></td></tr>`,
   "verdict.h":"判定结果",
   "verdict.body":`<p>能够向模型提出问题的检验项给出通过或未通过的结论，失败原因单独记录，因为两者的科学含义完全不同。无法向模型提出任何问题的检验项记为 <strong>N/A</strong>：不计分，既不算通过，也不算未通过。</p>
 <ul><li><strong>VIOLATION</strong>（违反）——模型上报了自己的收支，而收支没有闭合。该检验项未通过。</li>
