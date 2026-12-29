@@ -26,6 +26,7 @@ from hydroturing.criteria.base import (
     make_window,
     segments,
 )
+from hydroturing.criteria.uniform_flow import _cv, _relative_quarter_shift
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -38,25 +39,6 @@ def _failure(message: str, **diagnostics) -> CriterionResult:
         FAIL,
         message,
         diagnostics=diagnostics,
-    )
-
-
-def _cv(values: np.ndarray) -> float:
-    mean = float(np.mean(values))
-    if not np.isfinite(mean) or abs(mean) <= np.finfo(float).eps:
-        return float("inf")
-    return float(np.std(values) / abs(mean))
-
-
-def _relative_quarter_shift(values: np.ndarray) -> float:
-    """First-to-last-quarter movement, normalized by the block mean."""
-    quarter = max(1, len(values) // 4)
-    scale = abs(float(np.mean(values)))
-    if not np.isfinite(scale) or scale <= np.finfo(float).eps:
-        return float("inf")
-    return float(
-        abs(float(np.mean(values[-quarter:])) - float(np.mean(values[:quarter])))
-        / scale
     )
 
 
@@ -134,16 +116,14 @@ def gravity_friction_invariance(
 
     discharge_tol = float(params.get("discharge_tolerance", 0.05))
     comp_tol = float(params.get("compensation_tolerance", 0.05))
-    comp_floor = float(params.get("compensation_floor_m", 0.005))
     steep_tol = float(params.get("steep_ratio_tolerance", 0.05))
     max_cv = float(params.get("max_cv", 0.015))
     max_shift = float(params.get("max_relative_trend", 0.01))
     steady_days = float(params.get("steady_days", 90.0))
     if (
-        not all(np.isfinite(x) for x in (discharge_tol, comp_tol, comp_floor, steep_tol, max_cv, max_shift, steady_days))
+        not all(np.isfinite(x) for x in (discharge_tol, comp_tol, steep_tol, max_cv, max_shift, steady_days))
         or discharge_tol < 0.0
         or comp_tol < 0.0
-        or comp_floor < 0.0
         or steep_tol < 0.0
         or max_cv < 0.0
         or max_shift < 0.0
@@ -302,9 +282,7 @@ def gravity_friction_invariance(
 
         comp_diff = d_comp - d_base
         comp_abs = abs(comp_diff)
-        comp_allowance = max(comp_tol * d_base, comp_floor)
         comp_rel = comp_abs / d_base
-        comp_norm = comp_abs / comp_allowance
 
         d_n_base = normal_depth(q_base, w_base, n_base, s_base)
         d_n_steep = normal_depth(q_base, w_steep, n_steep, s_steep)
@@ -312,70 +290,84 @@ def gravity_friction_invariance(
         r_obs = d_steep / d_base
         steep_rel = abs(r_obs - r_pred) / r_pred
 
+        # Each pair is scored when both of its own arms are steady, so a third
+        # arm that never settles cannot hide a failure between the other two.
+        # A pass still needs every arm steady on every plateau.
+        score_comp = variant_steady[base_name] and variant_steady[comp_name]
+        score_steep = variant_steady[base_name] and variant_steady[steep_name]
+
         plateau_diag[label] = {
             "steady": all_steady,
+            "scored_compensated": score_comp,
+            "scored_steep": score_steep,
             "variants": variant_stats,
             "q_comp_rel_diff": q_comp_rel,
             "q_steep_rel_diff": q_steep_rel,
             "comp_depth_diff_m": comp_diff,
             "comp_depth_rel_error": comp_rel,
-            "comp_allowance_m": comp_allowance,
             "steep_ratio_obs": r_obs,
             "steep_ratio_pred": r_pred,
             "steep_ratio_rel_error": steep_rel,
         }
 
-        if not all_steady:
+        if all_steady:
+            steady_labels.append(label)
+        else:
             skipped_labels.append(label)
             unsteady_vars = [v for v in variant_names if not variant_steady[v]]
-            unsteady_notes.append(f"{label} unsteady in {', '.join(unsteady_vars)}")
-            continue
+            unsteady_details = ", ".join(
+                f"{v} CV Q/depth {variant_stats[v]['discharge_cv']:.2%}/"
+                f"{variant_stats[v]['depth_cv']:.2%}, "
+                f"quarter shift {variant_stats[v]['discharge_quarter_shift']:.2%}/"
+                f"{variant_stats[v]['depth_quarter_shift']:.2%}"
+                for v in unsteady_vars
+            )
+            unsteady_notes.append(
+                f"{label} comp depth err {comp_rel:.2%}, steep ratio err {steep_rel:.2%}, "
+                f"unsteady in {unsteady_details}"
+            )
 
-        steady_labels.append(label)
-        max_q_rel = max(max_q_rel, q_comp_rel, q_steep_rel)
-        max_comp_rel = max(max_comp_rel, comp_rel)
-        max_steep_rel = max(max_steep_rel, steep_rel)
-        worst_rel_error = max(
-            worst_rel_error,
-            q_comp_rel,
-            q_steep_rel,
-            comp_norm * comp_tol,
-            steep_rel,
-        )
+        if score_comp:
+            max_q_rel = max(max_q_rel, q_comp_rel)
+            max_comp_rel = max(max_comp_rel, comp_rel)
+            worst_rel_error = max(worst_rel_error, q_comp_rel, comp_rel)
+        if score_steep:
+            max_q_rel = max(max_q_rel, q_steep_rel)
+            max_steep_rel = max(max_steep_rel, steep_rel)
+            worst_rel_error = max(worst_rel_error, q_steep_rel, steep_rel)
 
         # Check 1: steady discharge invariance across channel geometry changes.
-        if q_comp_rel > discharge_tol:
+        if score_comp and q_comp_rel > discharge_tol:
             failures.append(
                 f"{label} discharge shifted {q_comp_rel:.1%} under compensated geometry "
                 f"(limit {discharge_tol:.0%})"
             )
-        if q_steep_rel > discharge_tol:
+        if score_steep and q_steep_rel > discharge_tol:
             failures.append(
                 f"{label} discharge shifted {q_steep_rel:.1%} under steep geometry "
                 f"(limit {discharge_tol:.0%})"
             )
 
         # Check 2: gravity-friction compensation invariance.
-        if comp_abs > comp_allowance:
+        if score_comp and comp_rel > comp_tol:
             failures.append(
                 f"{label} compensated depth {d_comp:.3f} m differs from base "
-                f"{d_base:.3f} m by {comp_rel:.1%} ({comp_abs:.3f} m > "
-                f"{comp_allowance:.3f} m allowed)"
+                f"{d_base:.3f} m by {comp_rel:.1%} (limit {comp_tol:.0%})"
             )
 
         # Check 3 & 4: uncompensated steep arm must lower depth by r_pred.
-        if d_steep >= d_base:
+        if score_steep and d_steep >= d_base:
             failures.append(
                 f"{label} steeper slope did not lower depth "
                 f"(steep {d_steep:.3f} m vs base {d_base:.3f} m; expected ratio {r_pred:.3f})"
             )
-        elif steep_rel > steep_tol:
+        elif score_steep and steep_rel > steep_tol:
             failures.append(
                 f"{label} steep depth ratio {r_obs:.3f} differs from Manning "
                 f"{r_pred:.3f} by {steep_rel:.1%} (limit {steep_tol:.0%})"
             )
 
-    if not steady_labels:
+    if not steady_labels and not failures:
         raise CriterionIncompatibleError(
             "steady uniform-flow precondition was not reached on any plateau: "
             + "; ".join(unsteady_notes)

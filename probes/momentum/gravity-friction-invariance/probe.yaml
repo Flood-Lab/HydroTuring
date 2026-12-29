@@ -20,7 +20,7 @@ description: >
   must lower water depth by the exact rectangular Manning ratio, with steady
   discharge unchanged across all three variants.
 
-citation: https://doi.org/10.3133/wri834251
+citation: https://doi.org/10.3133/wsp2339
 
 requires:
   fluxes: [dis]
@@ -46,8 +46,10 @@ criteria:
   # All three relative residuals use the 5% engineering tolerance:
   # - steady discharge invariance: |Q_v - Q_base| / Q_base <= 0.05
   #   (denominator Q_base lies in [0.93, 26.67] m3 s-1 across the box)
-  # - compensation invariance: |d_comp - d_base| <= max(0.05 * d_base, 0.005 m)
-  #   (0.005 m floor guards the shallowest low-flow corner, d_base >= 0.046 m)
+  # - compensation invariance: |d_comp - d_base| / d_base <= 0.05
+  #   (denominator d_base >= 0.046 m; no absolute floor is needed — an exact
+  #   rating written to 1 mm passes every seed, while dropping the floor closes
+  #   a loophole for shallow wrong-depth ratings)
   # - steep depth ratio: |(d_steep / d_base) - r_pred| / r_pred <= 0.05
   #   (dimensionless denominator r_pred lies tightly in [0.658, 0.660])
   - gravity_friction_invariance:
@@ -56,7 +58,6 @@ criteria:
       steep: steep
       discharge_tolerance: 0.05
       compensation_tolerance: 0.05
-      compensation_floor_m: 0.005
       steep_ratio_tolerance: 0.05
       max_cv: 0.015
       max_relative_trend: 0.01
@@ -65,7 +66,7 @@ criteria:
 
 baselines:
   # Independent hydrologic models and full 1D Saint-Venant physics. The reach
-  # is wide enough that wide-channel ratings stay within ~0.1% of the exact
+  # is wide enough that wide-channel ratings stay within <= 0.20% of the exact
   # rectangular hydraulic radius while remaining strictly subcritical (Fr < 0.52).
   must_pass:
     - reference_bucket
@@ -85,6 +86,10 @@ baselines:
     # Consumes slope accurately but hard-codes manning_n = 0.035: passes
     # the steep arm, caught decisively by the compensated arm.
     reference_roughness_blind: gravity_friction_invariance
+    # Exact Manning rating with manning_n clipped to [0.025, 0.045]: passes
+    # momentum/uniform-flow-friction-consistency on every seed, fails the
+    # compensated arm here on every seed.
+    reference_clamped_roughness: gravity_friction_invariance
 
 provenance: >
   Synthetic. Constant forcing and catchment/reach attributes are drawn once

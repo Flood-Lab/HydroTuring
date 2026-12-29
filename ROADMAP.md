@@ -444,9 +444,10 @@ Three steady-flow variants vary bed slope and Manning roughness on a prismatic
 rectangular reach: base `(S_0, n_0)`, gravity-friction compensated
 `(4 S_0, 2 n_0)` preserving `n / sqrt(S_0)`, and uncompensated steeper
 `(4 S_0, n_0)`. Steady discharge must remain invariant across all three, the
-compensated reach must hold the same depth within 5% (5 mm floor), and the
-steep reach must lower depth by the exact rectangular Manning ratio within 5%.
+compensated reach must hold the same depth within 5%, and the steep reach must
+lower depth by the exact rectangular Manning ratio within 5%.
 *Discriminates:* models that ignore bed slope, drop the square root on slope,
-ignore roughness, or ignore reach geometry altogether.
+ignore roughness, ignore reach geometry altogether, or saturate `manning_n`
+outside the single-run friction probe's sampling range.
 Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
 yisuanwang).

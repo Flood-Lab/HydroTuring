@@ -187,6 +187,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_linear_slope",
     "reference_fixed_geometry",
     "reference_roughness_blind",
+    "reference_clamped_roughness",
 }
 
 

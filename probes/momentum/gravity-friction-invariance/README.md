@@ -36,7 +36,7 @@ byte-identical catchment attributes, `width_m`, `bed_elevation_m`,
 Base hydraulics are sampled from `S_0 in [2e-4, 6e-4]` and
 `n_0 in [0.025, 0.038]` on wide reaches (`width_m in [90, 160]` m), ensuring
 strictly subcritical flow (`Fr < 0.52`) even on the steepest smooth arm and
-keeping wide-channel physical rating adapters within ~0.1% of the exact
+keeping wide-channel physical rating adapters within `<= 0.20%` of the exact
 rectangular Manning solution.
 
 Note why this symmetry belongs at steady uniform flow rather than transient
@@ -50,26 +50,44 @@ has exact full Saint-Venant invariance.
 On each plateau's final 90 days, all three variants are checked independently
 for finite positive `dis` and `depth = stage - bed_elevation_m` (via the shared
 `depth_series(run)` helper) and for steadiness (`CV <= 1.5%` and
-first-to-last-quarter shift `<= 1.0%` on both `dis` and `depth`). Following
-the asymmetric rule of `uniform_flow_friction`, a failure on any steady plateau
-stands, whereas a pass requires all three plateaus to settle in all three
-variants; otherwise the seed raises `CriterionIncompatibleError` (`N/A`).
+first-to-last-quarter shift `<= 1.0%` on both `dis` and `depth`). Each pair
+(`base` against `compensated`, and `base` against `steep`) is scored whenever
+both of its own arms are steady so an unsteady third arm cannot hide a failure
+between the other two. Following the asymmetric rule of
+`uniform_flow_friction`, any failure on a scored pair stands, whereas a pass
+requires all three plateaus to settle in all three variants; otherwise the seed
+raises `CriterionIncompatibleError` (`N/A`) with the measured depth errors and
+steadiness figures.
 
-On every settled plateau, four checks are evaluated by
+On every scored pair, four checks are evaluated by
 `gravity_friction_invariance`:
 
 1. **Steady discharge invariance**: `|Q_v - Q_base| / Q_base <= 0.05` for
    `v in {compensated, steep}`. Changing channel geometry may alter transient
    routing and stage, not the settled catchment water balance.
 2. **Gravity–friction compensation invariance**:
-   `|d_compensated - d_base| <= max(0.05 * d_base, 0.005 m)`.
-   The 5 mm floor protects the shallowest low-flow box corner (`d_base >= 0.046 m`)
-   while remaining far below unphysical errors (`16–450 mm`).
+   `|d_compensated - d_base| / d_base <= 0.05`. No absolute floor is used:
+   even an exact rating whose stage is rounded to 1 mm passes every seed, while
+   omitting an absolute floor prevents shallow wrong-depth models from hiding
+   below a millimetre threshold.
 3. **Uncompensated slope direction**: `d_steep < d_base`.
 4. **Uncompensated slope-response ratio**:
    `|(d_steep / d_base) - r_pred| / r_pred <= 0.05`, where
    `r_pred = d_n(Q_base, w, 4 S_0, n_0) / d_n(Q_base, w, S_0, n_0)` is the exact
    rectangular Manning depth ratio (`0.658–0.660` across the box).
+
+## Relation to other momentum probes
+
+Unlike the single-run `momentum/uniform-flow-friction-consistency`, this paired
+probe catches learned ratings that saturate outside the friction probe's
+sampling box: `reference_clamped_roughness` clips `manning_n` to `0.025–0.045`,
+passing the friction probe on 200 of 200 seeds while failing the compensated arm
+here on 200 of 200 seeds. It is also complementary to
+`momentum/roughness-response` (#300), which varies roughness alone and catches
+a rating with `manning_n` floored at `0.025` that passes here, whereas a rating
+whose `slope` is clipped to the friction probe's range (`5e-4–3e-3`) passes both
+`momentum/uniform-flow-friction-consistency` and `momentum/roughness-response`
+on 200 of 200 seeds while failing this probe on more than half of fresh seeds.
 
 ## Reference controls
 
@@ -87,3 +105,7 @@ On every settled plateau, four checks are evaluated by
   - `reference_roughness_blind`: reads `slope` accurately but hard-codes
     `manning_n = 0.035`; passes the `steep` arm (`0.01%`) and is caught by the
     `compensated` arm (~34%).
+  - `reference_clamped_roughness`: uses exact rectangular Manning normal depth
+    with `manning_n` clipped to `0.025–0.045`; passes
+    `momentum/uniform-flow-friction-consistency` on every seed and fails the
+    `compensated` arm here on every seed.

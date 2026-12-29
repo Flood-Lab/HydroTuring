@@ -71,7 +71,7 @@ not.
 
 ## The probes
 
-Forty-six: thirty-one under mass, seven under energy and eight under momentum.
+Forty-seven: thirty-one under mass, seven under energy and nine under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
@@ -154,7 +154,7 @@ are welcome too.
 | [`momentum/wave-celerity-bounds`](probes/momentum/wave-celerity-bounds) | momentum | Across low, medium and high hydraulic states, does a short/long reach pair imply positive flood-wave celerity near the declared Manning dQ/dA expectation, with speed increasing as flow rises? | `reference_fixed_celerity` |
 | [`momentum/slope-roughness-monotonicity`](probes/momentum/slope-roughness-monotonicity) | momentum | One reach, one small flood pulse, then a steeper or a rougher bed: does the travel time change in the direction and by the amount Manning's equation requires? | `reference_fixed_celerity`, `reference_inverted_friction`, `reference_fixed_depth_celerity`, `reference_clamped_geometry`, `reference_pulse_leak` |
 | [`momentum/passive-reach-attenuation`](probes/momentum/passive-reach-attenuation) | momentum | One flood enters a short and a long reach that add no water: does the outlet peak stay below the inlet peak, does the outflow stay above base flow, and does the longer reach not have the higher peak? | `reference_single_step_muskingum`, `reference_sharpening_router`, `reference_inverse_attenuation`, `reference_frozen_router` |
-| [`momentum/gravity-friction-invariance`](probes/momentum/gravity-friction-invariance) | momentum | Scaling bed slope by 4 and Manning roughness by 2 leaves `n / sqrt(S_0)` unchanged while steeper slope alone must lower steady depth: does stage stay invariant under compensation and drop by the Manning ratio when slope alone rises? | `reference_slope_blind`, `reference_linear_slope`, `reference_fixed_geometry`, `reference_roughness_blind` |
+| [`momentum/gravity-friction-invariance`](probes/momentum/gravity-friction-invariance) | momentum | Scaling bed slope by 4 and Manning roughness by 2 leaves `n / sqrt(S_0)` unchanged while steeper slope alone must lower steady depth: does stage stay invariant under compensation and drop by the Manning ratio when slope alone rises? | `reference_slope_blind`, `reference_linear_slope`, `reference_fixed_geometry`, `reference_roughness_blind`, `reference_clamped_roughness` |
 
 </details>
 
@@ -394,6 +394,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_linear_slope` | broken | consumes `manning_n` accurately but scales conveyance linearly with `slope` instead of `sqrt(slope)` | caught by `gravity_friction_invariance` |
 | `reference_fixed_geometry` | broken | hard-codes both `slope = 0.0004` and `manning_n = 0.035`; passes compensation trivially, caught by the steep arm | caught by `gravity_friction_invariance` |
 | `reference_roughness_blind` | broken | consumes `slope` accurately (passes the steep arm) while hard-coding `manning_n = 0.035` | caught by `gravity_friction_invariance` |
+| `reference_clamped_roughness` | broken | uses exact rectangular Manning normal depth but clips `manning_n` to `0.025–0.045`, passing `momentum/uniform-flow-friction-consistency` on every seed | caught by `gravity_friction_invariance` |
 | `reference_shallow_rating` | broken | draws its gauge from a section five times wider than the one the case declares, so the depth is right for a different reach and too shallow for this one | caught by `froude_subcritical`, and by `uniform_flow_friction` at steady flow |
 | `reference_streamflow_only` | honest limit | reports discharge only, from a store that never reads the temperature | N/A (INCOMPLETE) on budget probes; caught by `response_sign` |
 | `reference_in_sample` | broken | removes surface runoff above a fixed 55 mm daily precipitation cutoff | caught by `event_water_closure` |
@@ -574,7 +575,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-six probes, thirty-one mass, seven energy, eight momentum, synthetic track only. More
+Suite `0.1.0`. Forty-seven probes, thirty-one mass, seven energy, nine momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

@@ -196,8 +196,14 @@ def test_depth_reported_as_stage_is_incompatible():
 def test_asymmetric_steadiness_skip_rule():
     # Skipping one plateau with no failure -> CriterionIncompatibleError (cannot buy a pass).
     runs_unsteady, probe = _build_synthetic_runs(ripple_plateau=("compensated", "medium"))
-    with pytest.raises(CriterionIncompatibleError):
+    with pytest.raises(CriterionIncompatibleError) as exc_info:
         gravity_friction_invariance(runs_unsteady, probe, probe.criteria[0].params)
+    msg = str(exc_info.value)
+    assert "medium" in msg
+    assert "compensated" in msg
+    assert "comp depth err" in msg
+    assert "steep ratio err" in msg
+    assert "CV Q/depth" in msg
 
     # Skipping one plateau while another steady plateau fails -> FAIL stands.
     runs_both, _ = _build_synthetic_runs(
@@ -205,6 +211,93 @@ def test_asymmetric_steadiness_skip_rule():
     )
     res = gravity_friction_invariance(runs_both, probe, probe.criteria[0].params)
     assert res.status == FAIL
+
+
+@pytest.mark.parametrize(
+    "rippled, wrong",
+    [
+        ("steep", {"d_comp_scale": 1.30}),
+        ("compensated", {"d_steep_scale": 1.30}),
+    ],
+)
+def test_an_unsteady_arm_does_not_hide_a_failure_between_the_other_two(rippled, wrong):
+    runs, probe = _build_synthetic_runs(**wrong)
+    for plateau in ("low", "medium", "high"):
+        ripple, _ = _build_synthetic_runs(**wrong, ripple_plateau=(rippled, plateau))
+        mask = runs[rippled].case.forcing["_plateau"] == plateau
+        runs[rippled].table.loc[mask, "stage"] = ripple[rippled].table.loc[mask, "stage"]
+    res = gravity_friction_invariance(runs, probe, probe.criteria[0].params)
+    assert res.status == FAIL
+
+
+@pytest.mark.parametrize(
+    "scale", ["q_comp_scale", "q_steep_scale", "d_comp_scale", "d_steep_scale"]
+)
+@pytest.mark.parametrize(
+    ("factor", "status"), [(0.949, FAIL), (0.951, PASS), (1.049, PASS), (1.051, FAIL)]
+)
+def test_each_limit_is_five_percent(scale, factor, status):
+    runs, probe = _build_synthetic_runs(**{scale: factor})
+    res = gravity_friction_invariance(runs, probe, probe.criteria[0].params)
+    assert res.status == status, res.message
+
+
+@pytest.mark.parametrize("variant", ["base", "compensated", "steep"])
+@pytest.mark.parametrize("column", ["dis", "stage"])
+@pytest.mark.parametrize(("cv", "steady"), [(0.014, True), (0.016, False)])
+def test_a_ripple_above_the_cv_limit_costs_the_pass(variant, column, cv, steady):
+    runs, probe = _build_synthetic_runs()
+    table, bed = runs[variant].table, runs[variant].case.static["bed_elevation_m"]
+    datum = bed if column == "stage" else 0.0
+    sign = np.where(np.arange(len(table)) % 2, 1.0, -1.0)
+    table[column] = datum + (table[column] - datum) * (1.0 + cv * sign)
+    if steady:
+        assert gravity_friction_invariance(runs, probe, probe.criteria[0].params).status == PASS
+    else:
+        with pytest.raises(CriterionIncompatibleError) as exc_info:
+            gravity_friction_invariance(runs, probe, probe.criteria[0].params)
+        msg = str(exc_info.value)
+        assert variant in msg
+        assert "CV Q/depth" in msg
+        assert "comp depth err" in msg
+
+
+def test_a_drift_above_the_trend_limit_costs_the_pass():
+    runs, probe = _build_synthetic_runs()
+    plateau = runs["steep"].case.forcing["_plateau"].to_numpy() == "medium"
+    last = np.flatnonzero(plateau)[-90:]
+    runs["steep"].table.loc[last, "dis"] *= np.linspace(0.99, 1.01, 90)
+    with pytest.raises(CriterionIncompatibleError) as exc_info:
+        gravity_friction_invariance(runs, probe, probe.criteria[0].params)
+    assert "medium" in str(exc_info.value)
+    assert "steep" in str(exc_info.value)
+
+
+def test_normal_depth_carries_the_discharge_of_the_manning_formula():
+    width, depth, n, slope = 120.0, 0.6, 0.03, 4e-4
+    radius = width * depth / (width + 2 * depth)
+    discharge = width * depth * radius ** (2 / 3) * slope**0.5 / n
+    assert normal_depth(discharge, width, n, slope) == pytest.approx(depth, rel=1e-9)
+
+
+def test_shallow_roughness_blind_model_cannot_hide_without_floor():
+    # Without an absolute depth floor, a model reporting 2% of true depth while
+    # ignoring roughness still fails by ~34% rather than sneaking under 5 mm.
+    runs, probe = _build_synthetic_runs(d_comp_scale=0.66)
+    for run in runs.values():
+        bed = run.case.static["bed_elevation_m"]
+        run.table["stage"] = bed + 0.02 * (run.table["stage"] - bed)
+    res = gravity_friction_invariance(runs, probe, probe.criteria[0].params)
+    assert res.status == FAIL
+    assert "compensated depth" in res.message
+
+
+def test_millimetre_rounded_exact_rating_passes_without_floor():
+    runs, probe = _build_synthetic_runs()
+    for run in runs.values():
+        run.table["stage"] = np.round(run.table["stage"], 3)
+    res = gravity_friction_invariance(runs, probe, probe.criteria[0].params)
+    assert res.status == PASS, res.message
 
 
 @pytest.mark.parametrize(
@@ -231,6 +324,7 @@ def test_positive_baselines_pass(model_name: str):
         "reference_linear_slope",
         "reference_fixed_geometry",
         "reference_roughness_blind",
+        "reference_clamped_roughness",
     ],
 )
 def test_negative_controls_fail_on_declared_criterion(model_name: str):
@@ -238,3 +332,14 @@ def test_negative_controls_fail_on_declared_criterion(model_name: str):
     report = run_model(registry.find_model(model_name), [probe], gate_seeds(probe.id, 1))
     assert report.probes[0].verdict == "FAIL"
     assert report.probes[0].failing == ["gravity_friction_invariance"]
+
+
+def test_clamped_roughness_passes_friction_probe_and_fails_paired_probe():
+    model = registry.find_model("reference_clamped_roughness")
+    friction = registry.find_probe("momentum/uniform-flow-friction-consistency")
+    paired = registry.find_probe("momentum/gravity-friction-invariance")
+    r_friction = run_model(model, [friction], gate_seeds(friction.id, 5))
+    r_paired = run_model(model, [paired], gate_seeds(paired.id, 5))
+    assert r_friction.probes[0].verdict == "PASS", r_friction.probes[0].failing
+    assert r_paired.probes[0].verdict == "FAIL"
+    assert r_paired.probes[0].failing == ["gravity_friction_invariance"]
