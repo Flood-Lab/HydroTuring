@@ -2,9 +2,9 @@
 
 Deterministic given a seed. The spinup is ordinary weather that fills the
 catchment; from the first scored day on the precipitation is exactly zero.
-Temperature keeps its seasonal cycle, and potential evaporation is held at
-its mean over the dry years, so the stores drain under a steady demand and
-nothing comes in to refill them.
+Temperature and potential evaporation are held at their means over the dry
+years, so the stores drain under steady weather and nothing comes in to
+refill them.
 """
 
 from __future__ import annotations
@@ -62,10 +62,12 @@ def generate(seed: int) -> tuple[pd.DataFrame, dict]:
     pr, tas, pet = _weather(rng, N_STEPS)
     pr = pr.copy()
     pr[SPINUP_DAYS:] = 0.0
-    # Evaporation from the channel can fall in a cool week and let the flow
-    # rise with no rain. A constant demand leaves nothing that can do that.
-    pet = pet.copy()
-    pet[SPINUP_DAYS:] = pet[SPINUP_DAYS:].mean()
+    # Evaporation from the channel can fall in a cool week, and condensation
+    # can grow in a warm one. Either lets the flow rise with no rain, so both
+    # series are constant.
+    tas, pet = tas.copy(), pet.copy()
+    for series in (tas, pet):
+        series[SPINUP_DAYS:] = series[SPINUP_DAYS:].mean()
     return _frame(pr, tas, pet), dict(STATIC)
 
 

@@ -10,14 +10,15 @@ authors:
     github: chrimerss
 
 description: >
-  Three years of the same weather four times, with the largest storm of the
-  record scaled by one, two, five and ten, up to a day of rain far outside
-  anything a training record holds. Along that ladder the integrated
-  runoff may not fall, no rung may add more runoff than it added rain, and
-  of the rain added at the top most has to run off, because evaporation is
-  bounded by demand and storage by capacity. A learned response that
-  flattens or turns down beyond the training range fails the first two; one
-  that amplifies fails the third. Scored on runoff alone.
+  Three years of the same weather four times, with the largest storm that
+  falls as rain, outside the last 60 days, scaled by one, two, five and ten,
+  up to a day of rain far outside anything a training record holds. Along
+  that ladder the integrated runoff may not fall, no rung may add more
+  runoff than it added rain, and of the rain added at the top most has to
+  run off, because evaporation is bounded by demand and storage by capacity.
+  A learned response that turns down beyond the training range fails the
+  first, one that amplifies fails the second, and one that flattens fails the
+  third. Scored on runoff alone.
 
 requires:
   fluxes: [mrro]

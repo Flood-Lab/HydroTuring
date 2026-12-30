@@ -141,13 +141,17 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     Two things a rainless record fixes exactly. The total that runs off
     cannot exceed what the catchment held when the rain stopped, which is
     bounded by its storage capacities. And nothing arrives to raise the
-    flow, so runoff, and every storage, can only decrease. The decrease is
-    judged on block means after a short lag, so that routing delay and a
-    model's own numerical noise are not mistaken for water from nowhere.
+    flow, so runoff, and the soil, snow and canopy stores, can only decrease.
+    The decrease is judged on block means after a short lag, so that routing
+    delay and a model's own numerical noise are not mistaken for water from
+    nowhere. Runoff can be given a longer lag, `runoff_lag_days`: water in the
+    ground goes on draining for weeks after the rain stops, and the flow can
+    rise while the catchment as a whole dries.
     """
     driver = str(params.get("driver", "pr"))
     keys = list(params.get("capacity", ["soil_capacity_mm", "canopy_capacity_mm"]))
     lag = int(params.get("lag_days", 7))
+    runoff_lag = int(params.get("runoff_lag_days", lag))
     block_days = int(params.get("aggregate_days", 7))
     tolerance = float(params.get("tolerance", 0.05))
 
@@ -197,11 +201,12 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     for var, series in series_by_var.items():
         blocks = _blocks(series[lag_rows:], size)
         reference = max(abs(float(blocks[0])), 1e-12)
-        increases = np.diff(blocks)
+        first = max(0, round((runoff_lag - lag) / block_days)) if var == "mrro" else 0
+        increases = np.diff(blocks[first:])
         worst_rise = float(increases.max() / reference) if len(increases) else 0.0
         rises[var] = worst_rise
         if worst_rise > tolerance:
-            at = int(np.argmax(increases)) + 1
+            at = first + int(np.argmax(increases)) + 1
             failures.append(
                 f"{var} rose by {worst_rise:.1%} of its post-lag level between "
                 f"{block_days}-day blocks {at} and {at + 1} with no rain to raise it"
@@ -399,12 +404,12 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
     more runoff than it added rain. Across the whole ladder the extra rain
     must show up: evaporation is bounded by demand and storage by capacity,
     so of a storm far larger than either, most has to run off. `min_top_share`
-    asks the same of the last rung alone, where the stores have already been
-    filled by the rungs below. And on every
+    asks the same of the last rung alone, where the smaller storm is already
+    enough to fill the stores in most records. And on every
     rung, what runs off cannot exceed what fell plus what the catchment
-    could have held. A learned response that flattens or turns down beyond
-    the training range fails the first two; one that amplifies fails the
-    third.
+    could have held. A learned response that turns down beyond the training
+    range fails the first, one that amplifies fails the second, and one that
+    flattens fails the third.
     """
     driver = str(params.get("driver", "pr"))
     var = str(params.get("variable", "mrro"))
