@@ -152,6 +152,7 @@ Every one is binary.
 | `lag_time_bounds` | rainfall-to-runoff peak lag lies inside a broad duration-corrected Snyder envelope derived from public catchment geometry | paired runs, a geometry ladder |
 | `scaling_monotonicity` | peak lag does not materially reverse and grows by a resolvable amount across catchment scales | paired runs, a geometry ladder |
 | `interception_response` | a declared static capacity change must not raise runoff or lower evaporation, the paired budget must account for the difference, and the evaporation response must exist; the residual allowance scales with the water moved | paired runs, two capacity variants |
+| `evaporative_demand_response` | higher potential evaporation must not lower evaporation or raise runoff, the paired budget must account for the difference, and the net catchment response (after subtracting extra imported `gwex`) must exist; only `pet` may differ between the paired forcings | paired forcing runs, low and high pet |
 | `soil_capacity_response` | a declared root-zone `soil_capacity_mm` increase may not raise cumulative runoff or lower cumulative evaporation, must reduce cumulative runoff by `runoff_floor`, must raise cumulative and rainless-drydown evaporation (net of any additional positive `gwex` import) by `response_floor` and `dry_evap_floor`, must enter drydowns with `onset_storage_floor` additional `mrso` and draw down `dry_storage_floor` of `mrso` across them, and must close both whole-record and per-drydown paired budgets across all reported stores | paired runs, two capacity variants |
 | `rating_monotonic` | stage does not fall against its running maximum as the abscissa rises: equal-count bin medians are taken over the abscissa and the summed running-maximum deficit is compared with an explicit `tolerance` when one is given, and otherwise with 8% of the rating's span. The share is that large because a stage read off a store is hysteretic by construction, and its binned rating dips below its own running maximum by a visible fraction of the span for that reason alone | one run |
 | `rating_loop` | where the gauge loops against the reach's store, the loop must be small enough to be noise or run the right way: at the same storage the rising limb sits lower than the falling one. A single-valued rating, or a loop below `min_loop_m` with an inconsistent sign across bins, is read as "no loop" and passes | one run |
@@ -342,8 +343,13 @@ coarser one) and at the next finer variant; the finest pairs with the next
 coarser. The variant at the model's step is the control for single-run
 criteria. Without it, every variant runs, control first.
 
-Aggregate, do not redraw: a coarse variant must carry exactly the water of
-the fine one, and `resolution_invariance` refuses a pair that does not. The
+Hold flat, do not redraw: a coarse variant must carry exactly the water of
+the fine one, and `resolution_invariance` refuses a pair that does not. Serve
+the fine variants as the coarse rows held flat rather than the coarse ones
+as the fine rows averaged. Averaging lowers the intensity, and a model whose
+runoff depends on intensity, infiltration excess above all, then legitimately
+partitions the same water differently at each step; holding the rows flat
+keeps the intensity, so only the step can move the volumes. The
 manifest's list of steps is not a gate on such a probe. How the model copes
 with the other step is what the probe measures, and it reports the answer
 as a share of the precipitation. See `probes/mass/resolution-invariance`.
