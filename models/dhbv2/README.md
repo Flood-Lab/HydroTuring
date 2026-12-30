@@ -69,16 +69,18 @@ Without the scaling the stores drained twenty-four times too fast and the
 integrated runoff moved by 216–482 % of the rain between the hourly and
 daily step; that number measured the adapter's units, not the model. With
 it, under `.5`, the worst volume differs by 2.9, 11.3 and 12.1 % of the rain
-on the resolution probe's three gate seeds. On the worst seed that is `mrro`,
-84 mm hourly against 54 mm daily of 248 mm of rain, with evaporation at 1.7 %
-and `mrso_end` at 0.5 %. What is left is the LSTM's own
+on the three gate seeds of version 2 of the resolution probe. On the worst seed
+that is `mrro`, 84 mm hourly against 54 mm daily of 248 mm of rain, with
+evaporation at 1.7 % and `mrso_end` at 0.5 %. What is left is the LSTM's own
 recurrence, whose memory was learned with one step meaning one day. Measured
 on the first gate seed before `.5` and not repeated since: holding the hourly
 physics but feeding it the daily run's parameter series repeated 24× brings both volumes within 1 % of the daily run, and the
 hourly LSTM writes a lower `parBETAET` (0.29 against 0.32 normalised) and
 a higher `parBETA` (0.38 against 0.30), which is where the extra
 evaporation comes from. That is the model's step dependence, and it is
-what the probe now reports.
+what version 2 of the probe reported. Version 3 holds each day's weather flat
+over the hours; on the same three seeds `.7` reads 3.1, 8.1 and 3.1 % there,
+within the 10 % limit.
 
 Of the 28 attributes the parameterisation network reads:
 
