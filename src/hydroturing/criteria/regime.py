@@ -32,30 +32,24 @@ from hydroturing.criteria.base import (
     storage_at,
     reported_states,
 )
-from hydroturing.criteria.closure import denominator_column
+from hydroturing.criteria.closure import denominator_column, driving_depth, term_depth
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
 
-def _block_residual(w, states, forcing_var, sinks, sources, start, stop):
+def _block_residual(w, states, depth, declared, outflow, start, stop):
     """Cumulative budget residual and driver total over one block of steps.
 
-    A declared exchange with the outside (`gwex`, positive into the catchment)
-    is a source in the budget, as it is in `closure`; the denominator stays the
-    forcing alone, so a declared source does not dilute the residual.
+    `depth`, `declared` and `outflow` are per-row depths over the whole window,
+    from the same conversion `closure` uses, so a discharge on either side is
+    spread over the catchment here as it is there. A declared exchange with the
+    outside (`gwex`, positive into the catchment) is a source in the budget, as
+    it is in `closure`; the denominator stays the forcing alone, so a declared
+    source does not dilute the residual.
     """
-    drive = w.volume(w.forcing[forcing_var].to_numpy()[start:stop])
-
-    declared = np.zeros(stop - start)
-    for var in sources:
-        if var in w.table.columns:
-            declared += w.volume(w.table[var].to_numpy()[start:stop])
-
-    outflow = np.zeros(stop - start)
-    for var in sinks:
-        if var not in w.table.columns:
-            raise ValueError(f"regime_transfer needs '{var}' in the model result")
-        outflow += w.volume(w.table[var].to_numpy()[start:stop])
+    drive = depth[start:stop]
+    declared = declared[start:stop]
+    outflow = outflow[start:stop]
 
     storage_end = float(w.storage(states)[stop - 1]) if states else 0.0
     storage_start = storage_at(w, states, start)
@@ -64,6 +58,28 @@ def _block_residual(w, states, forcing_var, sinks, sources, start, stop):
         drive.sum() + declared.sum() - outflow.sum() - (storage_end - storage_start)
     )
     return residual, float(drive.sum())
+
+
+def _gaps(w, fluxes, states) -> list[str]:
+    """Reported budget terms with a missing or infinite value, each with its
+    count and first date.
+
+    The harness checks only the columns a probe requires, so a blank in an
+    optional one, a declared `gwex` or a store the probe did not ask for, gets
+    this far. Leaving such a term out is allowed; reporting it with a hole in
+    it is not.
+    """
+    found = []
+    for var in dict.fromkeys((*fluxes, *states)):
+        if var not in w.table.columns:
+            continue
+        bad = ~np.isfinite(np.asarray(w.table[var], dtype=float))
+        if bad.any():
+            first = w.table["time"].iloc[int(np.flatnonzero(bad)[0])]
+            found.append(f"'{var}' ({int(bad.sum())}, the first on {first})")
+        elif var in states and not np.isfinite(float(w.state0[var])):
+            found.append(f"'{var}' (at the end of the spinup)")
+    return found
 
 
 @criterion("regime_transfer")
@@ -80,16 +96,9 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
     sources = params.get("sources", ["gwex"])
 
     denom_key = params.get("denominator", "sum_pr")
-    if denom_key == "sum_inflow":
-        # closure converts q_in (m3/s) to catchment depth with area_km2; this
-        # criterion does not yet, and would score raw m3/s against mm/day.
-        raise ValueError(
-            "regime_transfer has no 'sum_inflow' denominator yet: it does not "
-            "convert q_in from m3/s to catchment depth with area_km2, so a "
-            "balanced routing budget would show a false residual. Score a "
-            "routing budget with closure"
-        )
-    forcing_var = denominator_column(denom_key, "regime_transfer", allowed=("sum_pr",))
+    forcing_var = denominator_column(
+        denom_key, "regime_transfer", allowed=("sum_pr", "sum_inflow")
+    )
 
     w = make_window(run, probe)
     if forcing_var not in w.forcing.columns:
@@ -97,6 +106,9 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
             f"regime_transfer denominator '{denom_key}' needs forcing column "
             f"'{forcing_var}', which this probe's generator does not produce"
         )
+    # q_in arrives in m3/s and is spread over the catchment here, exactly as
+    # closure does it, and so is a dis sink below; rain is already a depth rate.
+    depth = driving_depth(run, w, denom_key, forcing_var, "regime_transfer")
 
     states = reported_states(w, probe)
     blocks = segments(w)
@@ -108,12 +120,35 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
                 f"window; the generator labelled {sorted(found)}"
             )
 
+    declared = np.zeros(len(w.table))
+    for var in sources:
+        if var in w.table.columns:
+            declared += term_depth(
+                run, w, var, w.table[var], f"regime_transfer source '{var}'"
+            )
+    outflow = np.zeros(len(w.table))
+    for var in sinks:
+        if var not in w.table.columns:
+            raise ValueError(f"regime_transfer needs '{var}' in the model result")
+        outflow += term_depth(run, w, var, w.table[var], f"regime_transfer sink '{var}'")
+
+    # A NaN compares false against every limit, and one in the reference stretch
+    # makes the degradation limit itself NaN, so a hole in the reported budget
+    # would switch the comparison off and read as a pass.
+    gaps = _gaps(w, (*sinks, *sources), states)
+    if gaps:
+        return CriterionResult(
+            name="regime_transfer", status=FAIL,
+            message=f"the model reports non-finite budget terms: {', '.join(gaps)}",
+            diagnostics={"non_finite_terms": gaps},
+        )
+
     totals = {reference_label: [0.0, 0.0], extrapolation_label: [0.0, 0.0]}
     for label, start, stop in blocks:
         if label not in totals:
             continue
         residual, drive = _block_residual(
-            w, states, forcing_var, sinks, sources, start, stop
+            w, states, depth, declared, outflow, start, stop
         )
         # Residuals are accumulated in absolute value across blocks so that a
         # gain in one stretch cannot cancel a loss in another and report a
@@ -123,6 +158,13 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
 
     ref_residual, ref_drive = totals[reference_label]
     ext_residual, ext_drive = totals[extrapolation_label]
+
+    if not np.isfinite([ref_residual, ext_residual]).all():
+        # Finite values can still overflow when they are summed.
+        return CriterionResult(
+            name="regime_transfer", status=FAIL,
+            message="the model's budget terms overflow when summed over a stretch",
+        )
 
     if ext_drive <= 0:
         return CriterionResult(
