@@ -55,6 +55,7 @@ baselines:
     - reference_saint_venant
   must_fail:
     reference_fixed_roughness: roughness_response
+    reference_clamped_roughness: roughness_response
 
 provenance: >
   Synthetic. Two paired static variants generated at run time from one

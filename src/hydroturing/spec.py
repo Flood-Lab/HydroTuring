@@ -184,6 +184,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_soil_gwex_import",
     "reference_annual_budyko",
     "reference_fixed_roughness",
+    "reference_clamped_roughness",
 }
 
 
