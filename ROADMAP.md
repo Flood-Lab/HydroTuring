@@ -159,6 +159,16 @@ for exactly the abstracted volume (net of return flow).
 
 Contributed by Yuanhang Liu.
 
+### `mass/evaporative-demand-response` &middot; **merged**
+The same three-year weather with identical rain and temperature, potential
+evaporation at half and twice its value: higher demand must not lower
+evaporation or raise runoff, the paired water budget must account for the
+difference, and the evaporation response must exist.
+*Discriminates:* models that ignore `pet`, create water in the response, or
+move evaporation and runoff the wrong way.
+
+Contributed by Yuanhang Liu.
+
 ### `mass/interception-response` &middot; **merged**
 The same three-year weather with canopy capacity 2 mm and 10 mm: a larger
 canopy must not raise runoff or lower evaporation, the paired budget must
@@ -192,6 +202,17 @@ evaporate, must run off more.
 *Discriminates:* models that know the climate only as annual totals of rain
 and demand, or from static attributes, and so cannot see when the water meets
 the demand.
+
+Contributed by Valmik Nahata.
+
+### `mass/snow-cooling-response` &middot; **merged**
+The same precipitation under winters 1, 2 and 4 degrees colder: more of it is
+held as snow and released later, so averaged over the water years the runoff
+must move later and the winter runoff fall, and a reported snowpack may not shrink or melt out
+earlier along the ladder.
+*Discriminates:* models whose snow, or whose runoff seasonality, comes from
+the calendar or from climatology rather than from the air; they pass
+phase-counterfactual by doing nothing.
 
 Contributed by Valmik Nahata.
 
@@ -405,3 +426,25 @@ speed is inconsistent with the reach geometry.
 Contributed by Jingzhi Chen (Department of Computer Science and Engineering,
 State University of New York at Buffalo, Buffalo, NY, USA; GitHub:
 mimosapudical).
+
+### `momentum/slope-roughness-monotonicity` &middot; **merged**
+One reach carries one small pulse on a settled base flow, then again with a bed
+2.5 times steeper and with a bed 1.6 times rougher. The pulse must keep its
+volume, arrive earlier on the steep bed and later on the rough one, and both
+travel-time ratios must match the Manning dQ/dA ratios within 5%.
+*Discriminates:* routers that ignore slope or roughness, respond in the right
+direction by the wrong amount, or clip their inputs to a training range.
+Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
+China Institute of Water Resources and Hydropower Research, Beijing, China;
+GitHub: hydro-zy).
+
+### `momentum/passive-reach-attenuation` &middot; **merged**
+One flood enters a short and a long reach that add no water. The outlet peak may
+not exceed the inlet peak, the outflow may not fall below base flow, and the
+longer reach may not have the higher peak. Translation without attenuation
+passes.
+*Discriminates:* routers that conserve volume and still draw an impossible
+hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
+Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
+Laboratory of Water Cycle and Water Security, China Institute of Water Resources
+and Hydropower Research, Beijing, China).

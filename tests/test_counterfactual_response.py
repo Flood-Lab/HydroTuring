@@ -176,3 +176,14 @@ def test_a_declared_exchange_counts_towards_the_budget(runs, probe, params):
 
     hidden = {k: replace(v, table=v.table.drop(columns="gwex")) for k, v in run.items()}
     assert not score(hidden, probe, params, perturbed="wetter20").passed
+
+
+def test_a_dis_term_is_spread_over_the_catchment_like_the_mrro_it_routes(runs, probe, params):
+    """reference_bucket reports its runoff twice: as mrro in mm/day and as dis,
+    the same water in m3/s over the case's area. Read as a depth rate, dis
+    would take 250/86.4 times its share of the added rain."""
+    assert params["terms"] == ["evspsbl", "mrro"]
+    as_mrro = score(runs, probe, params, perturbed="wetter20")
+    as_dis = score(runs, probe, params, perturbed="wetter20", terms=["evspsbl", "dis"])
+    assert as_dis.passed == as_mrro.passed
+    assert as_dis.value == pytest.approx(as_mrro.value, rel=1e-9)
