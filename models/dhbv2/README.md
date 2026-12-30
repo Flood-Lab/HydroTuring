@@ -194,8 +194,8 @@ handed the parameter network different attributes. Daily rows are unchanged. On
 `mass/resolution-invariance` the worst reading moved from `mrso_end` at 41.9 % of
 the rain to `mrro` at 12.1 %, still over the 10 % limit, so the verdict stands.
 Version 3 of the probe holds each day's weather flat over the hours, and `.6`
-passes it at 8.1 % of the rain, from the existing image: the weights URL now
-serves a `config.yaml` whose hash no longer matches the pin.
+passes it at 8.1 % of the rain. That run used the existing image, because the
+weights URL by then served a `config.yaml` that the pin of `.6` refuses.
 
 ## Version `.6`
 
@@ -233,3 +233,6 @@ give byte-identical output from the `.7` image as well.
 
 Archived on the gate seeds under Docker on Apple Silicon at `6119244`: **FAIL
 (VIOLATION), 15 PASS, 6 FAIL, 19 N/A**.
+
+Its resolution row comes from version 2 of `mass/resolution-invariance`. On
+version 3, `.7` passes with the same reading as `.6`: `mrro` at 8.1 % of the rain.
