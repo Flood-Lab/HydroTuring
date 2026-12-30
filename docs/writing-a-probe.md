@@ -454,6 +454,8 @@ The reference models available today:
 | `reference_rating_inverted` | reads the loop backwards, high while the flood is arriving and low once it is leaving | `rating_loop` |
 | `reference_flat_stage` | reports a constant stage, so there is no rating and no loop | `non_degenerate` |
 | `reference_uniform_flow` | computes exact rectangular Manning normal depth from the declared geometry | must pass `momentum/uniform-flow-friction-consistency` |
+| `reference_fixed_roughness` | ignores the declared Manning roughness and always uses 0.035 | `roughness_response` |
+| `reference_clamped_roughness` | clamps Manning roughness to 0.025–0.045 | `roughness_response` |
 | `reference_saint_venant` | advances the one-dimensional continuity and momentum equations from a non-equilibrium state with finite-volume fluxes and Manning friction; its sub-daily path propagates transients continuously and contains no normal-depth lookup | must pass `momentum/uniform-flow-friction-consistency`, `momentum/wave-celerity-bounds`, `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation` |
 | `reference_fixed_celerity` | delays the prescribed discharge at a fixed 1 m/s for every hydraulic state | `wave_celerity_bounds`, `slope_roughness_ordering` |
 | `reference_inverted_friction` | uses the exact Manning celerity with roughness inverted, so a rougher bed speeds the pulse up | `slope_roughness_ordering` |

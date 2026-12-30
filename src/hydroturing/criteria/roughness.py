@@ -184,7 +184,7 @@ def roughness_response(
 
         if not both_steady:
             skipped_labels.append(label)
-            unsteady.append(f"{label} (smooth={s_steady}, rough={r_steady})")
+            unsteady.append(f"{label} (smooth={s_steady}, rough={r_steady}, ratio_err={ratio_err:.2%}, q_diff={q_err:.2%})")
             continue
 
         steady_labels.append(label)
@@ -216,7 +216,7 @@ def roughness_response(
         f"({plateau_diag[p]['ratio_rel_err']:.2%})"
         for p in steady_labels
     )
-    message = "; ".join(failures) if failures else f"paired roughness response matches Manning scaling: {summary}"
+    message = ("; ".join(failures) + (f"; skipped plateaus: {skipped_labels}" if skipped_labels else "")) if failures else f"paired roughness response matches Manning scaling: {summary}"
     return CriterionResult(
         "roughness_response",
         status,
