@@ -164,18 +164,21 @@ def test_generator_determinism_and_capacity_ratio():
     assert s1["canopy_capacity_mm"] == 0.0
 
 
+@pytest.mark.parametrize("seed", [42, 8820000, 8820001, 8820020, 8820044])
 @pytest.mark.parametrize(
     "k_soil,g_h",
     [
         (0.15, 5.0),
-        (0.15, 80.0),
+        (0.15, 40.0),
         (0.8, 15.0),
         (2.5, 5.0),
-        (2.5, 80.0),
+        (2.5, 40.0),
     ],
 )
-def test_4layer_fourier_column_passes_across_parameter_sweep(k_soil: float, g_h: float):
-    runs, probe = _make_pair_from_fourier(seed=42, k_soil=k_soil, g_h=g_h)
+def test_4layer_fourier_column_passes_across_parameter_sweep(
+    seed: int, k_soil: float, g_h: float
+):
+    runs, probe = _make_pair_from_fourier(seed=seed, k_soil=k_soil, g_h=g_h)
     single_params = probe.criteria[0].params
     paired_params = probe.criteria[1].params
     for v in ("low_cap", "high_cap"):

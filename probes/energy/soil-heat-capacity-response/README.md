@@ -65,14 +65,38 @@ None of the four water-only catchment models (`reference_bucket`,
 `flex_lumped`, `flex_topo`, `sacsma_snow17`) carries a configurable soil
 thermal layer, so following `docs/writing-a-probe.md#baselines` (and matching
 `energy/soil-heat-storage-consistency`), `must_pass` gates on
-`reference_soil_heat`, while `tests/test_soil_heat_capacity_response.py`
-additionally verifies an independent 4-layer implicit Fourier soil column
-across a 16× sweep of soil thermal conductivity (`0.15–2.5 W m-1 K-1`) and
-sensible-heat conductance (`5–80 W m-2 K-1`), all passing cleanly with
-`dT_high / dT_low` in `[0.459, 0.840]`. Among packaged models, `noahmp`
-declares all required forcing, static inputs, and outputs (`canopy_capacity_mm
-= 0.0` configures bare soil and `soil_heat_capacity_areal` maps directly to
-`CSOIL` through Noah-MP's mixture rule).
+`reference_soil_heat`. Among packaged physical models, `noahmp` declares all
+required forcing, static inputs, and outputs (`canopy_capacity_mm = 0.0`
+configures bare soil and `soil_heat_capacity_areal` maps directly to `CSOIL`
+through Noah-MP's mixture rule) and **passes** the probe: 5 of 5 gate seeds
+(`dT_high / dT_low` in `0.442–0.464`) and 20 of 20 fresh seeds
+(`8820000–8820019`, `dT_high / dT_low` in `0.440–0.565`), satisfying
+`docs/writing-a-probe.md`'s physical-model check alongside the exact reference.
+
+As an additional independent check, `tests/test_soil_heat_capacity_response.py`
+tests a 4-layer implicit Fourier soil column across multiple seeds over soil
+thermal conductivities `0.15–2.5 W m-1 K-1` and sensible-heat conductances
+`5–40 W m-2 K-1`. In a broader 60-fresh-seed (`8820000–8820059`) × 6
+conductivities (`0.15, 0.3, 0.5, 0.8, 1.5, 2.5 W m-1 K-1`) × 6 conductances
+(`5, 10, 15, 25, 40, 80 W m-2 K-1`) sweep, all 1,800 of 1,800 cases up to
+`40 W m-2 K-1` pass cleanly (`dT_high / dT_low` in `0.432–0.907`). At
+`80 W m-2 K-1`, 7 of 360 cases fail: five thin, conductive cases (seeds
+`8820020`, `8820030`, `8820054`, `soil_layer_depth_m` in `0.10–0.11 m`,
+`k = 1.5` or `2.5 W m-1 K-1`) slightly exceed the `0.92` damping limit
+(`dT_high / dT_low` in `0.921–0.924`), and two deep, insulating cases (seeds
+`8820044`, `8820047`, `soil_layer_depth_m = 0.30 m`, `k = 0.15 W m-1 K-1`)
+warm `0.46 K` and `0.49 K` against the `0.5 K` excitation floor. Whether
+`80 W m-2 K-1` lies within the intended physical bare-soil scope is left to
+Energy reviewers to confirm.
+
+**Known sensitivity limit:** Because physically plausible four-layer columns
+span `dT_high / dT_low` up to `0.907` (at conductances up to `40 W m-2 K-1`),
+tightening the `0.92` upper bound further would reject valid columns; as a
+result, a model whose internal heat capacity increases by less than the
+prescribed `2.5×` (down to roughly `1.20–1.58×`) can still pass if it
+synthesizes a compensating `hfg_bottom` to close `soil_heat_storage` (without
+that fabricated bottom flux, every such partial-capacity model fails
+`soil_heat_storage`).
 
 Negative controls:
 - `reference_capacity_blind_cheater` (`must_fail_only`): fixed internal heat

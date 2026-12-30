@@ -71,17 +71,17 @@ not.
 
 ## The probes
 
-Forty-seven: thirty-two under mass, seven under energy and eight under momentum.
+Forty-eight: thirty-two under mass, eight under energy and eight under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
 hand-written FLEX models and the NWS's SAC-SMA with Snow-17, must pass
-every probe that can ask them anything; six of the seven energy probes and
+every probe that can ask them anything; seven of the eight energy probes and
 the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fourteen of the forty-seven require no model output
+with any probe pull request. Fourteen of the forty-eight require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -286,7 +286,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | [`noahmp`](models/noahmp) | submitted | Noah-MP v5.2.1 through HRLDAS, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's own checks, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 23 of 31 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` Noah-MP never reads as demand, and monthly LAI keeps it moving under constant weather. |
 | [`rvic`](models/rvic) | submitted | RVIC 1.1.1, the Lohmann routing model: a linearised Saint-Venant impulse response, built once and convolved with the inflow. | **FAIL (VIOLATION)**, 2 of 3 probes passed. Three probes can score a router with its outputs, and it passes `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation`. The impulse response has one velocity for the whole record, so the wave travels at about the same speed at every state, which is what `momentum/wave-celerity-bounds` exists to catch and is the model's design. |
 | [`mizuroute`](models/mizuroute) | submitted | mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, built with its own Makefile, unmodified, on its diffusive-wave scheme. | **FAIL (VIOLATION)**, 2 of 3 probes passed. Three probes can score a router with its outputs. On `momentum/wave-celerity-bounds` the scheme decides the verdict: the diffusive wave passes; the default impulse-response scheme shows no delay at all in these cases. On `momentum/passive-reach-attenuation` a 20 km reach given as one segment releases up to 9.6% more flood volume than entered it, past the 5% limit on one of the five gate seeds. The extra water comes out of the reach's channel storage, so mizuRoute's own budget closes; what fails is that the reach does not return to its initial storage. The verdict depends on the seed and on the segment length: in Skyan1002's runs 21 of 60 fresh seeds exceed the limit, and with five 4 km segments none does. |
-| `reference_bucket` | exact | conserves water exactly by construction | must pass every probe that can ask it anything; N/A on the six energy probes and the four groundwater-exchange probes that need outputs it does not report |
+| `reference_bucket` | exact | conserves water exactly by construction | must pass every probe that can ask it anything; N/A on the seven energy probes and the four groundwater-exchange probes that need outputs it does not report |
 | `reference_network_exact` | exact | routes the Y network without storage and conserves mass exactly | must pass `mass/routing-network-closure` |
 | `reference_network_input_rescale` | broken | rescales a prescribed headwater inflow | caught by `routing_input_fidelity` |
 | `reference_network_compensation` | broken | shifts water between the two headwater reaches | caught by `routing_reach_closure` |
@@ -576,7 +576,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-seven probes, thirty-two mass, seven energy, eight momentum, synthetic track only. More
+Suite `0.1.0`. Forty-eight probes, thirty-two mass, eight energy, eight momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining
