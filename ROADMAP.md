@@ -338,6 +338,15 @@ Contributed by Xin Lan (Michigan State University).
 
 ## Momentum
 
+### `momentum/roughness-response` &middot; **merged**
+The same reach and forcing with two declared Manning roughnesses (0.02 and
+0.06): on steady plateaus the rougher channel must be deeper at the same
+discharge, with the depth ratio matching exact rectangular Manning scaling.
+*Discriminates:* models that hard-code roughness or change steady discharge
+when roughness changes.
+
+Contributed by Yuanhang Liu.
+
 ### `momentum/routing-conservation` &middot; **merged**
 The channel store is never negative and never holds more than its hydrograph can.
 

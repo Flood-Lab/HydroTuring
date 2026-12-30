@@ -71,6 +71,7 @@ not.
 
 ## The probes
 
+Forty-seven: thirty-one under mass, seven under energy and nine under momentum.
 Forty-seven: thirty-two under mass, seven under energy and eight under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
@@ -81,7 +82,7 @@ the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fourteen of the forty-six require no model output
+with any probe pull request. Fourteen of the forty-seven require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -155,6 +156,7 @@ are welcome too.
 | [`momentum/wave-celerity-bounds`](probes/momentum/wave-celerity-bounds) | momentum | Across low, medium and high hydraulic states, does a short/long reach pair imply positive flood-wave celerity near the declared Manning dQ/dA expectation, with speed increasing as flow rises? | `reference_fixed_celerity` |
 | [`momentum/slope-roughness-monotonicity`](probes/momentum/slope-roughness-monotonicity) | momentum | One reach, one small flood pulse, then a steeper or a rougher bed: does the travel time change in the direction and by the amount Manning's equation requires? | `reference_fixed_celerity`, `reference_inverted_friction`, `reference_fixed_depth_celerity`, `reference_clamped_geometry`, `reference_pulse_leak` |
 | [`momentum/passive-reach-attenuation`](probes/momentum/passive-reach-attenuation) | momentum | One flood enters a short and a long reach that add no water: does the outlet peak stay below the inlet peak, does the outflow stay above base flow, and does the longer reach not have the higher peak? | `reference_single_step_muskingum`, `reference_sharpening_router`, `reference_inverse_attenuation`, `reference_frozen_router` |
+| [`momentum/roughness-response`](probes/momentum/roughness-response) | momentum | Two identical reaches that differ only in declared Manning roughness, on three constant-flow plateaus: the rougher channel must be deeper at the same steady discharge, with the paired depth ratio matching the exact rectangular Manning scaling. | `reference_fixed_roughness` |
 
 </details>
 
@@ -244,9 +246,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `noahmp` | 19 / 25 | 3 / 5 | – | 22 / 30 |
 | `rvic` | – | – | 2 / 3 | 2 / 3 |
 | `mizuroute` | – | – | 2 / 3 | 2 / 3 |
-| `flex_lumped` | 23 / 23 | 1 / 1 | 5 / 5 | 29 / 29 |
-| `flex_topo` | 23 / 23 | 1 / 1 | 4 / 4 | 28 / 28 |
-| `sacsma_snow17` | 23 / 23 | 1 / 1 | 4 / 4 | 28 / 28 |
+| `flex_lumped` | 23 / 23 | 1 / 1 | 6 / 6 | 30 / 30 |
+| `flex_topo` | 23 / 23 | 1 / 1 | 5 / 5 | 29 / 29 |
+| `sacsma_snow17` | 23 / 23 | 1 / 1 | 5 / 5 | 29 / 29 |
 
 </details>
 <!-- /law-numbers -->
@@ -308,9 +310,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_datum_exact` | exact | linear single-aquifer reference with all absolute heads and elevations shifted consistently | must pass `mass/groundwater-datum-invariance` |
 | `reference_datum_dependent` | broken | positive exchange whose conductance depends on the numerical initial head | caught by `datum_flux_invariance` |
 | `reference_zero_exchange` | broken | frozen aquifer reporting no exchange | caught by `datum_flux_invariance` |
-| [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 29 of 29 |
-| [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 28 of 28 |
-| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 28 of 28 |
+| [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 30 of 30 |
+| [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 29 of 29 |
+| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 29 of 29 |
 | `reference_coupled` | exact | the bucket with snow sublimation and a surface energy budget: every kilogram converted at the latent heat of the phase it actually underwent | must pass every criterion of the three energy-flux probes; supports daily and hourly steps |
 | `reference_snow_energy` | exact | an energy-balance snowpack: melt bought with `max(0, Rn - H - LE - G) / lambda_f`, liquid held in the pore space and reported as `lwsnl`, cold content carried as an energy deficit and reported as `csnow` | must pass every criterion of `energy/snowmelt-energy-water`; supports daily and hourly steps |
 | `reference_degree_day` | broken | the same snowpack melted on air temperature through a degree-day factor, with a surface energy budget that closes around its evaporation alone, so nothing charges the fusion | caught by `melt_energy` |
@@ -571,6 +573,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
+Suite `0.1.0`. Forty-seven probes, thirty-one mass, seven energy, nine momentum, synthetic track only. More
 Suite `0.1.0`. Forty-seven probes, thirty-two mass, seven energy, eight momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response

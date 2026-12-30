@@ -36,6 +36,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     rating,
     regime,
     response,
+    roughness,
     routing,
     routing_lag,
     slope_roughness,

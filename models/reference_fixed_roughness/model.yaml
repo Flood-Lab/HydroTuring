@@ -1,0 +1,20 @@
+name: reference_fixed_roughness
+version: "1.0.0"
+description: >
+  Negative control for momentum/roughness-response. Solves the exact
+  rectangular Manning normal depth, but hard-codes manning_n = 0.035 instead
+  of reading the case's declared roughness.
+authors: ["Yuanhang Liu"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: [stage]
+needs_forcing: [pr, tas, pet]
+needs_static: [area_km2, width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

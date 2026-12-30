@@ -1,0 +1,62 @@
+id: momentum/roughness-response
+title: A rougher channel must hold more water at the same steady discharge
+law: momentum
+track: synthetic
+version: 1
+
+authors:
+  - name: Yuanhang Liu
+    affiliation: Independent Researcher, Changchun, China
+    orcid: 0009-0005-9633-6004
+    github: kawh1111
+
+description: >
+  Paired static counterfactual on declared channel roughness across three
+  constant-flow plateaus. Both variants carry identical weather and geometry;
+  only `manning_n` differs (`0.02` vs `0.06`). On every steady plateau,
+  steady discharge must agree, the rougher channel must be deeper, and the
+  paired depth ratio must match the exact rectangular-section Manning ratio
+  within 5 percent.
+
+requires:
+  fluxes: [dis]
+  diagnostics: [stage]
+  static: [width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
+
+case:
+  generator: generate.py
+  n_seeds: 3
+  min_scored_fraction: 1.0
+  timestep: PT1D
+  period_days: 2772
+  spinup_days: 365
+  min_window_days: 2772
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  variants: [smooth, rough]
+
+criteria:
+  - roughness_response:
+      smooth: smooth
+      rough: rough
+      tolerance: 0.05
+      max_cv: 0.015
+      max_relative_trend: 0.01
+      steady_days: 90
+      plateaus: [low, medium, high]
+
+baselines:
+  must_pass:
+    - reference_bucket
+    - flex_lumped
+    - flex_topo
+    - sacsma_snow17
+    - reference_uniform_flow
+    - reference_saint_venant
+  must_fail:
+    reference_fixed_roughness: roughness_response
+    reference_clamped_roughness: roughness_response
+
+provenance: >
+  Synthetic. Two paired static variants generated at run time from one
+  recorded seed, differing only in `manning_n`.

@@ -1,0 +1,22 @@
+name: reference_clamped_roughness
+version: "1.0.0"
+description: >
+  Synthetic roughness-saturating rating: the uniform-flow reference clamped to manning_n 0.025-0.045. It passes the absolute friction probe over its sampled range but fails the paired roughness response when manning_n is 0.02 or 0.06.
+  the constant effective rainfall volume over the supplied catchment and
+  stage is Manning normal depth above the supplied bed elevation, solved with
+  the exact hydraulic radius. It pins the passing branch of
+  momentum/uniform-flow-friction-consistency.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: [stage]
+needs_forcing: [pr, tas, pet]
+needs_static: [area_km2, width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="470" height="274" viewBox="0 0 470 274" role="img">
-<title>Merged probes, by conservation law: Mass 32 (68%), Energy 7 (15%), Momentum 8 (17%)</title>
+<title>Merged probes, by conservation law: Mass 32 (67%), Energy 7 (14%), Momentum 9 (19%)</title>
 <rect x="0.5" y="0.5" width="469" height="273" rx="10" fill="#FFFFFF" stroke="#D6E0E2"/>
 <text x="20" y="39" font-family='"IBM Plex Sans Condensed","IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="15" font-weight="600" fill="#0F1B21">Merged probes, by conservation law</text>
-<path d="M120 160 L120 64 A96 96 0 1 1 32.92 200.41 Z" fill="#2A78D6" stroke="#FFFFFF" stroke-width="2"/>
-<path d="M120 160 L32.92 200.41 A96 96 0 0 1 35.81 113.86 Z" fill="#EB6834" stroke="#FFFFFF" stroke-width="2"/>
-<path d="M120 160 L35.81 113.86 A96 96 0 0 1 120 64 Z" fill="#22A06B" stroke="#FFFFFF" stroke-width="2"/>
-<text x="170.17" y="197.03" text-anchor="middle" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14" font-weight="600" fill="#000000">32</text>
-<text x="60.51" y="163.01" text-anchor="middle" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14" font-weight="600" fill="#000000">7</text>
-<text x="89.67" y="113.79" text-anchor="middle" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14" font-weight="600" fill="#000000">8</text>
+<path d="M120 160 L120 64 A96 96 0 1 1 36.86 208 Z" fill="#2A78D6" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M120 160 L36.86 208 A96 96 0 0 1 31.31 123.26 Z" fill="#EB6834" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M120 160 L31.31 123.26 A96 96 0 0 1 120 64 Z" fill="#22A06B" stroke="#FFFFFF" stroke-width="2"/>
+<text x="171.55" y="194.76" text-anchor="middle" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14" font-weight="600" fill="#000000">32</text>
+<text x="60.61" y="168.89" text-anchor="middle" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14" font-weight="600" fill="#000000">7</text>
+<text x="86.93" y="115.51" text-anchor="middle" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14" font-weight="600" fill="#000000">9</text>
 <rect x="260" y="121.5" width="12" height="12" rx="3" fill="#2A78D6"/>
-<text x="281" y="132.5" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14.5" fill="#33474F">Mass<tspan dx="9" font-weight="600" fill="#0F1B21">32</tspan><tspan dx="9" fill="#5B6E76">68%</tspan></text>
+<text x="281" y="132.5" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14.5" fill="#33474F">Mass<tspan dx="9" font-weight="600" fill="#0F1B21">32</tspan><tspan dx="9" fill="#5B6E76">67%</tspan></text>
 <rect x="260" y="154" width="12" height="12" rx="3" fill="#EB6834"/>
-<text x="281" y="165" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14.5" fill="#33474F">Energy<tspan dx="9" font-weight="600" fill="#0F1B21">7</tspan><tspan dx="9" fill="#5B6E76">15%</tspan></text>
+<text x="281" y="165" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14.5" fill="#33474F">Energy<tspan dx="9" font-weight="600" fill="#0F1B21">7</tspan><tspan dx="9" fill="#5B6E76">14%</tspan></text>
 <rect x="260" y="186.5" width="12" height="12" rx="3" fill="#22A06B"/>
-<text x="281" y="197.5" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14.5" fill="#33474F">Momentum<tspan dx="9" font-weight="600" fill="#0F1B21">8</tspan><tspan dx="9" fill="#5B6E76">17%</tspan></text>
+<text x="281" y="197.5" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="14.5" fill="#33474F">Momentum<tspan dx="9" font-weight="600" fill="#0F1B21">9</tspan><tspan dx="9" fill="#5B6E76">19%</tspan></text>
 </svg>
