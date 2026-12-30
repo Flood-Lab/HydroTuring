@@ -142,3 +142,16 @@ def test_an_absent_or_zero_withdrawal_raises(probe):
     )
     with pytest.raises(ValueError):
         get("human_abstraction")(runs, probe, _params(probe))
+
+
+def test_a_dis_term_is_spread_over_the_catchment_like_the_mrro_it_routes(probe):
+    """reference_bucket reports its runoff twice: as mrro in mm/day and as dis,
+    the same water in m3/s over the case's area. Read as a depth rate, the dis
+    difference would be 250/86.4 times the runoff the withdrawal removed."""
+    runs = _runs(probe, gate_seeds(probe.id, 1)[0])
+    params = _params(probe)
+    assert params["terms"] == ["evspsbl", "mrro"]
+    as_mrro = get("human_abstraction")(runs, probe, params)
+    as_dis = get("human_abstraction")(runs, probe, {**params, "terms": ["evspsbl", "dis"]})
+    assert as_dis.status == as_mrro.status
+    assert as_dis.value == pytest.approx(as_mrro.value, rel=1e-9)

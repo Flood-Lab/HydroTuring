@@ -44,7 +44,7 @@
 <path d="M281 56 l6 -8 l6 8 a6 6 0 1 1 -12 0 z" fill="#54C6D1"/>
 <text x="296" y="67" class="brand">HydroTuring</text>
 <text x="417" y="86" class="note" text-anchor="middle">does it conserve what physics says it must?</text>
-<rect x="272" y="100" width="92" height="416" rx="6" fill="#16242A"/>
+<rect x="272" y="100" width="92" height="428" rx="6" fill="#16242A"/>
 <text x="318" y="121" class="pillar" text-anchor="middle">MASS</text>
 <text x="318" y="138" class="note" text-anchor="middle">water budget</text>
 <text x="318" y="151" class="note" text-anchor="middle">closes</text>
@@ -111,6 +111,8 @@
 <text x="296" y="497.80" class="probe">rain timing</text>
 <circle cx="288" cy="505.50" r="2.4" fill="#63C193"/>
 <text x="296" y="509.00" class="probe">snow cooling</text>
+<circle cx="288" cy="517.08" r="2.4" fill="#63C193"/>
+<text x="296" y="520.58" class="probe">demand</text>
 <rect x="372" y="100" width="92" height="416" rx="6" fill="#16242A"/>
 <text x="418" y="121" class="pillar" text-anchor="middle">ENERGY</text>
 <text x="418" y="138" class="note" text-anchor="middle">energy budget</text>
@@ -148,14 +150,14 @@
 <text x="496" y="229" class="probe">subcritical</text>
 <circle cx="488" cy="239.5" r="2.4" fill="#63C193"/>
 <text x="496" y="243" class="probe">wave speed</text>
-<circle cx="488" cy="281.5" r="2.4" fill="#63C193"/>
-<text x="496" y="285" class="probe">roughness</text>
 <circle cx="488" cy="253.5" r="2.4" fill="#63C193"/>
 <text x="496" y="257" class="probe">bed response</text>
 <circle cx="488" cy="267.5" r="2.4" fill="#63C193"/>
 <text x="496" y="271" class="probe">flood peak</text>
-<rect x="484" y="286" width="68" height="40" rx="5" fill="none" stroke="#2E444E" stroke-dasharray="3 3"/>
-<text x="518" y="310" class="note" text-anchor="middle">probes wanted</text>
+<circle cx="488" cy="281.5" r="2.4" fill="#63C193"/>
+<text x="496" y="285" class="probe">roughness</text>
+<rect x="484" y="300" width="68" height="40" rx="5" fill="none" stroke="#2E444E" stroke-dasharray="3 3"/>
+<text x="518" y="324" class="note" text-anchor="middle">probes wanted</text>
 <g transform="translate(0 148)">
 <text x="417" y="378" class="mono-small" text-anchor="middle">seed → case → run → one bit</text>
 <rect x="272" y="384" width="68" height="72" rx="6" fill="#111D22" stroke="#20313A"/>
