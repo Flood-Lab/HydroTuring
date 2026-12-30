@@ -69,16 +69,18 @@ Without the scaling the stores drained twenty-four times too fast and the
 integrated runoff moved by 216–482 % of the rain between the hourly and
 daily step; that number measured the adapter's units, not the model. With
 it, under `.5`, the worst volume differs by 2.9, 11.3 and 12.1 % of the rain
-on the resolution probe's three gate seeds. On the worst seed that is `mrro`,
-84 mm hourly against 54 mm daily of 248 mm of rain, with evaporation at 1.7 %
-and `mrso_end` at 0.5 %. What is left is the LSTM's own
+on the three gate seeds of version 2 of the resolution probe. On the worst seed
+that is `mrro`, 84 mm hourly against 54 mm daily of 248 mm of rain, with
+evaporation at 1.7 % and `mrso_end` at 0.5 %. What is left is the LSTM's own
 recurrence, whose memory was learned with one step meaning one day. Measured
 on the first gate seed before `.5` and not repeated since: holding the hourly
 physics but feeding it the daily run's parameter series repeated 24× brings both volumes within 1 % of the daily run, and the
 hourly LSTM writes a lower `parBETAET` (0.29 against 0.32 normalised) and
 a higher `parBETA` (0.38 against 0.30), which is where the extra
 evaporation comes from. That is the model's step dependence, and it is
-what the probe now reports.
+what version 2 of the probe reported. Version 3 holds each day's weather flat
+over the hours; on the same three seeds `.7` reads 3.1, 8.1 and 3.1 % there,
+within the 10 % limit.
 
 Of the 28 attributes the parameterisation network reads:
 
@@ -194,8 +196,8 @@ handed the parameter network different attributes. Daily rows are unchanged. On
 `mass/resolution-invariance` the worst reading moved from `mrso_end` at 41.9 % of
 the rain to `mrro` at 12.1 %, still over the 10 % limit, so the verdict stands.
 Version 3 of the probe holds each day's weather flat over the hours, and `.6`
-passes it at 8.1 % of the rain, from the existing image: the weights URL now
-serves a `config.yaml` whose hash no longer matches the pin.
+passes it at 8.1 % of the rain. That run used the existing image, because the
+weights URL by then served a `config.yaml` that the pin of `.6` refuses.
 
 ## Version `.6`
 
@@ -206,3 +208,33 @@ a NaN. The guard now checks those days. No row changed.
 
 Archived on the gate seeds under Docker on Apple Silicon at `66118d8`: **FAIL
 (VIOLATION), 15 PASS, 6 FAIL, 16 N/A**.
+
+## The archive returned on 2026-11-09
+
+The URL served the archive again by 2026-11-17, dated 2026-11-09 by the bucket.
+Against the `.4` copy, `hbv_2_ep100.pt` and `normalization_statistics.json` are
+byte-identical, and `config.yaml` has one added line, `multimodel_type: none`,
+the key the 2026-10-31 config had dropped. The `.4` pin on `config.yaml` stopped
+a clean build at the hash check, as it was meant to.
+
+YAML reads `none` as the string `"none"`, not as null. dmg 1.4.3's config
+validator maps that string to `None`, but the adapter builds the configuration
+dictionary itself and hands it to `ModelHandler`, which branches only on
+`nn_parallel`, so either value runs the single model. The adapter now maps
+`"none"` to `None` the way dmg's validator does, and the model sees the
+dictionary it saw in `.6`. Run from the `.6` image with only the new
+`config.yaml` mounted over the old one, the five gate seeds of
+`mass/catchment-closure` and the six cases of `mass/resolution-invariance` gave
+byte-identical output.
+
+`0.5.4-hbv2ep100.7` pins the new `config.yaml` and keeps the other two pins.
+The rebuilt image also picked up newer releases of a few dependencies outside the
+model stack; torch, numpy, pandas, dmg and hydrodl2 are the versions `.6` ran.
+Every verdict and every detail line matches `.6`, and the eleven cases above
+give byte-identical output from the `.7` image as well.
+
+Archived on the gate seeds under Docker on Apple Silicon at `6119244`: **FAIL
+(VIOLATION), 15 PASS, 6 FAIL, 19 N/A**.
+
+Its resolution row comes from version 2 of `mass/resolution-invariance`. On
+version 3, `.7` passes with the same reading as `.6`: `mrro` at 8.1 % of the rain.
