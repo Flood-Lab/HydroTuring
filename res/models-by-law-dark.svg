@@ -278,11 +278,11 @@
 <path d="M198.15 720H300.3A3 3 0 0 1 303.3 723V727A3 3 0 0 1 300.3 730H198.15Z" fill="#26363E"/>
 <rect x="198.15" y="720" width="78.86" height="10" fill="#3987E5"/>
 <text x="376.76" y="729" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">18/24</text>
-<path d="M394.76 720H476.65A3 3 0 0 1 479.65 723V727A3 3 0 0 1 476.65 730H394.76Z" fill="#26363E"/>
-<rect x="394.76" y="720" width="50.93" height="10" fill="#D95926"/>
-<text x="573.38" y="729" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">3/5</text>
+<path d="M394.76 720H493.63A3 3 0 0 1 496.63 723V727A3 3 0 0 1 493.63 730H394.76Z" fill="#26363E"/>
+<rect x="394.76" y="720" width="67.91" height="10" fill="#D95926"/>
+<text x="573.38" y="729" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">4/6</text>
 <text x="770" y="729" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
-<text x="840" y="729.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">21 / 29</text>
+<text x="840" y="729.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">22 / 30</text>
 <text x="20" y="751.3" font-family='"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace' font-size="12.3" fill="#E3ECEE">rvic</text>
 <text x="376.76" y="751" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
 <text x="573.38" y="751" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
