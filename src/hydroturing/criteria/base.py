@@ -9,7 +9,7 @@ model leaks six percent and another forty.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Iterable, Mapping
 
 import numpy as np
 import pandas as pd
@@ -163,6 +163,80 @@ def make_window(run: RunResult, probe: ProbeSpec, phase: str | None = None) -> W
         table=run.table.iloc[start:].reset_index(drop=True),
         state0=run.table.iloc[prior],
         dt_days=case.dt_days,
+    )
+
+
+def non_finite_terms(
+    window: Window, series: Iterable[str], initial: Iterable[str] = ()
+) -> list[str]:
+    """The columns a criterion reads that carry a blank or an infinity.
+
+    `series` names what is read over the scored window, `initial` the stores
+    whose opening value, the row before it, is read as well. Each entry gives
+    the column, how many values are bad and the date of the first. A column
+    the model did not report is skipped, because leaving an optional term out
+    costs nothing, and so is a bad value anywhere else before the window.
+    """
+    found: dict[str, str] = {}
+    for var in dict.fromkeys(series):
+        if var not in window.table.columns:
+            continue
+        values = pd.to_numeric(window.table[var], errors="coerce").to_numpy(dtype=float)
+        bad = np.flatnonzero(~np.isfinite(values))
+        if len(bad):
+            first = int(bad[0])
+            when = (
+                window.forcing["time"].iloc[first]
+                if "time" in window.forcing.columns
+                else f"step {first}"
+            )
+            found[var] = f"'{var}' ({len(bad)}, the first on {when})"
+    for var in dict.fromkeys(initial):
+        if var in found or var not in window.state0.index:
+            continue
+        value = pd.to_numeric(pd.Series([window.state0[var]]), errors="coerce").iloc[0]
+        if not np.isfinite(value):
+            found[var] = f"'{var}' (at the end of the spinup)"
+    return list(found.values())
+
+
+def refuse_non_finite(
+    name: str,
+    windows: Window | Mapping[str, Window],
+    series: Iterable[str],
+    initial: Iterable[str] = (),
+) -> CriterionResult | None:
+    """Fail `name` when a column it reads has a blank or an infinity in it.
+
+    Call it before the first comparison, with every result column the
+    criterion reads and once the case itself has been checked; a paired
+    criterion passes its windows keyed by variant.
+    It returns None when there is nothing to refuse.
+
+    A NaN compares false against every limit, and an infinity on both sides
+    of a difference becomes one, so without this a single bad value switches
+    a check off and the check reads as passed. `read_result` cannot stop it.
+    It looks for blanks only in the columns the probe requires, not in a
+    `gwex` or a store the model reports besides, and it leaves an infinity in
+    a catchment column to the criteria on purpose, so that it scores as a
+    violation with the other criteria still reported rather than as an adapter
+    error.
+    """
+    if isinstance(windows, Window):
+        windows = {"": windows}
+    series, initial = tuple(series), tuple(initial)
+    found = [
+        f"{term} in variant '{label}'" if label else term
+        for label, window in windows.items()
+        for term in non_finite_terms(window, series, initial)
+    ]
+    if not found:
+        return None
+    return CriterionResult(
+        name=name,
+        status=FAIL,
+        message=f"the model reports non-finite values in {', '.join(found)}",
+        diagnostics={"non_finite_terms": found},
     )
 
 

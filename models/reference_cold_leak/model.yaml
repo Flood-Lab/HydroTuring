@@ -1,0 +1,20 @@
+name: reference_cold_leak
+version: "1.0.0"
+description: >
+  The reference bucket with a direct-runoff term that ignores the phase of the
+  precipitation: a tenth of every fall is in the river the same day, snow in
+  hard frost included. Conserves water, and the rest of its snowpack answers
+  the air. Reports runoff alone, so no pack budget can be asked of it.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H, PT15M, PT5M, PT1M]
+emits:
+  fluxes: [mrro]
+  states: []
+needs_forcing: [pr, tas, pet]
+needs_static: [soil_capacity_mm, canopy_capacity_mm]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

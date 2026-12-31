@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite
 from hydroturing.protocol import RunResult
 from hydroturing.spec import TIMESTEP_DAYS, ProbeSpec
 
@@ -63,18 +63,13 @@ def sensible_heat_identity(run: RunResult, probe: ProbeSpec, params: dict) -> Cr
         raise ValueError(f"forcing column '{ta_col}' has non-finite values")
     ta_k = tas + 273.15
 
+    bad = refuse_non_finite("sensible_heat_identity", w, (flux_col, cond_col, ts_col))
+    if bad is not None:
+        return bad
+
     hfss = w.table[flux_col].to_numpy(dtype=float)
     g = w.table[cond_col].to_numpy(dtype=float)
     ts = w.table[ts_col].to_numpy(dtype=float)
-    finite = np.isfinite(hfss) & np.isfinite(g) & np.isfinite(ts)
-    if not finite.all():
-        n_bad = int((~finite).sum())
-        return CriterionResult(
-            name="sensible_heat_identity",
-            status=FAIL,
-            message=f"non-finite sensible heat, conductance or surface temperature on {n_bad} scored steps",
-            diagnostics={"non_finite_steps": n_bad},
-        )
 
     if (ts <= 0.0).any():
         n_bad = int((ts <= 0.0).sum())

@@ -216,6 +216,16 @@ phase-counterfactual by doing nothing.
 
 Contributed by Valmik Nahata.
 
+### `mass/frozen-storage-hold` &middot; **merged**
+A known depth of precipitation added inside a long hard frost, then on the same
+days in mild air. The snow may not move the river before the frost ends and
+must reach it by the end of the water year; part of the rain has to reach it
+within the spell. It is read from runoff alone.
+*Discriminates:* models whose direct runoff ignores the phase of the
+precipitation, and models that store and melt by the date rather than the air.
+
+Contributed by Spilios Dimakopoulos.
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the
@@ -456,3 +466,16 @@ hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
 Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
 Laboratory of Water Cycle and Water Security, China Institute of Water Resources
 and Hydropower Research, Beijing, China).
+
+### `momentum/gravity-friction-invariance` &middot; **merged**
+Three steady-flow variants vary bed slope and Manning roughness on a prismatic
+rectangular reach: base `(S_0, n_0)`, gravity-friction compensated
+`(4 S_0, 2 n_0)` preserving `n / sqrt(S_0)`, and uncompensated steeper
+`(4 S_0, n_0)`. Steady discharge must remain invariant across all three, the
+compensated reach must hold the same depth within 5%, and the steep reach must
+lower depth by the exact rectangular Manning ratio within 5%.
+*Discriminates:* models that ignore bed slope, drop the square root on slope,
+ignore roughness, ignore reach geometry altogether, or saturate `manning_n`
+outside the single-run friction probe's sampling range.
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).
