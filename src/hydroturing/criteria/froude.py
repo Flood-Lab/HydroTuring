@@ -237,6 +237,8 @@ def _discharge(run: RunResult, w, params: dict) -> tuple[np.ndarray | None, str 
 
 def _from_runoff(rate: np.ndarray, area_km2: float) -> np.ndarray:
     """A depth rate in mm/day over the catchment, as a volume rate in m3/s."""
+    # Clipping would turn minus infinity into a dry step, which is excused.
+    rate = np.where(np.isneginf(rate), np.nan, rate)
     return np.maximum(rate, 0.0) * 1e-3 * area_km2 * 1e6 / SECONDS_PER_DAY
 
 

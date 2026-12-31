@@ -100,6 +100,8 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_streamflow_only",
     "reference_fixed_step",
     "reference_anticipating",
+    "reference_cold_leak",
+    "reference_calendar_melt",
     "reference_climatology",
     "reference_saturating",
     "reference_restless",
@@ -189,6 +191,11 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_snow_threshold_soil_park",
     "reference_snow_threshold_gwex_escape",
     "reference_annual_budyko",
+    "reference_slope_blind",
+    "reference_linear_slope",
+    "reference_fixed_geometry",
+    "reference_roughness_blind",
+    "reference_clamped_roughness",
 }
 
 

@@ -314,6 +314,15 @@ def test_antecedent_counts_only_runoff_from_the_storm_on(gap):
     assert result.diagnostics["storm_time"] == when
 
 
+def test_antecedent_does_not_pass_a_runoff_that_is_infinite_in_both_runs():
+    """The two infinities cancel to a NaN, which is under no limit and over none."""
+    probe, runs, storm = _antecedent_pair(gap=2, memory=2.0)
+    for run in runs.values():
+        run.table.loc[run.table["time"] == storm, "mrro"] = np.inf
+    result = get("antecedent_monotonicity")(runs, probe, _params(probe, "antecedent_monotonicity"))
+    assert not result.passed and "'mrro'" in result.message
+
+
 def test_antecedent_storm_runs_to_its_first_dry_step():
     probe, runs, when = _antecedent_pair(10, memory=1.0, next_day=12.0)
     result = get("antecedent_monotonicity")(runs, probe, _params(probe, "antecedent_monotonicity"))
