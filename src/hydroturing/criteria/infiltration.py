@@ -16,6 +16,7 @@ from hydroturing.criteria.base import (
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
     reported_states,
     storage_at,
 )
@@ -31,16 +32,6 @@ def _phase_slice(labels: np.ndarray, phase: str) -> tuple[int, int]:
     if not np.array_equal(idx, expected):
         raise ValueError(f"infiltration_ponding: '_phase' label '{phase}' is not contiguous")
     return int(idx[0]), int(idx[-1] + 1)
-
-
-def _check_finite(table, columns: tuple[str, ...], variant: str) -> str | None:
-    for col in columns:
-        if col not in table.columns:
-            return f"variant '{variant}' is missing column '{col}'"
-        arr = np.asarray(table[col], dtype=float)
-        if not np.isfinite(arr).all():
-            return f"variant '{variant}' has non-finite values in '{col}'"
-    return None
 
 
 @criterion("infiltration_ponding", paired=True)
@@ -123,22 +114,26 @@ def infiltration_ponding(
         )
 
     states_p = reported_states(w_pond, probe)
-    states_s = reported_states(w_sub, probe)
-    req_cols_p = tuple(dict.fromkeys(("pr", "evspsbl", "mrro") + states_p))
-    req_cols_s = tuple(dict.fromkeys(("pr", "evspsbl", "mrro") + states_s))
-    for vname, win, cols in (
-        (pond_name, w_pond, req_cols_p),
-        (sub_name, w_sub, req_cols_s),
+    for vname, win, req in (
+        (pond_name, w_pond, ("evspsbl", "mrro") + states_p),
+        (sub_name, w_sub, ("mrro",)),
     ):
-        err = _check_finite(win.table, cols, vname)
-        if err is not None:
-            return CriterionResult(name="infiltration_ponding", status=FAIL, message=err)
-        if not np.isfinite(win.storage_initial(states_p if vname == pond_name else states_s)):
-            return CriterionResult(
-                name="infiltration_ponding",
-                status=FAIL,
-                message=f"variant '{vname}' has non-finite initial storage",
-            )
+        for col in req:
+            if col not in win.table.columns:
+                return CriterionResult(
+                    name="infiltration_ponding",
+                    status=FAIL,
+                    message=f"variant '{vname}' is missing column '{col}'",
+                )
+    if bad := refuse_non_finite(
+        "infiltration_ponding",
+        {pond_name: w_pond},
+        ("evspsbl", "mrro") + states_p,
+        initial=states_p if e0 <= 0 else (),
+    ):
+        return bad
+    if bad := refuse_non_finite("infiltration_ponding", {sub_name: w_sub}, ("mrro",)):
+        return bad
 
     q_p = w_pond.volume(w_pond.table["mrro"])
     e_p = w_pond.volume(w_pond.table["evspsbl"])

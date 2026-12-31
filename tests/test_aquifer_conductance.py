@@ -101,6 +101,22 @@ def test_nonfinite_results_fail():
     assert not score(probe, runs).passed
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("column", ["gw_to_sw", "sw_to_gw"])
+@pytest.mark.parametrize("step, criterion", [
+    (0, "aquifer_conductance_response"),
+    (1, "aquifer_conductance_response"),
+    (2, "exchange_components"),
+    (30, "exchange_components"),
+])
+def test_a_bad_component_fails_the_criterion_that_reads_it(step, criterion, column, value):
+    """The two spinup rows are this criterion's to check, the scored rows the other's."""
+    probe, runs = runs_for()
+    assert runs["double_lowered"].case.spinup_steps == 2
+    runs["double_lowered"].table.loc[step, column] = value
+    assert [c.name for c in evaluate_criteria(runs, probe) if not c.passed] == [criterion]
+
+
 def test_additional_boundary_is_out_of_scope():
     probe, runs = runs_for()
     runs["base_raised"].table["gw_boundary"] = 0.01

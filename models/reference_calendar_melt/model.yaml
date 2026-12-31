@@ -1,0 +1,20 @@
+name: reference_calendar_melt
+version: "1.0.0"
+description: >
+  The reference bucket with a snowpack that keeps the calendar: every fall
+  from November to March is stored and released from April at a fixed rate,
+  whatever the air temperature. Conserves water. Reports runoff alone, so no
+  pack budget can be asked of it.
+authors: ["HydroTuring maintainers"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H, PT15M, PT5M, PT1M]
+emits:
+  fluxes: [mrro]
+  states: []
+needs_forcing: [pr, tas, pet]
+needs_static: [soil_capacity_mm, canopy_capacity_mm]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
