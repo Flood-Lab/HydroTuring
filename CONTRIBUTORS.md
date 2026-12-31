@@ -39,6 +39,7 @@ long.
 | `mass/human-abstraction` | Yuanhang Liu (Independent Researcher) |
 | `mass/interception-response` | Yuanhang Liu (Independent Researcher) |
 | `mass/evaporative-demand-response` | Yuanhang Liu (Independent Researcher) |
+| `mass/snow-threshold-response` | Haojie Hu (Shanghai Jiao Tong University, Shanghai, China) |
 | `mass/soil-capacity-response` | Junwei He (University of Chinese Academy of Sciences, Beijing, China) |
 | `mass/rain-demand-timing` | Valmik Nahata (University of California San Diego) |
 | `mass/snow-cooling-response` | Valmik Nahata (University of California San Diego) |

@@ -49,6 +49,7 @@
 <text x="318" y="138" class="note" text-anchor="middle">water budget</text>
 <text x="318" y="151" class="note" text-anchor="middle">closes</text>
 <line x1="284" y1="160" x2="352" y2="160" stroke="#20313A"/>
+<g transform="translate(0 6.4) scale(1 0.96)">
 <circle cx="288" cy="169.50" r="2.4" fill="#63C193"/>
 <text x="296" y="173.00" class="probe">closure</text>
 <circle cx="288" cy="180.70" r="2.4" fill="#63C193"/>
@@ -113,6 +114,9 @@
 <text x="296" y="509.00" class="probe">snow cooling</text>
 <circle cx="288" cy="517.08" r="2.4" fill="#63C193"/>
 <text x="296" y="520.58" class="probe">demand</text>
+<circle cx="288" cy="528.28" r="2.4" fill="#63C193"/>
+<text x="296" y="531.78" class="probe">snow cutoff</text>
+</g>
 <rect x="372" y="100" width="92" height="416" rx="6" fill="#16242A"/>
 <text x="418" y="121" class="pillar" text-anchor="middle">ENERGY</text>
 <text x="418" y="138" class="note" text-anchor="middle">energy budget</text>

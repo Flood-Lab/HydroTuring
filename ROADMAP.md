@@ -159,6 +159,14 @@ for exactly the abstracted volume (net of return flow).
 
 Contributed by Yuanhang Liu.
 
+### `mass/snow-threshold-response` &middot; **merged**
+Raise the rain–snow threshold under identical weather. More water must
+accumulate as snow, with less winter runoff and a later spring release.
+*Discriminates:* ignoring or reversing the threshold, losing meltwater,
+reporting snow as soil water, or exporting it through groundwater exchange.
+
+Contributed by Haojie Hu.
+
 ### `mass/evaporative-demand-response` &middot; **merged**
 The same three-year weather with identical rain and temperature, potential
 evaporation at half and twice its value: higher demand must not lower

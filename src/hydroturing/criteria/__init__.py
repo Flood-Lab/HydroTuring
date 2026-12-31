@@ -41,6 +41,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     slope_roughness,
     soil_capacity,
     snow_response,
+    snow_threshold,
     spinup,
     storage,
     stress,
