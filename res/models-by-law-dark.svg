@@ -234,25 +234,25 @@
 <text x="770" y="619" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">1/2</text>
 <text x="840" y="619.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">19 / 27</text>
 <text x="20" y="641.3" font-family='"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace' font-size="12.3" fill="#E3ECEE">prms</text>
-<path d="M198.15 632H298.04A3 3 0 0 1 301.04 635V639A3 3 0 0 1 298.04 642H198.15Z" fill="#26363E"/>
-<rect x="198.15" y="632" width="94.66" height="10" fill="#3987E5"/>
-<text x="376.76" y="641" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">23/25</text>
+<path d="M198.15 632H302.15A3 3 0 0 1 305.15 635V639A3 3 0 0 1 302.15 642H198.15Z" fill="#26363E"/>
+<rect x="198.15" y="632" width="98.78" height="10" fill="#3987E5"/>
+<text x="376.76" y="641" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">24/26</text>
 <path d="M394.76 632H411.17A3 3 0 0 1 414.17 635V639A3 3 0 0 1 411.17 642H394.76Z" fill="#26363E"/>
 <path d="M394.76 632H411.17A3 3 0 0 1 414.17 635V639A3 3 0 0 1 411.17 642H394.76Z" fill="#D95926"/>
 <text x="573.38" y="641" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">1/1</text>
 <path d="M591.38 632H605.36A3 3 0 0 1 608.36 635V639A3 3 0 0 1 605.36 642H591.38Z" fill="#26363E"/>
 <path d="M591.38 632H605.36A3 3 0 0 1 608.36 635V639A3 3 0 0 1 605.36 642H591.38Z" fill="#1BAF7A"/>
 <text x="770" y="641" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">1/1</text>
-<text x="840" y="641.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">25 / 27</text>
+<text x="840" y="641.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">26 / 28</text>
 <text x="20" y="663.3" font-family='"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace' font-size="12.3" fill="#E3ECEE">vic</text>
-<path d="M198.15 654H293.92A3 3 0 0 1 296.92 657V661A3 3 0 0 1 293.92 664H198.15Z" fill="#26363E"/>
-<rect x="198.15" y="654" width="82.31" height="10" fill="#3987E5"/>
-<text x="376.76" y="663" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">20/24</text>
+<path d="M198.15 654H298.04A3 3 0 0 1 301.04 657V661A3 3 0 0 1 298.04 664H198.15Z" fill="#26363E"/>
+<rect x="198.15" y="654" width="86.43" height="10" fill="#3987E5"/>
+<text x="376.76" y="663" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">21/25</text>
 <path d="M394.76 654H469.37A3 3 0 0 1 472.37 657V661A3 3 0 0 1 469.37 664H394.76Z" fill="#26363E"/>
 <rect x="394.76" y="654" width="19.4" height="10" fill="#D95926"/>
 <text x="573.38" y="663" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#BACBD1">1/4</text>
 <text x="770" y="663" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="11.5" fill="#8CA2AA">–</text>
-<text x="840" y="663.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">21 / 28</text>
+<text x="840" y="663.3" text-anchor="end" font-family='"IBM Plex Sans","Helvetica Neue",Arial,sans-serif' font-size="12.5" fill="#BACBD1">22 / 29</text>
 <text x="20" y="685.3" font-family='"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace' font-size="12.3" fill="#E3ECEE">mhm</text>
 <path d="M198.15 676H293.92A3 3 0 0 1 296.92 679V683A3 3 0 0 1 293.92 686H198.15Z" fill="#26363E"/>
 <rect x="198.15" y="676" width="94.66" height="10" fill="#3987E5"/>
