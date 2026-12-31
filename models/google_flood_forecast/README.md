@@ -87,6 +87,7 @@ budget.
 | `ht run` on `mass/dry-down` | FAIL (VIOLATION): 224 mm drain in two rainless years, inside the 322 mm bound and never rising, but as a near-constant 0.3 mm/day that does not decay (runoff CV 0.02); a third dry year would break the bound |
 | `ht run` on `mass/steady-state` | PASS: settles to 0.63 mm/day of runoff under 2.5 mm/day of rain, with zero variation in the last year |
 | `ht run` on `mass/extreme-rain` | FAIL (VIOLATION): the response flattens past twice the largest storm; the ladder returns 0.52, 0.04 and -0.01 of the rain added on its three rungs, 0.07 overall |
+| `ht run` on `mass/frozen-storage-hold` (2026-12-27, x86) | FAIL (VIOLATION), marginal: before the frost ends the runoff moves by 7.9% of the water added in it, against a limit of 5%; six of ten other seeds fail, between 5.0% and 7.3% |
 
 Archived in [`models/result.csv`](../result.csv).
 

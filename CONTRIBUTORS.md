@@ -38,9 +38,11 @@ long.
 | `mass/precipitation-counterfactual` | Qingyi Yang (Politecnico di Milano) |
 | `mass/human-abstraction` | Yuanhang Liu (Independent Researcher) |
 | `mass/interception-response` | Yuanhang Liu (Independent Researcher) |
+| `mass/evaporative-demand-response` | Yuanhang Liu (Independent Researcher) |
 | `mass/soil-capacity-response` | Junwei He (University of Chinese Academy of Sciences, Beijing, China) |
 | `mass/rain-demand-timing` | Valmik Nahata (University of California San Diego) |
 | `mass/snow-cooling-response` | Valmik Nahata (University of California San Diego) |
+| `mass/frozen-storage-hold` | Spilios Dimakopoulos (Independent Researcher) |
 | `mass/extreme-event-closure` | Taiqi Lian (Laboratory of Catchment Hydrology and Geomorphology, École Polytechnique Fédérale de Lausanne (EPFL), 1951 Sion, Switzerland) |
 | `mass/snowpack-mass-closure` | Jinlong Hu (State Key Laboratory of Earth Surface Processes and Disaster Risk Reduction, Faculty of Geographical Science, Beijing Normal University, Beijing, China) |
 | `mass/gw-sw-exchange-consistency` | Yaji Wang (University of Illinois Urbana-Champaign) |
@@ -62,6 +64,7 @@ long.
 | `momentum/wave-celerity-bounds` | Jingzhi Chen (Department of Computer Science and Engineering, State University of New York at Buffalo, Buffalo, NY, USA) |
 | `momentum/slope-roughness-monotonicity` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China) |
 | `momentum/passive-reach-attenuation` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China), JinCheng Xie (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China) |
+| `momentum/gravity-friction-invariance` | Junhao Chen (SIGS, Tsinghua University, Shenzhen) |
 | `momentum/flood-amplitude-celerity` | Junhao Chen (SIGS, Tsinghua University, Shenzhen) |
 
 ## Models

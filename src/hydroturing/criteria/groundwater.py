@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import (
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite,
+)
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -130,6 +132,9 @@ def exchange_components(run: RunResult, probe: ProbeSpec, params: dict) -> Crite
     missing = [name for name in required if name not in w.table.columns]
     if missing:
         raise ValueError(f"exchange_components needs {missing} in the model result")
+    refused = refuse_non_finite("exchange_components", w, required)
+    if refused:
+        return refused
 
     gw_to_sw = w.volume(w.table["gw_to_sw"])
     sw_to_gw = w.volume(w.table["sw_to_gw"])
@@ -182,6 +187,9 @@ def exchange_directions(run: RunResult, probe: ProbeSpec, params: dict) -> Crite
     for name in ("gw_to_sw", "sw_to_gw"):
         if name not in w.table.columns:
             raise ValueError(f"exchange_directions needs '{name}'")
+    refused = refuse_non_finite("exchange_directions", w, ["gw_to_sw", "sw_to_gw"])
+    if refused:
+        return refused
     forward = float(-np.minimum(w.volume(w.table["gw_to_sw"]), 0.0).sum())
     reverse = float(np.maximum(w.volume(w.table["sw_to_gw"]), 0.0).sum())
     minimum = float(params.get("minimum_gross_mm", 0.1))
