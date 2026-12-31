@@ -155,7 +155,7 @@ On seven probes the store passes the case's capacity. That upper bound is N/A fo
 | mass/area-invariance | PASS | trivially: the model reads no area |
 | mass/catchment-closure | PASS | `mrso` 436-840 mm, capacity bound N/A |
 | mass/causality | PASS | nothing moves before the storm |
-| mass/dry-down | **FAIL** | `mrro` rises 11.4% in a week with no rain |
+| mass/dry-down | **FAIL** | probe version 2: `mrro` rises 2.2% in a week with no rain, limit 2%. Version 1, seasonal demand: 11.4% |
 | mass/extreme-event-closure | PASS | `mrso` 413-936 mm, capacity bound N/A; event closure passes |
 | mass/extreme-rain | **FAIL** | 1.17 of the added rain comes back |
 | mass/human-abstraction | **FAIL** | 380 mm of 380 unaccounted for |
@@ -213,7 +213,10 @@ most of the outflow in dry periods (w = 0.21), and column 2 of W_o reads node 3 
 
 **dry-down: a gate opens as another store drains.** At the worst block the stores all fall, by -4.3, -0.1,
 -9.3, -11.4 and -5.7 mm. Through column 2 of W_o that adds up to +0.115 on the logit, a gate 12% wider,
-which beats the store's 1.8% fall: predicted +10.2% on node 2's flow, measured +10.2%.
+which beats the store's 1.8% fall: predicted +10.2% on node 2's flow, measured +10.2%. That is the
+worst block of version 1 of the probe. Version 2 (2026-12-30) holds demand constant and judges runoff
+from day 63. The flow still rises there, on one of the three seeds and only just: 2.2% between weekly
+blocks 9 and 10.
 
 **antecedent-monotonicity: more water closes the main gate.** With 120 mm of extra rain, node 3 is 70 mm
 higher and node 1 110 mm higher at the storm. Node 2's logit falls by about 2.3, its gate by about a tenth,

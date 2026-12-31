@@ -100,7 +100,7 @@ declares PT1D only, the step in the proposal.
 
 Gate seeds, Docker on Apple Silicon at `3e86a79`, 2026-11-01, version `5944b5f-epoch3.4`: **FAIL (VIOLATION), 15 of 20 scored**, 17 N/A
 (15 INCOMPLETE; 2 INCOMPATIBLE: `routing-lag-consistency` needs catchment attributes the model does not read, and
-`exchange-response` needs `gwh`, not declared because the relaxation reads the store rather than a head). On 2026-11-17 version 3 of `mass/resolution-invariance`, with the weather held flat within the day, passed, making it 16 of 20.
+`exchange-response` needs `gwh`, not declared because the relaxation reads the store rather than a head). On 2026-11-17 version 3 of `mass/resolution-invariance`, with the weather held flat within the day, passed, making it 16 of 20. On 2026-12-30 version 2 of `mass/dry-down`, with demand and temperature held constant, passed, making it 17 of those 20.
 The INCOMPLETE rows ask for output this model does not have: heat fluxes and radiation (six energy probes), river-aquifer exchange, `snm`, `channel`, `stage` and `dis`.
 
 `closure` passes on all eight probes that score it, `gwex` counted as a source, worst residual 8.7e-7 of the rain,
@@ -117,7 +117,7 @@ On seven probes the store passes the case's capacity. That upper bound is N/A fo
 | mass/area-invariance | PASS | trivially: the model reads no area |
 | mass/catchment-closure | PASS | `mrso` 297-730 mm, capacity bound N/A |
 | mass/causality | PASS | nothing moves before the storm |
-| mass/dry-down | **FAIL** | `mrso` rises 2.0% in a week with no rain |
+| mass/dry-down | PASS | probe version 2: 1 mm drains and nothing rises; its net `gwex`, +623 mm, is shown and not scored. Version 1, seasonal demand: `mrso` rose 2.0% in a week with no rain |
 | mass/extreme-event-closure | PASS | `mrso` 233-840 mm, capacity bound N/A; event closure passes |
 | mass/extreme-rain | PASS | returns 0.94 of 526 mm |
 | mass/human-abstraction | **FAIL** | 380 mm of 380 unaccounted for |
@@ -171,7 +171,11 @@ passes. What stands about the model is that a learned exchange takes 11-17% of a
 of 548.7 mm, where the term is a source that grows as the store falls. At the worst block on
 the three seeds the store is 147-161 mm, `gwex` is +1.8 to +1.9 mm/day, and evaporation is only
 0.4-1.0 mm/day. So the store climbs with no rain falling. The rise is the term the model was
-built with, measured in its own declared flux.
+built with, measured in its own declared flux. That was version 1 of the probe, whose demand kept
+its season. Version 2 (2026-12-30) holds demand constant. The store then falls to 246-252 mm, where
+`gwex` and evaporation are equal at about 1.1 mm/day, and never rises, so the probe passes. A
+declared exchange is a source, and what this one adds over the two dry years, 623 to 689 mm on
+the gate seeds, is shown beside the verdict.
 
 **pet-consistency: the relaxation keeps the dry regime from being dry.** Evaporation is
 min(ol C, PET), so it depends on the store only through C. In the driest fifth of the store's

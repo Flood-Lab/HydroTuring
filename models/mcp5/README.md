@@ -103,8 +103,12 @@ The `resolution-invariance` column above is from before a short record stopped b
 40 days, all of it weather the model is later scored on, so replaying it set row 0's store from what comes later. It
 now runs as the 0 row. Every other probe has a full first year and still runs as the 3 row.
 
-`dry-down` and `response-nonnegativity` depend on the spin-up, and no other verdict does. Their mechanisms below are the model's, but whether they cross a
-limit on these seeds is sensitive, so treat those verdicts as not robust. A first version cycled a short
+The `dry-down` column is from version 1 of that probe. Version 2, with demand and temperature held constant and
+runoff judged from day 63, passes at 0, 1 and 3 repeats (2026-12-30).
+
+`response-nonnegativity` depends on the spin-up, as `dry-down` did under version 1, and no other verdict does.
+The mechanism below is the model's, but whether the dip crosses the limit on these seeds is sensitive, so
+treat that verdict as not robust. A first version cycled a short
 record until it filled three years, inventing about 2.6 m/yr of rain; it was dropped.
 
 **Step scaling.** The upstream class knows one step. The resolution probe runs it at PT1H regardless, so
@@ -126,10 +130,10 @@ unchanged to 0.01% of rain.
 
 Gate seeds, Apptainer, 2026-10-31, version `5944b5f-epoch2999.4`, with the probes that bound the store re-scored on Docker the same day: **FAIL (VIOLATION), 14 of 20 scored**, 17 N/A
 (16 INCOMPLETE, 1 INCOMPATIBLE: `routing-lag-consistency` needs catchment attributes the model does not
-read). The INCOMPLETE rows ask for output this model does not have: heat fluxes and radiation (six energy probes), river-aquifer exchange, `snm`, `gwex`, `channel`, `stage` and `dis`.
+read). On 2026-12-30 version 2 of `mass/dry-down` passed, making it 15 of those 20. The INCOMPLETE rows ask for output this model does not have: heat fluxes and radiation (six energy probes), river-aquifer exchange, `snm`, `gwex`, `channel`, `stage` and `dis`.
 
-**Two verdicts are not robust: `dry-down` and `response-nonnegativity`.** Each changes
-with the number of spin-up repeats (table above), this model more than the others. Read those rows as undecided.
+**One verdict is not robust: `response-nonnegativity`.** It changes with the number of spin-up repeats
+(table above), as `dry-down` did under version 1 of that probe. Read that row as undecided.
 
 `closure` passes on all eight probes that score it, worst residual 6.6e-7 of the rain, which is single-precision
 round-off in updates that conserve mass by construction. Trivial passes for this model: `area-invariance` (reads no
@@ -145,7 +149,7 @@ On seven probes the store passes the case's capacity. That upper bound is N/A fo
 | mass/area-invariance | PASS | trivially: the model reads no area |
 | mass/catchment-closure | PASS | `mrso` 1120-1470 mm, capacity bound N/A |
 | mass/causality | PASS | nothing moves before the storm |
-| mass/dry-down | **FAIL** | `mrro` rises 4.8% in a week with no rain; **depends on the spin-up** |
+| mass/dry-down | PASS | probe version 2: 94 mm drains and nothing rises. Version 1, seasonal demand: `mrro` rose 4.8% in a week with no rain, depending on the spin-up |
 | mass/extreme-event-closure | PASS | `mrso` 1020-1500 mm, capacity bound N/A; event closure passes |
 | mass/extreme-rain | **FAIL** | 1.11 of the added rain comes back |
 | mass/human-abstraction | **FAIL** | 380 mm of 380 unaccounted for |
@@ -208,7 +212,8 @@ divide the rain were never applied to the demand, so this is structural.
 
 **dry-down: a gate opens as another store drains.** At the worst block the stores fall by -3.5, -4.4 and -1.6
 mm. Through column 1 of W_o that is +0.108 on the logit, a gate 11% wider, against a store 1.2% lower: predicted
-+10%, measured +10% on node 1's flow.
++10%, measured +10% on node 1's flow. That was version 1 of the probe. Under version 2 (2026-12-30), with
+demand and temperature constant, nothing rises and the model passes.
 
 **response-nonnegativity: the same term.** At the dip node 0 is 3.9 mm higher, node 1 14 mm higher and node 2 6
 mm lower than in the control. Through column 1 that is -0.39 + 0.43 - 0.44 on the logit, and node 1's `oo` goes
