@@ -1,0 +1,99 @@
+id: momentum/gravity-friction-invariance
+title: Scaling bed slope by lambda^2 and roughness by lambda must preserve steady stage while steeper slope alone must lower it
+law: momentum
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  Three steady-flow variants share identical constant-forcing plateaus and
+  rectangular reach width and datum, varying only bed slope S_0 and Manning
+  roughness n: a base reach (S_0, n_0), a gravity-friction compensated reach
+  (4 S_0, 2 n_0) that preserves n / sqrt(S_0), and an uncompensated steep
+  reach (4 S_0, n_0). Because steady uniform rectangular flow depends on slope
+  and roughness solely through n / sqrt(S_0), the compensated reach must hold
+  the same water depth as the base reach while the uncompensated steeper reach
+  must lower water depth by the exact rectangular Manning ratio, with steady
+  discharge unchanged across all three variants.
+
+citation: https://doi.org/10.3133/wsp2339
+
+requires:
+  fluxes: [dis]
+  diagnostics: [stage]
+  static: [width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  # Every seed. Steadiness is measured on the model's own reported discharge
+  # and depth across all three variants, so a pass requires every plateau on
+  # every seed to settle; any failure on a scored plateau stands.
+  min_scored_fraction: 1.0
+  timestep: PT1D
+  period_days: 2772
+  spinup_days: 365
+  min_window_days: 2772
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  variants: [base, compensated, steep]
+
+criteria:
+  # All three relative residuals use the 5% engineering tolerance:
+  # - steady discharge invariance: |Q_v - Q_base| / Q_base <= 0.05
+  #   (denominator Q_base lies in [0.93, 26.67] m3 s-1 across the box)
+  # - compensation invariance: |d_comp - d_base| / d_base <= 0.05
+  #   (denominator d_base >= 0.046 m; no absolute floor is needed — an exact
+  #   rating written to 1 mm passes every seed, while dropping the floor closes
+  #   a loophole for shallow wrong-depth ratings)
+  # - steep depth ratio: |(d_steep / d_base) - r_pred| / r_pred <= 0.05
+  #   (dimensionless denominator r_pred lies tightly in [0.658, 0.660])
+  - gravity_friction_invariance:
+      base: base
+      compensated: compensated
+      steep: steep
+      discharge_tolerance: 0.05
+      compensation_tolerance: 0.05
+      steep_ratio_tolerance: 0.05
+      max_cv: 0.015
+      max_relative_trend: 0.01
+      steady_days: 90
+      plateaus: [low, medium, high]
+
+baselines:
+  # Independent hydrologic models and full 1D Saint-Venant physics. The reach
+  # is wide enough that wide-channel ratings stay within <= 0.20% of the exact
+  # rectangular hydraulic radius while remaining strictly subcritical (Fr < 0.52).
+  must_pass:
+    - reference_bucket
+    - flex_lumped
+    - flex_topo
+    - sacsma_snow17
+    - reference_uniform_flow
+    - reference_saint_venant
+  must_fail:
+    # Consumes manning_n accurately but hard-codes slope = 0.0004.
+    reference_slope_blind: gravity_friction_invariance
+    # Consumes manning_n accurately but drops the square root on slope.
+    reference_linear_slope: gravity_friction_invariance
+    # Hard-codes both slope and manning_n: passes compensation trivially,
+    # caught decisively by the uncompensated steep arm.
+    reference_fixed_geometry: gravity_friction_invariance
+    # Consumes slope accurately but hard-codes manning_n = 0.035: passes
+    # the steep arm, caught decisively by the compensated arm.
+    reference_roughness_blind: gravity_friction_invariance
+    # Exact Manning rating with manning_n clipped to [0.025, 0.045]: passes
+    # momentum/uniform-flow-friction-consistency on every seed, fails the
+    # compensated arm here on every seed.
+    reference_clamped_roughness: gravity_friction_invariance
+
+provenance: >
+  Synthetic. Constant forcing and catchment/reach attributes are drawn once
+  per seed before branching on variant (base, compensated, steep). All three
+  variants share byte-identical forcing, width_m, bed_elevation_m and
+  reach_length_m; only (slope, manning_n) change. Proposal:
+  https://github.com/Flood-Lab/HydroTuring/issues/297.
