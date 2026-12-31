@@ -506,6 +506,7 @@ The reference models available today:
 | `reference_no_reflection` | reports emission alone as the total upward longwave, the reflected sky left out | `radiative_identity` |
 | `reference_snow_bypass` | sends part of snowfall directly to soil around the snowpack while preserving catchment mass | `closure` |
 | `reference_snowless` | stores no snow and passes precipitation directly through the snow module | `snowpack_response` |
+| `reference_future_snow` | estimates the melt factor from temperatures over the entire record | `temperature_causality` |
 
 The three soil-heat references require incoming `rsds` and `rlds`, `tas`,
 `pr`, and explicit layer depth, areal heat capacity and initial temperature.

@@ -51,68 +51,70 @@
 <line x1="284" y1="160" x2="352" y2="160" stroke="#20313A"/>
 <circle cx="288" cy="169.50" r="2.4" fill="#63C193"/>
 <text x="296" y="173.00" class="probe">closure</text>
-<circle cx="288" cy="180.70" r="2.4" fill="#63C193"/>
-<text x="296" y="184.20" class="probe">ungauged</text>
-<circle cx="288" cy="191.90" r="2.4" fill="#63C193"/>
-<text x="296" y="195.40" class="probe">event budget</text>
-<circle cx="288" cy="203.10" r="2.4" fill="#63C193"/>
-<text x="296" y="206.60" class="probe">resolution</text>
-<circle cx="288" cy="214.30" r="2.4" fill="#63C193"/>
-<text x="296" y="217.80" class="probe">warming</text>
-<circle cx="288" cy="225.50" r="2.4" fill="#63C193"/>
-<text x="296" y="229.00" class="probe">causality</text>
-<circle cx="288" cy="236.70" r="2.4" fill="#63C193"/>
-<text x="296" y="240.20" class="probe">dry-down</text>
-<circle cx="288" cy="247.90" r="2.4" fill="#63C193"/>
-<text x="296" y="251.40" class="probe">steady state</text>
-<circle cx="288" cy="259.10" r="2.4" fill="#63C193"/>
-<text x="296" y="262.60" class="probe">spin-up cycle</text>
-<circle cx="288" cy="270.30" r="2.4" fill="#63C193"/>
-<text x="296" y="273.80" class="probe">drift</text>
-<circle cx="288" cy="281.50" r="2.4" fill="#63C193"/>
-<text x="296" y="285.00" class="probe">extreme rain</text>
-<circle cx="288" cy="292.70" r="2.4" fill="#63C193"/>
-<text x="296" y="296.20" class="probe">bounds</text>
-<circle cx="288" cy="303.90" r="2.4" fill="#63C193"/>
-<text x="296" y="307.40" class="probe">area</text>
-<circle cx="288" cy="315.10" r="2.4" fill="#63C193"/>
-<text x="296" y="318.60" class="probe">nonnegative</text>
-<circle cx="288" cy="326.30" r="2.4" fill="#63C193"/>
-<text x="296" y="329.80" class="probe">antecedent</text>
-<circle cx="288" cy="337.50" r="2.4" fill="#63C193"/>
-<text x="296" y="341.00" class="probe">phase</text>
-<circle cx="288" cy="348.70" r="2.4" fill="#63C193"/>
-<text x="296" y="352.20" class="probe">time origin</text>
-<circle cx="288" cy="359.90" r="2.4" fill="#63C193"/>
-<text x="296" y="363.40" class="probe">rain ±20%</text>
-<circle cx="288" cy="371.10" r="2.4" fill="#63C193"/>
-<text x="296" y="374.60" class="probe">withdrawal</text>
-<circle cx="288" cy="382.30" r="2.4" fill="#63C193"/>
-<text x="296" y="385.80" class="probe">snowpack</text>
-<circle cx="288" cy="393.50" r="2.4" fill="#63C193"/>
-<text x="296" y="397.00" class="probe">gw exchange</text>
-<circle cx="288" cy="404.70" r="2.4" fill="#63C193"/>
-<text x="296" y="408.20" class="probe">exchange</text>
-<circle cx="288" cy="415.90" r="2.4" fill="#63C193"/>
-<text x="296" y="419.40" class="probe">datum shift</text>
-<circle cx="288" cy="427.10" r="2.4" fill="#63C193"/>
-<text x="296" y="430.60" class="probe">recharge</text>
-<circle cx="288" cy="438.30" r="2.4" fill="#63C193"/>
-<text x="296" y="441.80" class="probe">network</text>
-<circle cx="288" cy="449.50" r="2.4" fill="#63C193"/>
-<text x="296" y="453.00" class="probe">head bounds</text>
-<circle cx="288" cy="460.70" r="2.4" fill="#63C193"/>
-<text x="296" y="464.20" class="probe">conductance</text>
-<circle cx="288" cy="471.90" r="2.4" fill="#63C193"/>
-<text x="296" y="475.40" class="probe">interception</text>
-<circle cx="288" cy="483.10" r="2.4" fill="#63C193"/>
-<text x="296" y="486.60" class="probe">soil capacity</text>
-<circle cx="288" cy="494.30" r="2.4" fill="#63C193"/>
-<text x="296" y="497.80" class="probe">rain timing</text>
-<circle cx="288" cy="505.50" r="2.4" fill="#63C193"/>
-<text x="296" y="509.00" class="probe">snow cooling</text>
-<circle cx="288" cy="517.08" r="2.4" fill="#63C193"/>
-<text x="296" y="520.58" class="probe">demand</text>
+<circle cx="288" cy="180.35" r="2.4" fill="#63C193"/>
+<text x="296" y="183.85" class="probe">ungauged</text>
+<circle cx="288" cy="191.20" r="2.4" fill="#63C193"/>
+<text x="296" y="194.70" class="probe">event budget</text>
+<circle cx="288" cy="202.05" r="2.4" fill="#63C193"/>
+<text x="296" y="205.55" class="probe">resolution</text>
+<circle cx="288" cy="212.90" r="2.4" fill="#63C193"/>
+<text x="296" y="216.40" class="probe">warming</text>
+<circle cx="288" cy="223.75" r="2.4" fill="#63C193"/>
+<text x="296" y="227.25" class="probe">causality</text>
+<circle cx="288" cy="234.60" r="2.4" fill="#63C193"/>
+<text x="296" y="238.10" class="probe">dry-down</text>
+<circle cx="288" cy="245.45" r="2.4" fill="#63C193"/>
+<text x="296" y="248.95" class="probe">steady state</text>
+<circle cx="288" cy="256.30" r="2.4" fill="#63C193"/>
+<text x="296" y="259.80" class="probe">spin-up cycle</text>
+<circle cx="288" cy="267.15" r="2.4" fill="#63C193"/>
+<text x="296" y="270.65" class="probe">drift</text>
+<circle cx="288" cy="278.00" r="2.4" fill="#63C193"/>
+<text x="296" y="281.50" class="probe">extreme rain</text>
+<circle cx="288" cy="288.85" r="2.4" fill="#63C193"/>
+<text x="296" y="292.35" class="probe">bounds</text>
+<circle cx="288" cy="299.70" r="2.4" fill="#63C193"/>
+<text x="296" y="303.20" class="probe">area</text>
+<circle cx="288" cy="310.55" r="2.4" fill="#63C193"/>
+<text x="296" y="314.05" class="probe">nonnegative</text>
+<circle cx="288" cy="321.40" r="2.4" fill="#63C193"/>
+<text x="296" y="324.90" class="probe">antecedent</text>
+<circle cx="288" cy="332.25" r="2.4" fill="#63C193"/>
+<text x="296" y="335.75" class="probe">phase</text>
+<circle cx="288" cy="343.10" r="2.4" fill="#63C193"/>
+<text x="296" y="346.60" class="probe">time origin</text>
+<circle cx="288" cy="353.95" r="2.4" fill="#63C193"/>
+<text x="296" y="357.45" class="probe">rain ±20%</text>
+<circle cx="288" cy="364.80" r="2.4" fill="#63C193"/>
+<text x="296" y="368.30" class="probe">withdrawal</text>
+<circle cx="288" cy="375.65" r="2.4" fill="#63C193"/>
+<text x="296" y="379.15" class="probe">snowpack</text>
+<circle cx="288" cy="386.50" r="2.4" fill="#63C193"/>
+<text x="296" y="390.00" class="probe">gw exchange</text>
+<circle cx="288" cy="397.35" r="2.4" fill="#63C193"/>
+<text x="296" y="400.85" class="probe">exchange</text>
+<circle cx="288" cy="408.20" r="2.4" fill="#63C193"/>
+<text x="296" y="411.70" class="probe">datum shift</text>
+<circle cx="288" cy="419.05" r="2.4" fill="#63C193"/>
+<text x="296" y="422.55" class="probe">recharge</text>
+<circle cx="288" cy="429.90" r="2.4" fill="#63C193"/>
+<text x="296" y="433.40" class="probe">network</text>
+<circle cx="288" cy="440.75" r="2.4" fill="#63C193"/>
+<text x="296" y="444.25" class="probe">head bounds</text>
+<circle cx="288" cy="451.60" r="2.4" fill="#63C193"/>
+<text x="296" y="455.10" class="probe">conductance</text>
+<circle cx="288" cy="462.45" r="2.4" fill="#63C193"/>
+<text x="296" y="465.95" class="probe">interception</text>
+<circle cx="288" cy="473.30" r="2.4" fill="#63C193"/>
+<text x="296" y="476.80" class="probe">soil capacity</text>
+<circle cx="288" cy="484.15" r="2.4" fill="#63C193"/>
+<text x="296" y="487.65" class="probe">rain timing</text>
+<circle cx="288" cy="495.00" r="2.4" fill="#63C193"/>
+<text x="296" y="498.50" class="probe">snow cooling</text>
+<circle cx="288" cy="505.85" r="2.4" fill="#63C193"/>
+<text x="296" y="509.35" class="probe">future temp.</text>
+<circle cx="288" cy="516.70" r="2.4" fill="#63C193"/>
+<text x="296" y="520.20" class="probe">demand</text>
 <rect x="372" y="100" width="92" height="416" rx="6" fill="#16242A"/>
 <text x="418" y="121" class="pillar" text-anchor="middle">ENERGY</text>
 <text x="418" y="138" class="note" text-anchor="middle">energy budget</text>
