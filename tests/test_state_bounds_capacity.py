@@ -115,7 +115,7 @@ def test_a_store_that_accelerates_cannot_hide_behind_the_height_it_reached(probe
     assert "runs away" in result.message
 
 
-def test_a_store_that_turns_infinite_runs_away(probe, case):
+def test_a_store_that_turns_infinite_fails_whether_or_not_the_capacity_is_read(probe, case):
     def store(n):
         values = np.ones(n)
         values[n // 2:] = np.inf
@@ -123,7 +123,7 @@ def test_a_store_that_turns_infinite_runs_away(probe, case):
 
     result = state_bounds(over_capacity(case, len(case.forcing), store), probe)
     assert not result.passed
-    assert "runs away" in result.message
+    assert "non-finite values in 'mrso'" in result.message
 
 
 @pytest.mark.parametrize("days", [730, 1095, 1200])

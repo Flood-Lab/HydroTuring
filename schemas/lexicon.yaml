@@ -87,6 +87,7 @@ static:
   aquifer_initial_head_m: {units: m, meaning: "Initial aquifer head"}
   aquifer_specific_yield: {units: "1", meaning: "Drainable porosity above the water table"}
   aquifer_storage_coefficient: {units: "1", meaning: "Storativity, not specific storage"}
+  aquifer_well_mixed: {units: "1", meaning: "When 1, prescribe one spatially uniform confined aquifer control volume; not a distributed head field"}
   river_conductance_m2_per_day: {units: m2 day-1, meaning: "Conductance between the river and the aquifer"}
   river_bottom_offset_m: {units: m, meaning: "River stage minus riverbed elevation"}
   routing_network: {units: "-", meaning: "Object whose `reaches` member lists the unique string ids of the reaches"}

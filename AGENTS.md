@@ -140,6 +140,12 @@ model with no groundwater-exchange term does not report the components, and
 a missing output is checked before an unconsumed input, so it is
 `N/A (INCOMPLETE)` on such a probe rather than scored.
 
+A case may explicitly prescribe `aquifer_well_mixed: 1` in static
+inputs to request a single spatially uniform confined aquifer control volume.
+An adapter that declares this static input must actually honor the geometry;
+an internally distributed head field does not obey the same single-reservoir
+transient ODE. If the field is absent, legacy geometry is unchanged.
+
 ## The evaluation window
 
 A submitted model is not run over the full generated record. The harness
@@ -175,8 +181,12 @@ timestep: PT1D             # or a list: [PT1H, PT1M]
 
 A resolution probe serves the same weather at several steps and runs every
 model at its own step and at the next finer one, whatever the manifest
-lists. It then measures how far the integrated runoff moved, in percent of
-the rain. A model whose arithmetic assumes its native step moves a lot.
+lists. The weather is one daily record held flat over the finer rows, so
+every step carries the same rain at the same intensity. It then measures
+how far the integrated runoff moved, in percent of the rain. A model whose
+arithmetic assumes its native step moves a lot. One whose runoff depends on
+intensity, such as infiltration excess, does not, because the intensity
+did not change.
 
 **Put learned parameters in the units of the step.** A model whose network
 writes physical parameters (a recession coefficient per day, a percolation
@@ -344,8 +354,9 @@ HBV 2.0's regional groundwater term.
 
 ## Emit only what the model actually produces
 
-Do not invent values to fill columns. A model that genuinely produces only
-discharge should declare exactly that:
+Do not invent values to fill columns, and do not leave gaps in them: a blank or
+an infinity in a column you report fails the probes that read it. A model that
+genuinely produces only discharge should declare exactly that:
 
 ```yaml
 emits:

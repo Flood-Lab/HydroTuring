@@ -109,6 +109,11 @@ by its prescribed river head and storativity. Conservative references with
 an amplified boundary head or inflated storativity distinguish this absolute
 bound from recharge ordering. Contributed by Tommaso Cerruti (ETH Zurich).
 
+### `mass/aquifer-conductance-response` &middot; **merged**
+
+A prescribed well-mixed confined aquifer must relax at the rate implied by
+river conductance and storativity. Contributed by Xiao Cui (USTC).
+
 ### `mass/groundwater-datum-invariance` &middot; **merged**
 
 A common translation of all absolute groundwater heads and river elevations must leave the exchange trajectory unchanged.
@@ -154,6 +159,16 @@ for exactly the abstracted volume (net of return flow).
 
 Contributed by Yuanhang Liu.
 
+### `mass/evaporative-demand-response` &middot; **merged**
+The same three-year weather with identical rain and temperature, potential
+evaporation at half and twice its value: higher demand must not lower
+evaporation or raise runoff, the paired water budget must account for the
+difference, and the evaporation response must exist.
+*Discriminates:* models that ignore `pet`, create water in the response, or
+move evaporation and runoff the wrong way.
+
+Contributed by Yuanhang Liu.
+
 ### `mass/interception-response` &middot; **merged**
 The same three-year weather with canopy capacity 2 mm and 10 mm: a larger
 canopy must not raise runoff or lower evaporation, the paired budget must
@@ -162,6 +177,54 @@ account for the difference, and the evaporation response must exist.
 allocate the intercepted water the wrong way.
 
 Contributed by Yuanhang Liu.
+
+### `mass/soil-capacity-response` &middot; **merged**
+The same four-year alternating storm and demand-rich drydown weather with
+root-zone `soil_capacity_mm` 100 mm and 320 mm: a deeper soil column must
+reduce storm runoff, raise cumulative and rainless-drydown evaporation without
+external-exchange subsidies, carry additional soil moisture (`mrso`) and total
+reported storage into and draw both down across drydowns, and close both
+whole-record and per-drydown paired budgets across all reported stores.
+*Discriminates:* models that declare `soil_capacity_mm` and ignore it, invert
+its response, leak the buffered water, shift wet-day or dry-day evaporation
+without carrying additional `mrso` and total storage into and across drydowns,
+park storm overflow outside the soil in `channel` or `gw`, relabel another
+store under `mrso` without adding catchment storage, or substitute external
+`gwex` imports for storm-runoff buffering.
+
+Contributed by Junwei He (University of Chinese Academy of Sciences, Beijing, China).
+
+### `mass/rain-demand-timing` &middot; **merged**
+The same rain in step with the season of high evaporative demand, then rotated
+half a year out of it: every year carries the same rain and the demand is
+identical day by day, so the shifted rain, falling when little of it can
+evaporate, must run off more.
+*Discriminates:* models that know the climate only as annual totals of rain
+and demand, or from static attributes, and so cannot see when the water meets
+the demand.
+
+Contributed by Valmik Nahata.
+
+### `mass/snow-cooling-response` &middot; **merged**
+The same precipitation under winters 1, 2 and 4 degrees colder: more of it is
+held as snow and released later, so averaged over the water years the runoff
+must move later and the winter runoff fall, and a reported snowpack may not shrink or melt out
+earlier along the ladder.
+*Discriminates:* models whose snow, or whose runoff seasonality, comes from
+the calendar or from climatology rather than from the air; they pass
+phase-counterfactual by doing nothing.
+
+Contributed by Valmik Nahata.
+
+### `mass/frozen-storage-hold` &middot; **merged**
+A known depth of precipitation added inside a long hard frost, then on the same
+days in mild air. The snow may not move the river before the frost ends and
+must reach it by the end of the water year; part of the rain has to reach it
+within the spell. It is read from runoff alone.
+*Discriminates:* models whose direct runoff ignores the phase of the
+precipitation, and models that store and melt by the date rather than the air.
+
+Contributed by Spilios Dimakopoulos.
 
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
@@ -373,3 +436,38 @@ speed is inconsistent with the reach geometry.
 Contributed by Jingzhi Chen (Department of Computer Science and Engineering,
 State University of New York at Buffalo, Buffalo, NY, USA; GitHub:
 mimosapudical).
+
+### `momentum/slope-roughness-monotonicity` &middot; **merged**
+One reach carries one small pulse on a settled base flow, then again with a bed
+2.5 times steeper and with a bed 1.6 times rougher. The pulse must keep its
+volume, arrive earlier on the steep bed and later on the rough one, and both
+travel-time ratios must match the Manning dQ/dA ratios within 5%.
+*Discriminates:* routers that ignore slope or roughness, respond in the right
+direction by the wrong amount, or clip their inputs to a training range.
+Contributed by Yao Zhao (State Key Laboratory of Water Cycle and Water Security,
+China Institute of Water Resources and Hydropower Research, Beijing, China;
+GitHub: hydro-zy).
+
+### `momentum/passive-reach-attenuation` &middot; **merged**
+One flood enters a short and a long reach that add no water. The outlet peak may
+not exceed the inlet peak, the outflow may not fall below base flow, and the
+longer reach may not have the higher peak. Translation without attenuation
+passes.
+*Discriminates:* routers that conserve volume and still draw an impossible
+hydrograph, such as Muskingum-Cunge taken as one step over a long reach.
+Contributed by Yao Zhao (GitHub: hydro-zy) and JinCheng Xie (both State Key
+Laboratory of Water Cycle and Water Security, China Institute of Water Resources
+and Hydropower Research, Beijing, China).
+
+### `momentum/gravity-friction-invariance` &middot; **merged**
+Three steady-flow variants vary bed slope and Manning roughness on a prismatic
+rectangular reach: base `(S_0, n_0)`, gravity-friction compensated
+`(4 S_0, 2 n_0)` preserving `n / sqrt(S_0)`, and uncompensated steeper
+`(4 S_0, n_0)`. Steady discharge must remain invariant across all three, the
+compensated reach must hold the same depth within 5%, and the steep reach must
+lower depth by the exact rectangular Manning ratio within 5%.
+*Discriminates:* models that ignore bed slope, drop the square root on slope,
+ignore roughness, ignore reach geometry altogether, or saturate `manning_n`
+outside the single-run friction probe's sampling range.
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).
