@@ -130,6 +130,7 @@ authors:
   - given-names: Haoran
     family-names: Xu
     affiliation: independent
+    orcid: "https://orcid.org/0009-0006-8246-5398"
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0
