@@ -15,7 +15,7 @@ own Makefile, unmodified. Issue #132.
 | `momentum/slope-roughness-monotonicity` | PASS | [The response to changes in the river bed](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone) is consistent with the prescribed slope and roughness. |
 | `momentum/passive-reach-attenuation` | FAIL (VIOLATION) | A 20 km reach given as one segment does not return to its initial storage after the flood. The `flood_volume` failure [depends on the segment length and seed](../../probes/momentum/passive-reach-attenuation/README.md#what-the-mizuroute-failure-means). |
 | `momentum/froude-similarity` | PASS | The second reach of the two-reach diffusive-wave setup preserves the broad outlet hydrograph under Froude and Manning scaling. |
-| The other 44 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
+| The other 46 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
 
 The comparison in "The five schemes" concerns the wave-speed probe. The
 similarity run uses the same diffusive-wave configuration with a prescribed

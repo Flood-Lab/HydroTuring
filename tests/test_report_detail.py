@@ -48,6 +48,7 @@ HEADLINES = {
     "mass/extreme-rain": ("monotone_response",),
     "mass/exchange-response": ("exchange_response",),
     "mass/gw-sw-exchange-consistency": ("exchange_components",),
+    "mass/frozen-storage-hold": ("frozen_pulse",),
     "mass/groundwater-datum-invariance": ("datum_flux_invariance",),
     "mass/aquifer-recharge-ordering": ("aquifer_recharge_ordering",),
     "mass/aquifer-equilibrium-bounds": ("aquifer_equilibrium_bounds",),
@@ -75,6 +76,7 @@ HEADLINES = {
     "mass/snowpack-mass-closure": ("closure", "snowpack_response",),
     "momentum/froude-regime": ("froude_subcritical",),
     "momentum/froude-similarity": ("similarity_response", "froude_similarity"),
+    "momentum/gravity-friction-invariance": ("gravity_friction_invariance",),
     "momentum/passive-reach-attenuation": (
         "flood_peak_growth", "flood_dip", "flood_peak_length_order",
     ),

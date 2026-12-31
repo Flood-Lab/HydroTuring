@@ -11,7 +11,7 @@ import numpy as np
 from hydroturing.criteria.base import (
     FAIL, PASS, CriterionIncompatibleError, CriterionResult, criterion,
 )
-from hydroturing.criteria.equilibrium import STATIC_KEYS, OUTPUTS
+from hydroturing.criteria.equilibrium import STATIC_KEYS
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -99,13 +99,18 @@ def aquifer_conductance_response(runs: dict[str, RunResult], probe: ProbeSpec, p
     worst_variant = VARIANTS[0]
     for variant, (amplitude, curve) in expected.items():
         run = runs[variant]
-        columns = list(OUTPUTS)
+        start = run.case.spinup_steps
+        columns = ["gw", "gw_sw_exchange"]
         declared_boundary = run.model is not None and "gw_boundary" in run.model.emitted
         if declared_boundary and "gw_boundary" not in run.table:
             raise ValueError("declared gw_boundary missing")
         if "gw_boundary" in run.table:
             columns.append("gw_boundary")
-        if not np.isfinite(run.table[columns].to_numpy(float)).all():
+        # The directional components are read only in the spinup, below. After
+        # it, a bad value in one of them is for exchange_components to fail.
+        components = run.table[["gw_to_sw", "sw_to_gw"]].iloc[:start]
+        if not (np.isfinite(run.table[columns].to_numpy(float)).all()
+                and np.isfinite(components.to_numpy(float)).all()):
             return invalid(f"{variant}: nonfinite aquifer result")
         if "gw_boundary" in columns:
             gross = float(np.abs(run.table.gw_boundary.to_numpy(float)).sum() * run.case.dt_days)
@@ -114,7 +119,6 @@ def aquifer_conductance_response(runs: dict[str, RunResult], probe: ProbeSpec, p
             if gross > boundary_tol:
                 raise CriterionIncompatibleError(f"{variant}: additional aquifer boundary active; isolated volume required")
         gw = run.table.gw.to_numpy(float)
-        start = run.case.spinup_steps
         # At the prescribed equilibrium all arms share the same state. Net
         # exchange and both directional components must each be inactive;
         # independently check their absolute per-interval volumes so neither

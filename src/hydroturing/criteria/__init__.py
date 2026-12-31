@@ -28,6 +28,8 @@ from hydroturing.criteria import (  # noqa: F401,E402
     flood_attenuation,
     froude,
     froude_similarity,
+    frozen_storage,
+    gravity_friction,
     groundwater,
     human,
     interception,
