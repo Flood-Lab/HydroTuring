@@ -1,0 +1,20 @@
+name: reference_roughness_blind
+version: "1.0.0"
+description: >
+  Negative control for momentum/gravity-friction-invariance. Consumes declared
+  bed slope accurately (passing the uncompensated steep arm) while hard-coding
+  manning_n = 0.035 (failing the compensated arm).
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: [stage]
+needs_forcing: [pr, tas, pet]
+needs_static: [area_km2, width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

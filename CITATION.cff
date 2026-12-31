@@ -124,6 +124,9 @@ authors:
     family-names: Dimakopoulos
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0001-4227-3627"
+  - given-names: Junhao
+    family-names: Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0
