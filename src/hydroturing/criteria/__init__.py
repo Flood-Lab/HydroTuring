@@ -45,6 +45,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     storage,
     stress,
     symmetry,
+    temperature_causality,
     thermal,
     uniform_flow,
     wave_celerity,
