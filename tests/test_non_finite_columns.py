@@ -232,6 +232,56 @@ def test_a_bad_opening_snowpack_does_not_excuse_runoff_nothing_supplied(value):
 
 
 @pytest.mark.parametrize("value", BAD)
+def test_evaporation_that_ignores_the_warming_is_not_excused_by_a_bad_value(value):
+    """Runoff answers the warmer and the cooler air; evaporation is the control's in both."""
+    probe = registry.find_probe("mass/warming-response")
+    params = next(c.params for c in probe.criteria if c.name == "response_sign")
+    runs = _runs(probe, "reference_bucket")
+    evspsbl = runs["control"].table["evspsbl"]
+    runs = {name: _table(run, evspsbl=evspsbl) for name, run in runs.items()}
+    assert "evspsbl did not move" in get("response_sign")(runs, probe, params).message
+
+    bad = _spoil_in(runs, tuple(runs), "evspsbl", "middle", value)
+    result = get("response_sign")(bad, probe, params)
+    assert not result.passed and "'evspsbl'" in result.message
+
+
+def test_rain_that_differs_between_the_variants_is_the_probe_s_error_not_the_model_s():
+    """The case is checked before the output, so a bad value cannot hide a broken case."""
+    probe = registry.find_probe("mass/warming-response")
+    params = next(c.params for c in probe.criteria if c.name == "response_sign")
+    runs = _runs(probe, "reference_bucket")
+    forcing = runs["warmer"].case.forcing
+    case = replace(runs["warmer"].case, forcing=forcing.assign(pr=forcing["pr"] + 1.0))
+    runs = {
+        **runs,
+        "control": _spoil(runs["control"], "evspsbl", np.nan),
+        "warmer": replace(runs["warmer"], case=case),
+    }
+    with pytest.raises(ValueError, match="'pr' differs between control and 'warmer'"):
+        get("response_sign")(runs, probe, params)
+
+
+@pytest.mark.parametrize("value", BAD)
+def test_an_echoed_rain_with_a_bad_value_does_not_match_the_input(value):
+    """Every probe that checks the echo requires `pr` today, so the reader refuses a
+    blank there first and the sweep below tries none. The next probe may not."""
+    probe = registry.find_probe("mass/catchment-closure")
+    params = next(c.params for c in probe.criteria if c.name == "forcing_fidelity")
+    (run,) = _runs(probe, "reference_bucket").values()
+    assert get("forcing_fidelity")(run, probe, params).passed
+    result = get("forcing_fidelity")(_spoil(run, "pr", value), probe, params)
+    assert not result.passed and "'pr'" in result.message
+
+
+def test_a_column_the_case_never_gave_the_model_is_not_checked_as_an_echo():
+    probe = registry.find_probe("mass/catchment-closure")
+    (run,) = _runs(probe, "reference_bucket").values()
+    run = _spoil(_table(run, ts=280.0), "ts", np.nan)
+    assert get("forcing_fidelity")(run, probe, {"variables": ["pr", "ts"]}).passed
+
+
+@pytest.mark.parametrize("value", BAD)
 def test_a_loop_does_not_switch_to_discharge_when_the_store_is_missing(value):
     """An infinite store compares equal to itself, so it looked like a reach that
     holds nothing in transit and the loop was read against `dis` instead."""
@@ -285,9 +335,6 @@ def test_a_stage_on_the_wrong_datum_stays_not_applicable(value):
 
 # --- every criterion a merged probe uses -------------------------------------------
 
-# Lives in a file another open change edits, so its guard has to follow that one.
-NOT_YET_GUARDED = {"response_sign"}
-
 # Refuses every column it reads, which test_event_water_closure.py checks one by one;
 # scoring its five-minute rows this many times takes over a minute.
 CHECKED_ELSEWHERE = {"event_water_closure"}
@@ -305,7 +352,7 @@ def _sites():
     return [
         pytest.param(probe_id, c, id=f"{c.name}-{probe_id.split('/')[1]}")
         for probe_id, c in sites.values()
-        if c.name not in NOT_YET_GUARDED | CHECKED_ELSEWHERE
+        if c.name not in CHECKED_ELSEWHERE
     ]
 
 
@@ -326,9 +373,7 @@ def _outcome(runs, probe, c):
         (result,) = evaluate_criteria(runs, replace(probe, criteria=(c,)), control=control)
     except ValueError as exc:  # N/A, or a case the criterion will not score
         return "raises", str(exc)
-    # Closure judges the two ends of a store and only reports the steps between.
-    diagnostics = {} if c.name == "closure" else result.diagnostics
-    return result.status, repr((result.value, result.message, diagnostics))
+    return result.status, repr((result.value, result.message, result.diagnostics))
 
 
 def _spoil_in(runs, names, column, where, value, add=False):

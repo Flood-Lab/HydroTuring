@@ -68,7 +68,7 @@ The native seven-day rainfall/runoff correlation screen is enabled (`min_respons
 
 ## Annual diagnostics and interpretation
 
-`scripts/diagnose_ungauged_closure.py` reports ten annual residuals, each using the actual inventory immediately before that year. It regenerates the recorded seed, checks input identity and validates the stored output through the native protocol. It never modifies the standard verdict or archive.
+`scripts/diagnose_ungauged_closure.py` reports ten annual residuals, each using the actual inventory immediately before that year. A year has no residual when a column of its budget holds a blank or an infinity in that year, or when a store does on the day before it; the message names the column. It regenerates the recorded seed, checks input identity and validates the stored output through the native protocol. It never modifies the standard verdict or archive.
 
 Annual errors can cancel over the full record; the separate annual diagnostics expose this without changing the official full-window verdict.
 
