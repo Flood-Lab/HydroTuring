@@ -91,6 +91,7 @@ evaluation is archived in [models/result.csv](models/result.csv).
 | `topkapi` | Jiao Wang (University of California Davis), [#123](../../issues/123) | HydroTuring maintainers |
 | `cfe` | Xiaoyi Dong (China IPPR International Engineering Co., Ltd., SINOMACH), [#127](../../issues/127) | HydroTuring maintainers |
 | `simhyd` | Haoyang Su (Fudan University and Shanghai Innovation Institute), [#164](../../issues/164) | HydroTuring maintainers |
+| `exphydro` | Xiaoyi Dong (China IPPR International Engineering Co., Ltd., SINOMACH), [#241](../../issues/241) | Xiaoyi Dong (China IPPR International Engineering Co., Ltd., SINOMACH) |
 | `mcp1` | Yuan-Heng Wang (University of Arizona), [#89](../../issues/89) | HydroTuring maintainers |
 | `mcp2` | Yuan-Heng Wang (University of Arizona), [#90](../../issues/90) | HydroTuring maintainers |
 | `mcp3` | Yuan-Heng Wang (University of Arizona), [#91](../../issues/91) | HydroTuring maintainers |
