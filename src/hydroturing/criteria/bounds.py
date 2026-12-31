@@ -17,7 +17,9 @@ import math
 
 import numpy as np
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import (
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite,
+)
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -76,8 +78,6 @@ def _runaway_share(values: np.ndarray, dt_days: float) -> float:
     Whole years, so a season cannot read as a drift, and the range before the last
     block, so a store that accelerates cannot hide behind the height it reached.
     """
-    if not np.isfinite(values).all():
-        return math.inf
     years = max(1, int(len(values) * dt_days / 3 / YEAR_DAYS))
     block = round(years * YEAR_DAYS / dt_days)
     earlier = values[:-block]
@@ -94,6 +94,9 @@ def state_bounds(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRes
     # When a paired probe requests all variants, score the labelled
     # evaluation cycle rather than only the control's full record.
     w = make_window(run, probe, params.get("phase"))
+    refused = refuse_non_finite("state_bounds", w, params)
+    if refused:
+        return refused
     static = run.case.static
     violations = []
     not_applied = []
@@ -171,6 +174,9 @@ def et_plausible(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRes
 
     if "evspsbl" not in w.table.columns:
         raise ValueError("et_plausible needs 'evspsbl' in the model result")
+    refused = refuse_non_finite("et_plausible", w, ["evspsbl"])
+    if refused:
+        return refused
     et = np.asarray(w.table["evspsbl"], dtype=float)
 
     if et.sum() < -EPS:
