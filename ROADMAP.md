@@ -216,6 +216,16 @@ phase-counterfactual by doing nothing.
 
 Contributed by Valmik Nahata.
 
+### `mass/frozen-storage-hold` &middot; **merged**
+A known depth of precipitation added inside a long hard frost, then on the same
+days in mild air. The snow may not move the river before the frost ends and
+must reach it by the end of the water year; part of the rain has to reach it
+within the spell. It is read from runoff alone.
+*Discriminates:* models whose direct runoff ignores the phase of the
+precipitation, and models that store and melt by the date rather than the air.
+
+Contributed by Spilios Dimakopoulos.
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the

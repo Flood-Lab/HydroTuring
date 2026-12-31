@@ -48,6 +48,7 @@ HEADLINES = {
     "mass/extreme-rain": ("monotone_response",),
     "mass/exchange-response": ("exchange_response",),
     "mass/gw-sw-exchange-consistency": ("exchange_components",),
+    "mass/frozen-storage-hold": ("frozen_pulse",),
     "mass/groundwater-datum-invariance": ("datum_flux_invariance",),
     "mass/aquifer-recharge-ordering": ("aquifer_recharge_ordering",),
     "mass/aquifer-equilibrium-bounds": ("aquifer_equilibrium_bounds",),
