@@ -25,18 +25,22 @@ def diagnose(run, probe):
         hi = lo + 365
         case = replace(run.case, forcing=run.case.forcing.iloc[:hi], spinup_steps=lo)
         result = closure(replace(run, case=case, table=run.table.iloc[:hi]), probe, params)
+        # closure gives no numbers for a year it refuses, such as one with a blank in it.
+        budget, refused = result.diagnostics, result.value is None
         years.append(dict(start=str(run.table.time.iloc[lo]), end=str(run.table.time.iloc[hi-1]),
-                          residual_mm=result.diagnostics["cumulative_residual"],
-                          precipitation_mm=result.diagnostics["denominator_total"],
-                          storage_change_mm=result.diagnostics["storage_change"],
+                          residual_mm=budget.get("cumulative_residual"),
+                          precipitation_mm=budget.get("denominator_total"),
+                          storage_change_mm=budget.get("storage_change"),
                           relative_residual=result.value,
-                          exceeds_full_window_tolerance=not result.passed))
+                          exceeds_full_window_tolerance=None if refused else not result.passed,
+                          message=result.message))
     generator = load_generator(probe)
     seed = run.case.seed
     return dict(diagnostic_only=True, seed=seed,
                 attribute_category=generator.ATTRIBUTES[seed % len(generator.ATTRIBUTES)][0],
                 climate=generator.climate_for_seed(seed)[0], static=run.case.static,
-                full_window_closure=dict(status=full.status, relative_residual=full.value),
+                full_window_closure=dict(status=full.status, relative_residual=full.value,
+                                         message=full.message),
                 years=years,
                 interpretation="Annual residuals do not change the official ht verdict. "
                                "Full-window closure does not imply annual closure.")

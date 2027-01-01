@@ -28,6 +28,7 @@ from hydroturing.criteria.base import (
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
     segments,
     storage_at,
     reported_states,
@@ -58,28 +59,6 @@ def _block_residual(w, states, depth, declared, outflow, start, stop):
         drive.sum() + declared.sum() - outflow.sum() - (storage_end - storage_start)
     )
     return residual, float(drive.sum())
-
-
-def _gaps(w, fluxes, states) -> list[str]:
-    """Reported budget terms with a missing or infinite value, each with its
-    count and first date.
-
-    The harness checks only the columns a probe requires, so a blank in an
-    optional one, a declared `gwex` or a store the probe did not ask for, gets
-    this far. Leaving such a term out is allowed; reporting it with a hole in
-    it is not.
-    """
-    found = []
-    for var in dict.fromkeys((*fluxes, *states)):
-        if var not in w.table.columns:
-            continue
-        bad = ~np.isfinite(np.asarray(w.table[var], dtype=float))
-        if bad.any():
-            first = w.table["time"].iloc[int(np.flatnonzero(bad)[0])]
-            found.append(f"'{var}' ({int(bad.sum())}, the first on {first})")
-        elif var in states and not np.isfinite(float(w.state0[var])):
-            found.append(f"'{var}' (at the end of the spinup)")
-    return found
 
 
 @criterion("regime_transfer")
@@ -135,13 +114,11 @@ def regime_transfer(run: RunResult, probe: ProbeSpec, params: dict) -> Criterion
     # A NaN compares false against every limit, and one in the reference stretch
     # makes the degradation limit itself NaN, so a hole in the reported budget
     # would switch the comparison off and read as a pass.
-    gaps = _gaps(w, (*sinks, *sources), states)
-    if gaps:
-        return CriterionResult(
-            name="regime_transfer", status=FAIL,
-            message=f"the model reports non-finite budget terms: {', '.join(gaps)}",
-            diagnostics={"non_finite_terms": gaps},
-        )
+    refused = refuse_non_finite(
+        "regime_transfer", w, (*sinks, *sources, *states), initial=states
+    )
+    if refused:
+        return refused
 
     totals = {reference_label: [0.0, 0.0], extrapolation_label: [0.0, 0.0]}
     for label, start, stop in blocks:
