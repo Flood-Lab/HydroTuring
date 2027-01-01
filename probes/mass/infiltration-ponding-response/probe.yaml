@@ -1,0 +1,106 @@
+id: mass/infiltration-ponding-response
+title: A steady storm exceeding soil wetting capacity must transition to accelerating runoff while conserving phase-resolved infiltration and runoff
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  A warm, snow-free catchment dries down for 45 rainless days and then
+  receives an isolated eight-day storm of constant rainfall intensity under
+  minimal evaporative demand, followed by a 102-day rainless recession. Two
+  paired variants share identical spin-up, temperature, evaporative demand,
+  and catchment parameters, differing only in the constant storm rainfall rate:
+  a heavy `ponding` storm whose total depth exceeds soil wetting capacity and a
+  lighter `sub_ponding` storm at roughly one-fifth that intensity. By Green-Ampt
+  wetting-front physics and nonlinear soil-water storage theory, early rain
+  must first infiltrate into the dry profile, reducing infiltration capacity so
+  that late-storm runoff ratio strictly exceeds early-storm runoff ratio under
+  the same steady rainfall rate; across the pair, the ponding storm must yield
+  a strictly higher event runoff ratio than the sub-ponding storm; and
+  infiltration plus runoff must close exact rainfall mass balance separately
+  across pre-storm, early-storm, late-storm, and recession phases so opposite
+  errors cannot cancel.
+
+citation: https://doi.org/10.1017/S0021859600001441
+
+requires:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_days: 120
+  spinup_days: 365
+  min_window_days: 120
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  variants: [ponding, sub_ponding]
+
+criteria:
+  # Phase-resolved water balance across pre_storm, early_storm, late_storm, and
+  # recession on both variants so early-storm losses cannot be hidden by later
+  # recession gains.
+  - closure:
+      all_variants: true
+      threshold: 0.05
+      segment_column: _phase
+      sinks: [evspsbl, mrro]
+
+  - forcing_fidelity:
+      all_variants: true
+
+  # Evaluate single-run physicality preconditions on the active `ponding`
+  # control without an `et_plausible` cap (storm PET is deliberately suppressed,
+  # so energy-balance models with their own wet-canopy ET are not penalized).
+  - non_degenerate:
+      runoff_ratio: [0.05, 0.98]
+      min_flux_cv: 0.1
+      min_response: 0.05
+      cv_variables: [mrro]
+
+  - infiltration_ponding:
+      ponding: ponding
+      sub_ponding: sub_ponding
+      early_phase: early_storm
+      late_phase: late_storm
+      recession_phase: recession
+      tail_days: 5
+      min_early_infiltration_share: 0.15
+      min_within_storm_accel: 0.08
+      min_ponding_jump: 0.10
+      max_infiltration_drop_tol: 0.05
+      intensity_ratio_floor: 2.5
+
+baselines:
+  must_pass:
+    - reference_bucket
+    - flex_lumped
+    - flex_topo
+    - sacsma_snow17
+    - reference_green_ampt
+  must_fail:
+    reference_linear_infiltrator: infiltration_ponding
+    reference_constant_phi: infiltration_ponding
+    reference_ponding_inverted: infiltration_ponding
+    reference_phase_cancelling_infilt: closure
+    reference_leaky: closure
+    reference_cheater: infiltration_ponding
+  must_fail_only:
+    - reference_linear_infiltrator
+    - reference_constant_phi
+    - reference_ponding_inverted
+    - reference_phase_cancelling_infilt
+
+provenance: >
+  Synthetic daily warm-catchment wetting-front storm sequence generated at run
+  time from the recorded seed. Both variants share identical 365-day spin-up,
+  45-day pre-storm drydown, air temperature, potential evaporation, and static
+  catchment parameters, differing only in the constant rainfall intensity of
+  the eight-day storm.

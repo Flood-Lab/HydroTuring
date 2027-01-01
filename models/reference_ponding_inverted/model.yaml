@@ -1,0 +1,18 @@
+name: reference_ponding_inverted
+version: "1.0.0"
+description: >
+  Exact conservative inverted-ponding control model whose runoff share falls as
+  cumulative wetting or rainfall intensity grows, violating wetting-front
+  ponding physics while satisfying water balance and physicality preconditions.
+authors: ["Junhao Chen (SIGS, Tsinghua University, Shenzhen)"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

@@ -71,7 +71,7 @@ not.
 
 ## The probes
 
-Forty-nine: thirty-three under mass, seven under energy and nine under momentum.
+Fifty: thirty-four under mass, seven under energy and nine under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
@@ -83,7 +83,7 @@ the one physical model that reports `snm`, and
 `mass/frozen-storage-hold` leaves out the two FLEX models, which have no snow
 store. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fifteen of the forty-nine require no model output
+with any probe pull request. Fifteen of the fifty require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -116,6 +116,7 @@ are welcome too.
 | [`mass/warming-response`](probes/mass/warming-response) | mass | The same rain with the air 3 °C warmer and 3 °C cooler: does runoff move the way physics says, in both directions? | `reference_degenerate`, `reference_streamflow_only` |
 | [`mass/rain-demand-timing`](probes/mass/rain-demand-timing) | mass | The same rain in step with the season of high demand, then rotated half a year out of it: the shifted rain must run off more. | `reference_annual_budyko`, `reference_thirsty`, `reference_streamflow_only` |
 | [`mass/frozen-storage-hold`](probes/mass/frozen-storage-hold) | mass | A known depth added in a long hard frost, then on the same days in mild air: the snow must stay out of the river until the frost ends and reach it afterwards, and part of the rain must reach it within the spell. | `reference_cold_leak`, `reference_calendar_melt`, `reference_climatology`, `reference_snowless`, `reference_streamflow_only` |
+| [`mass/infiltration-ponding-response`](probes/mass/infiltration-ponding-response) | mass | An isolated steady storm after a drydown, paired between heavy `ponding` and lighter `sub_ponding` intensities: early rain must infiltrate, late-storm runoff ratio must exceed early-storm runoff ratio, the ponding storm must yield a higher event runoff ratio, and phase-resolved rainfall mass balance must close. | `reference_linear_infiltrator`, `reference_constant_phi`, `reference_ponding_inverted`, `reference_phase_cancelling_infilt`, `reference_leaky`, `reference_cheater` |
 | [`mass/causality`](probes/mass/causality) | mass | One storm added mid-record: nothing may change before it, and runoff must answer after it. | `reference_anticipating` |
 | [`mass/dry-down`](probes/mass/dry-down) | mass | Two years without rain: runoff can only fall, and no more may drain than the catchment held. | `reference_climatology` |
 | [`mass/steady-state`](probes/mass/steady-state) | mass | Three years of the same day: does everything settle, and does the budget balance once it has? | `reference_restless` |
@@ -248,9 +249,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `noahmp` | 20 / 26 | 3 / 5 | – | 23 / 31 |
 | `rvic` | – | – | 2 / 3 | 2 / 3 |
 | `mizuroute` | – | – | 2 / 3 | 2 / 3 |
-| `flex_lumped` | 23 / 23 | 1 / 1 | 6 / 6 | 30 / 30 |
-| `flex_topo` | 23 / 23 | 1 / 1 | 5 / 5 | 29 / 29 |
-| `sacsma_snow17` | 24 / 24 | 1 / 1 | 5 / 5 | 30 / 30 |
+| `flex_lumped` | 24 / 24 | 1 / 1 | 6 / 6 | 31 / 31 |
+| `flex_topo` | 24 / 24 | 1 / 1 | 5 / 5 | 30 / 30 |
+| `sacsma_snow17` | 25 / 25 | 1 / 1 | 5 / 5 | 31 / 31 |
 
 </details>
 <!-- /law-numbers -->
@@ -312,9 +313,9 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_datum_exact` | exact | linear single-aquifer reference with all absolute heads and elevations shifted consistently | must pass `mass/groundwater-datum-invariance` |
 | `reference_datum_dependent` | broken | positive exchange whose conductance depends on the numerical initial head | caught by `datum_flux_invariance` |
 | `reference_zero_exchange` | broken | frozen aquifer reporting no exchange | caught by `datum_flux_invariance` |
-| [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 30 of 30 |
-| [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 29 of 29 |
-| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 30 of 30 |
+| [`flex_lumped`](models/flex_lumped) | physical | lumped FLEX/HBV: interception, beta-partitioned unsaturated store, fast and slow reservoirs, geometry-aware triangular lag | must pass every probe that can ask it anything; **PASS**, 31 of 31 |
+| [`flex_topo`](models/flex_topo) | physical | FLEX-Topo: plateau, hillslope and wetland units on real Wark fractions sharing one groundwater store | must pass every probe that can ask it anything; **PASS**, 30 of 30 |
+| [`sacsma_snow17`](models/sacsma_snow17) | physical | the NWS's SAC-SMA with Snow-17 and a gamma unit hydrograph, ported from the legacy Fortran and checked against it | must pass every probe that can ask it anything; **PASS**, 31 of 31 |
 | `reference_coupled` | exact | the bucket with snow sublimation and a surface energy budget: every kilogram converted at the latent heat of the phase it actually underwent | must pass every criterion of the three energy-flux probes; supports daily and hourly steps |
 | `reference_snow_energy` | exact | an energy-balance snowpack: melt bought with `max(0, Rn - H - LE - G) / lambda_f`, liquid held in the pore space and reported as `lwsnl`, cold content carried as an energy deficit and reported as `csnow` | must pass every criterion of `energy/snowmelt-energy-water`; supports daily and hourly steps |
 | `reference_degree_day` | broken | the same snowpack melted on air temperature through a degree-day factor, with a surface energy budget that closes around its evaporation alone, so nothing charges the fusion | caught by `melt_energy` |
@@ -582,7 +583,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-nine probes, thirty-three mass, seven energy, nine momentum, synthetic track only. More
+Suite `0.1.0`. Fifty probes, thirty-four mass, seven energy, nine momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

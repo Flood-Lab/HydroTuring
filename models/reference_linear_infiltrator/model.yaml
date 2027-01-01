@@ -1,0 +1,19 @@
+name: reference_linear_infiltrator
+version: "1.0.0"
+description: >
+  Exact conservative linear reservoir (no infiltration ponding threshold).
+  Closes phase-resolved water balance and even accelerates runoff within a
+  constant-rate storm, but linearity makes event runoff ratio independent of
+  rainfall intensity, failing infiltration_ponding alone.
+authors: ["Junhao Chen (SIGS, Tsinghua University, Shenzhen)"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

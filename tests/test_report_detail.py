@@ -54,6 +54,7 @@ HEADLINES = {
     "mass/aquifer-equilibrium-bounds": ("aquifer_equilibrium_bounds",),
     "mass/aquifer-conductance-response": ("aquifer_conductance_response",),
     "mass/human-abstraction": ("human_abstraction",),
+    "mass/infiltration-ponding-response": ("infiltration_ponding",),
     "mass/interception-response": ("interception_response",),
     "mass/rain-demand-timing": ("rain_timing_response",),
     "mass/snow-cooling-response": ("cooling_response",),

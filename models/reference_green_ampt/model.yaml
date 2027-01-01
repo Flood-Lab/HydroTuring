@@ -1,0 +1,25 @@
+name: reference_green_ampt
+version: "1.0.0"
+description: >
+  Implicit Green-Ampt wetting-front infiltration and soil-bucket reference
+  model. Solves exact cumulative infiltration F(t) with wetting-front suction
+  head and saturated conductivity across hourly sub-steps, conserving rainfall,
+  infiltration, evaporation, and runoff to floating-point precision.
+authors: ["Junhao Chen (SIGS, Tsinghua University, Shenzhen)"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1D, PT1H]
+emits:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+uses_static:
+  - soil_capacity_mm
+  - canopy_capacity_mm
+  - degree_day_factor_mm_per_C_day
+  - baseflow_coefficient
+  - snow_threshold_degC
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

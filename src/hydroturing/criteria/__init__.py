@@ -31,6 +31,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     gravity_friction,
     groundwater,
     human,
+    infiltration,
     interception,
     limits,
     radiation,
