@@ -71,7 +71,7 @@ not.
 
 ## The probes
 
-Forty-nine: thirty-three under mass, seven under energy and nine under momentum.
+Fifty: thirty-three under mass, seven under energy and ten under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
@@ -83,7 +83,7 @@ the one physical model that reports `snm`, and
 `mass/frozen-storage-hold` leaves out the two FLEX models, which have no snow
 store. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fifteen of the forty-nine require no model output
+with any probe pull request. Fifteen of the fifty require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -159,6 +159,7 @@ are welcome too.
 | [`momentum/slope-roughness-monotonicity`](probes/momentum/slope-roughness-monotonicity) | momentum | One reach, one small flood pulse, then a steeper or a rougher bed: does the travel time change in the direction and by the amount Manning's equation requires? | `reference_fixed_celerity`, `reference_inverted_friction`, `reference_fixed_depth_celerity`, `reference_clamped_geometry`, `reference_pulse_leak` |
 | [`momentum/passive-reach-attenuation`](probes/momentum/passive-reach-attenuation) | momentum | One flood enters a short and a long reach that add no water: does the outlet peak stay below the inlet peak, does the outflow stay above base flow, and does the longer reach not have the higher peak? | `reference_single_step_muskingum`, `reference_sharpening_router`, `reference_inverse_attenuation`, `reference_frozen_router` |
 | [`momentum/gravity-friction-invariance`](probes/momentum/gravity-friction-invariance) | momentum | Scaling bed slope by 4 and Manning roughness by 2 leaves `n / sqrt(S_0)` unchanged while steeper slope alone must lower steady depth: does stage stay invariant under compensation and drop by the Manning ratio when slope alone rises? | `reference_slope_blind`, `reference_linear_slope`, `reference_fixed_geometry`, `reference_roughness_blind`, `reference_clamped_roughness` |
+| [`momentum/channel-routing-mass`](probes/momentum/channel-routing-mass) | momentum | One flood crosses a baseline and a 1.8x rougher reach under prescribed inflow `q_in`: does reach storage close phase-resolved mass, stay Courant-Peclet passive, obey Little's Law within the Manning wave-celerity bracket, and hold more water for longer on the rougher bed? | `reference_reach_mass_leaky`, `reference_cancelling_channel_bias`, `reference_unstable_muskingum`, `reference_storage_cheat_router`, `reference_roughness_blind_router` |
 
 </details>
 
@@ -582,7 +583,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-nine probes, thirty-three mass, seven energy, nine momentum, synthetic track only. More
+Suite `0.1.0`. Fifty probes, thirty-three mass, seven energy, ten momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

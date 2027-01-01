@@ -1,0 +1,19 @@
+name: reference_cancelling_channel_bias
+version: "1.0.0"
+description: >
+  Diffusive-wave reach router that closes whole-record mass and preserves
+  Little's Law, yet introduces a zero-sum channel-storage bias across the
+  fill/drain boundary. Must fail phase-segmented closure alone.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1H, PT15M]
+emits:
+  fluxes: [dis]
+  states: [channel]
+needs_forcing: [q_in]
+needs_static: [area_km2, width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

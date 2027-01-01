@@ -1,0 +1,22 @@
+name: reference_muskingum_cunge
+version: "1.0.0"
+description: >
+  Exact conservative sub-reached diffusive-wave / Muskingum-Cunge channel
+  router for a prismatic rectangular reach. Advances reach cell volumes with
+  Manning advection and Cunge hydraulic diffusivity Q/(2BS) under automatic
+  Courant-Peclet sub-stepping so phase-resolved mass conservation holds to
+  machine precision while obeying diffusive-wave passivity and Manning wave
+  celerity.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: [PT1H, PT15M]
+emits:
+  fluxes: [dis]
+  states: [channel]
+needs_forcing: [q_in]
+needs_static: [area_km2, width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

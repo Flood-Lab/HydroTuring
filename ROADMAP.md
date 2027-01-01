@@ -366,31 +366,24 @@ Contributed by Binlan Zhang (Institute of Mountain Hazards and Environment,
 Chinese Academy of Sciences, Chengdu, China; GitHub: binbinlan; ORCID:
 https://orcid.org/0000-0001-9091-3185).
 
-### `momentum/channel-routing-mass` &middot; starter &middot; **unclaimed**
-Inflow minus outflow minus the change in channel storage, per reach.
-Attempted for issue #71 and left unclaimed, with the reason recorded here: the
-contract has no variable for water arriving at the reach, and `dis` is `mrro`
-times area, so both sides of that residual would be built from the model's own
-reported runoff and its own reported store. The residual would compare a model
-with itself and pass by construction, whatever the model did. What was merged
-instead is the one-sided statement of the same physics, in
-`momentum/routing-conservation`, whose bound needs no inflow term. The entry
-stays open for the day a contract carries inflow.
-
-A route a later probe could take, from the second review of that pull request:
-`closure` accepts `denominator: sum_inflow`, which reads a forcing column
-`q_in`, and since #39 a probe can require models to declare that they consume it
-through `requires.forcing`. For a reach-only control volume that forms
-`[sum(q_in) - sum(mrro) - d(channel)] / sum(q_in)`, which on a reach-only router
-is complementary to the bound: destroying the last tenth fails it and passes the
-bound, holding the water back does the reverse. It carries conditions that have
-to be written down with it — `closure` sums every reported store, so a
-full-catchment model needs the control volume set up explicitly; the denominator
-is zero on a truly inflow-free window, which `closure` reports as degenerate, so
-this is a prescribed-inflow test rather than the recession test #71 proposed; no
-generator produces `q_in` and no manifest declares it, so every model is N/A
-today; and an adapter that reports `channel` as cumulative inflow minus outflow
-closes by construction.
+### `momentum/channel-routing-mass` &middot; **merged**
+A prescribed hourly flood wave enters a prismatic rectangular reach paired
+between a baseline roughness and a 1.8x rougher bed (`q_in`, `dis`, `channel`,
+dry land phase). Phase-segmented reach control-volume `closure` (`pre_flood`,
+`fill`, `drain`, `denominator: sum_inflow`, `sinks: [dis]`, `states: [channel]`,
+`sources: []`) closes inflow minus outflow minus channel storage change within
+2% in every phase, while `channel_routing_mass` defeats closes-by-construction
+storage cheats (`channel = cumsum(q_in - dis)`) and unstable high-$X$ Muskingum
+schemes via Courant-Peclet passivity, discrete Little's Law consistency, the
+Manning wave-celerity residence-time bracket, and roughness-driven increases in
+storage residence time and peak flood storage.
+*Discriminates:* mass-leaky reaches (`reference_reach_mass_leaky`),
+phase-cancelling channel storage biases (`reference_cancelling_channel_bias`),
+unstable single-step Muskingum routers with $C_0 < 0$
+(`reference_unstable_muskingum`), closes-by-construction storage cheats
+(`reference_storage_cheat_router`), and roughness-blind routers
+(`reference_roughness_blind_router`).
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen).
 
 ### `momentum/stage-discharge-monotonic` &middot; **merged**
 Steady-flow rating must be monotonic. Where a loop rating appears, it must be

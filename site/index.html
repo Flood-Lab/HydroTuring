@@ -464,8 +464,10 @@ figure svg.pie{width:200px; height:200px; flex:none; overflow:visible}
       <text x="496" y="271" class="probe" data-i18n="infra.probe.floodpeak">flood peak</text>
       <circle cx="488" cy="281.5" r="2.4" fill="var(--pass)"/>
       <text x="496" y="285" class="probe" data-i18n="infra.probe.gravfric">n/√S₀ scale</text>
-      <rect x="484" y="300" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-      <text x="518" y="324" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
+      <circle cx="488" cy="295.5" r="2.4" fill="var(--pass)"/>
+      <text x="496" y="299" class="probe" data-i18n="infra.probe.reachmass">reach mass</text>
+      <rect x="484" y="314" width="68" height="40" rx="5" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+      <text x="518" y="338" class="note" data-i18n="infra.wanted" text-anchor="middle">probes wanted</text>
       <g transform="translate(0 172)">
       <text x="417" y="378" class="mono-small" data-i18n="infra.flow" text-anchor="middle">seed → case → run → one bit</text>
       <rect x="272" y="384" width="68" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/>
@@ -736,7 +738,7 @@ google_flood_forecast v0.1.0-828dfc5.2  -&gt;  ❌ FAIL (VIOLATION)  [2/6 probes
 
 <!-- Written by scripts/site_standings.py from models/result.csv; do not edit by hand. -->
 <script type="application/json" id="ht-standings">
-{"probes":{"mass":33,"energy":7,"momentum":9},
+{"probes":{"mass":33,"energy":7,"momentum":10},
 "models":{
 "cfe":{"mass":[1,1],"energy":[0,0],"momentum":[0,0]},
 "cwatm":{"mass":[22,25],"energy":[0,1],"momentum":[1,1]},
@@ -866,6 +868,7 @@ en: {
   "infra.probe.bedresponse":"bed response",
   "infra.probe.floodpeak":"flood peak",
   "infra.probe.gravfric":"n/√S₀ scale",
+  "infra.probe.reachmass":"reach mass",
   "infra.flow":"seed → case → run → one bit",
   "infra.s1a":"seeded",
   "infra.s1b":"generator",
@@ -1010,13 +1013,13 @@ en: {
 <tr><td class="mono">mass/multi-decadal-drift</td><td>mass</td><td>Fifty years of repeated warm weather: total reported storage must not keep drifting.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">mass/routing-network-closure</td><td>mass</td><td>A branching network: mass must close reach by reach.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">energy/snowpack-ripening</td><td>energy</td><td>Meltwater must not leave a snowpack while its cold content remains unpaid.</td><td><a href="https://github.com/Flood-Lab/HydroTuring/pull/150"><span class="tag progress">in progress</span></a></td></tr>
-<tr><td class="mono">momentum/channel-routing-mass</td><td>momentum</td><td>Inflow minus outflow minus the change in channel storage, per reach.</td><td><span class="tag wanted">wanted</span></td></tr>
 <tr><td class="mono">momentum/stage-discharge-monotonic</td><td>momentum</td><td>A stage reading rises with discharge, and where the rating loops, the rising limb sits lower than the falling one at the same discharge.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>momentum</td><td>At three steady flows, discharge and stage must satisfy one Manning balance with the declared rectangular geometry and roughness.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/wave-celerity-bounds</td><td>momentum</td><td>Across low, medium and high flow, paired short and long reaches must imply downstream transient celerity near the Manning expectation and increasing with hydraulic state.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>momentum</td><td>Making one reach steeper or rougher must change the travel time of a flood pulse in the direction and by the ratio Manning's equation requires.</td><td><span class="tag merged">merged</span></td></tr>
 <tr><td class="mono">momentum/passive-reach-attenuation</td><td>momentum</td><td>In a reach that adds no water, a flood may not leave with a higher peak than it entered with, fall below base flow, or peak higher after a longer reach.</td><td><span class="tag merged">merged</span></td></tr>
-<tr><td class="mono">momentum/gravity-friction-invariance</td><td>momentum</td><td>Scaling bed slope by 4 and Manning roughness by 2 must preserve steady rectangular stage while steeper slope alone must lower it by the Manning ratio.</td><td><span class="tag merged">merged</span></td></tr>`,
+<tr><td class="mono">momentum/gravity-friction-invariance</td><td>momentum</td><td>Scaling bed slope by 4 and Manning roughness by 2 must preserve steady rectangular stage while steeper slope alone must lower it by the Manning ratio.</td><td><span class="tag merged">merged</span></td></tr>
+<tr><td class="mono">momentum/channel-routing-mass</td><td>momentum</td><td>Under prescribed river inflow, reach channel storage must close phase-resolved mass, stay passive, obey Little's Law at Manning wave celerity, and hold more flood water for longer on a rougher bed.</td><td><span class="tag merged">merged</span></td></tr>`,
   "verdict.h":"Verdicts",
   "verdict.body":`<p>A probe that can ask the model something passes or fails it, with the reason recorded separately, because these mean very different things. A probe that cannot ask it anything is <strong>N/A</strong>: not scored, and neither a pass nor a fail.</p>
 <ul><li><strong>VIOLATION</strong> — the model reported its budget and the budget did not close. The probe fails.</li>
@@ -1158,6 +1161,7 @@ es: {
   "infra.probe.bedresponse":"pendiente",
   "infra.probe.floodpeak":"pico crecida",
   "infra.probe.gravfric":"escala n/√S₀",
+  "infra.probe.reachmass":"masa tramo",
   "infra.flow":"semilla → caso → ejecución → un bit",
   "infra.s1a":"generador",
   "infra.s1b":"con semilla",
@@ -1302,13 +1306,13 @@ es: {
 <tr><td class="mono">mass/multi-decadal-drift</td><td>masa</td><td>Cincuenta años de clima repetido: el almacenamiento total reportado no debe seguir derivando.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">mass/routing-network-closure</td><td>masa</td><td>Una red ramificada: la masa debe cerrar tramo a tramo.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">energy/snowpack-ripening</td><td>energía</td><td>El agua de deshielo no debe salir del manto mientras quede un déficit de calor por cubrir.</td><td><a href="https://github.com/Flood-Lab/HydroTuring/pull/150"><span class="tag progress">en curso</span></a></td></tr>
-<tr><td class="mono">momentum/channel-routing-mass</td><td>momento</td><td>Entrada menos salida menos el cambio de almacenamiento en el cauce, por tramo.</td><td><span class="tag wanted">se busca</span></td></tr>
 <tr><td class="mono">momentum/stage-discharge-monotonic</td><td>momento</td><td>La cota sube con el caudal y, donde la curva forma un bucle, la rama ascendente queda por debajo de la descendente a un mismo caudal.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>momento</td><td>En tres caudales estacionarios, caudal y cota deben satisfacer un mismo balance de Manning con la geometría rectangular y rugosidad declaradas.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/wave-celerity-bounds</td><td>momento</td><td>Entre caudales bajos, medios y altos, los pares de tramos corto/largo deben implicar una celeridad transitoria aguas abajo cercana a la expectativa de Manning y creciente con el estado hidráulico.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>momento</td><td>Al hacer un tramo más empinado o más rugoso, el tiempo de viaje de un pulso de crecida debe cambiar en el sentido y en la proporción que exige la ecuación de Manning.</td><td><span class="tag merged">integrada</span></td></tr>
 <tr><td class="mono">momentum/passive-reach-attenuation</td><td>momento</td><td>En un tramo que no aporta agua, una crecida no puede salir con un pico mayor que el de entrada, bajar del caudal base ni tener un pico mayor tras un tramo más largo.</td><td><span class="tag merged">integrada</span></td></tr>
-<tr><td class="mono">momentum/gravity-friction-invariance</td><td>momento</td><td>Escalar la pendiente del lecho por 4 y la rugosidad de Manning por 2 debe preservar el calado estacionario, mientras que aumentar solo la pendiente debe reducirlo según Manning.</td><td><span class="tag merged">integrada</span></td></tr>`,
+<tr><td class="mono">momentum/gravity-friction-invariance</td><td>momento</td><td>Escalar la pendiente del lecho por 4 y la rugosidad de Manning por 2 debe preservar el calado estacionario, mientras que aumentar solo la pendiente debe reducirlo según Manning.</td><td><span class="tag merged">integrada</span></td></tr>
+<tr><td class="mono">momentum/channel-routing-mass</td><td>momento</td><td>Bajo caudal de entrada prescrito, el almacenamiento del cauce debe cerrar la masa por fases, mantenerse pasivo, cumplir la ley de Little a la celeridad de Manning y retener más agua durante más tiempo en un lecho más rugoso.</td><td><span class="tag merged">integrada</span></td></tr>`,
   "verdict.h":"Veredictos",
   "verdict.body":`<p>Una prueba que puede preguntarle algo al modelo lo aprueba o lo reprueba, con el motivo registrado por separado, porque significan cosas muy distintas. Una prueba que no puede preguntarle nada es <strong>N/A</strong>: no se puntúa, y no es ni un aprobado ni un fallo.</p>
 <ul><li><strong>VIOLATION</strong> — el modelo informó su balance y el balance no cerró. La prueba falla.</li>
@@ -1450,6 +1454,7 @@ zh: {
   "infra.probe.bedresponse":"坡度糙率",
   "infra.probe.floodpeak":"洪峰界限",
   "infra.probe.gravfric":"重力糙率不变",
+  "infra.probe.reachmass":"河道质量",
   "infra.flow":"种子 → 案例 → 运行 → 一位判定",
   "infra.s1a":"带种子的",
   "infra.s1b":"生成器",
@@ -1594,13 +1599,13 @@ zh: {
 <tr><td class="mono">mass/multi-decadal-drift</td><td>质量</td><td>五十年重复暖天气：报告的总蓄水不得持续漂移。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">mass/routing-network-closure</td><td>质量</td><td>分叉河网：质量须逐河段闭合。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">energy/snowpack-ripening</td><td>能量</td><td>积雪冷储量对应的能量亏缺尚未补足时，融水不得流出雪包。</td><td><a href="https://github.com/Flood-Lab/HydroTuring/pull/150"><span class="tag progress">进行中</span></a></td></tr>
-<tr><td class="mono">momentum/channel-routing-mass</td><td>动量</td><td>逐河段：入流减出流减河道蓄量变化。</td><td><span class="tag wanted">征集中</span></td></tr>
 <tr><td class="mono">momentum/stage-discharge-monotonic</td><td>动量</td><td>水位随流量单调上升；出现绳套时，同一流量下涨洪段的水位低于落洪段。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/uniform-flow-friction-consistency</td><td>动量</td><td>在三个稳态流量下，流量与水位必须和所声明的矩形河道几何及糙率满足同一个曼宁平衡。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/wave-celerity-bounds</td><td>动量</td><td>在低、中、高流量下，短/长河段配对应给出向下游传播、接近曼宁预期且随水力状态增大的瞬态波速。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/slope-roughness-monotonicity</td><td>动量</td><td>同一河段变陡或变糙时，洪水脉冲的传播时间必须按曼宁公式要求的方向和比例变化。</td><td><span class="tag merged">已合并</span></td></tr>
 <tr><td class="mono">momentum/passive-reach-attenuation</td><td>动量</td><td>在没有旁侧入流的河段中，洪水的出口洪峰不得高于入口洪峰，出流不得低于基流，更长的河段也不得有更高的洪峰。</td><td><span class="tag merged">已合并</span></td></tr>
-<tr><td class="mono">momentum/gravity-friction-invariance</td><td>动量</td><td>床坡放大 4 倍同时曼宁糙率放大 2 倍应保持稳态矩形水深不变，而单独加大床坡必须按曼宁比值降低水深。</td><td><span class="tag merged">已合并</span></td></tr>`,
+<tr><td class="mono">momentum/gravity-friction-invariance</td><td>动量</td><td>床坡放大 4 倍同时曼宁糙率放大 2 倍应保持稳态矩形水深不变，而单独加大床坡必须按曼宁比值降低水深。</td><td><span class="tag merged">已合并</span></td></tr>
+<tr><td class="mono">momentum/channel-routing-mass</td><td>动量</td><td>在给定河道入流下，河槽蓄水量必须分阶段闭合质量、保持数值被动性、在曼宁波速范围内满足利特尔定律，并在更粗糙河床上蓄水更多、滞留更久。</td><td><span class="tag merged">已合并</span></td></tr>`,
   "verdict.h":"判定结果",
   "verdict.body":`<p>能够向模型提出问题的检验项给出通过或未通过的结论，失败原因单独记录，因为两者的科学含义完全不同。无法向模型提出任何问题的检验项记为 <strong>N/A</strong>：不计分，既不算通过，也不算未通过。</p>
 <ul><li><strong>VIOLATION</strong>（违反）——模型上报了自己的收支，而收支没有闭合。该检验项未通过。</li>
