@@ -127,6 +127,9 @@ authors:
   - given-names: Junhao
     family-names: Chen
     affiliation: SIGS, Tsinghua University, Shenzhen
+  - given-names: Haojie
+    family-names: Hu
+    affiliation: Shanghai Jiao Tong University, Shanghai, China
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0

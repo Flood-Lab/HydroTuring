@@ -1,0 +1,82 @@
+id: mass/snow-threshold-response
+
+title: Raising the declared rain-snow temperature threshold must store winter water as snow and release it in spring
+
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Haojie Hu
+    affiliation: Shanghai Jiao Tong University, Shanghai, China
+    github: imhaojie
+
+description: >
+  The same five-year maritime-montane daily weather (after a one-year spinup)
+  run twice, differing only in the declared rain-snow partition temperature
+  (`static.snow_threshold_degC`: -2.0 degC against +2.0 degC). Because winter
+  storms fall predominantly inside the mixed-phase band (-2, +2) degC and
+  summers warm well above freezing, raising the threshold converts winter rain
+  into seasonal snow storage without altering atmospheric forcing. A model that
+  declares it consumes `snow_threshold_degC` must close the paired whole-record
+  water budget across all reported stores, reduce Nov-Mar winter runoff, grow
+  its seasonal peak snowpack (`snw`), delay the water-year runoff centre of
+  timing, return withheld winter water as Apr-Jul spring melt runoff, and avoid
+  absorbing the shift through external exchange (`gwex`).
+
+citation: >
+  Jennings, K. S., Winchell, T. S., Livneh, B., and Molotch, N. P. (2018),
+  Spatial variation of the rain-snow temperature threshold across the Northern
+  Hemisphere, Nature Communications 9, 1148, doi:10.1038/s41467-018-03629-7;
+  Stewart, I. T., Cayan, D. R., and Dettinger, M. D. (2005), Changes toward
+  earlier streamflow timing across western North America, Journal of Climate
+  18(8), 1136-1155.
+
+requires:
+  fluxes: [pr, evspsbl, mrro]
+  states: [mrso, snw]
+  static: [snow_threshold_degC]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1D
+  period_years: 5
+  spinup_days: 365
+  max_output_mb: 2.0
+  max_runtime_s: 120
+  min_window_days: 1825
+  variants: [threshold_low, threshold_high]
+
+criteria:
+  - snow_threshold_response:
+      parameter: snow_threshold_degC
+      low: threshold_low
+      high: threshold_high
+      # Use the largest measured transfer (seasonal runoff, cumulative
+      # peak-snow gain, total ET or total runoff), not total precipitation:
+      # the latter would dilute a leak in just the shifted winter water.
+      # Allow 5% as in catchment closure, with 1 mm for near-zero transfers.
+      # The same floor bounds the spring fraction when no water is withheld.
+      tolerance: 0.05
+      floor_mm: 1.0
+      min_winter_drop: 0.05
+      min_peak_snw_share: 0.20
+      min_timing_shift_days: 5.0
+      min_spring_release_share: 0.30
+
+baselines:
+  must_pass: [reference_bucket]
+  must_fail:
+    reference_snow_threshold_blind: snow_threshold_response
+    reference_snow_threshold_inverted: snow_threshold_response
+    reference_snow_threshold_leaky: snow_threshold_response
+    reference_snow_threshold_soil_park: snow_threshold_response
+    reference_snow_threshold_gwex_escape: snow_threshold_response
+
+provenance: >
+  Synthetic. Six 365-day calendar years (one spinup year plus five scored years
+  containing four complete Oct-Sep water years) of maritime-montane daily
+  weather generated deterministically at run time from the recorded seed. Both
+  variants receive byte-identical weather and differ strictly in
+  `static.snow_threshold_degC` (-2.0 degC vs +2.0 degC).

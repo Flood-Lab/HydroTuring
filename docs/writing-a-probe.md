@@ -444,6 +444,11 @@ The reference models available today:
 | `flex_topo` | FLEX-Topo, three landscape units sharing a groundwater store | nothing, it must pass |
 | `sacsma_snow17` | SAC-SMA + Snow-17 + gamma unit hydrograph, the NWS operational model | nothing, it must pass |
 | `reference_leaky` | hides a silent 15% sink | `closure`, `counterfactual_response` |
+| `reference_snow_threshold_blind` | holds the threshold fixed at zero | `snow_threshold_response` (`winter_runoff_drop`) |
+| `reference_snow_threshold_inverted` | negates the threshold | `snow_threshold_response` (`spring_release`) |
+| `reference_snow_threshold_leaky` | loses meltwater without reporting a flux | `snow_threshold_response` (`paired_budget`) |
+| `reference_snow_threshold_soil_park` | delays water but reports the snowpack as soil moisture | `snow_threshold_response` (`peak_snw_gain`) |
+| `reference_snow_threshold_gwex_escape` | exports meltwater as groundwater exchange | `snow_threshold_response` (`gwex_escape`) |
 | `reference_cheater` | solves for storage as whatever balances the budget; runoff is a fixed share of rain | `state_bounds`, `response_sign`, `counterfactual_response` |
 | `reference_degenerate` | evaporates all precipitation, produces no runoff | `non_degenerate`, `counterfactual_response`, `response_sign` |
 | `reference_datum_exact` | shifts all absolute groundwater heads and elevations together while preserving hydraulic differences | `datum_flux_invariance` |
