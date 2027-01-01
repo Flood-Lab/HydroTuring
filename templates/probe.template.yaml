@@ -79,8 +79,9 @@ case:
 #!
 #! closure denominators:
 #!   sum_pr        water budgets, no floor needed
-#!   sum_abs_rn    energy budgets, ALWAYS set a floor, Rn crosses zero nightly
 #!   sum_inflow    routing
+#! An energy budget is not a closure denominator: use the energy_closure
+#! criterion, which keeps Rn signed in the budget and sets a floor.
 criteria:
   - closure:
       denominator: sum_pr

@@ -10,8 +10,15 @@ and the report always carries the measured residual alongside the verdict.
 
 Second, a percentage needs a denominator that does not pass through zero.
 Precipitation and channel inflow are strictly non-negative, so they work
-directly. Net radiation changes sign every night, so the energy form
-accumulates |Rn| and additionally applies an absolute floor.
+directly, and the same series is both the budget's source and its
+denominator. Net radiation changes sign every night, so the two cannot be
+the same series: the budget needs the signed radiation and the denominator
+its absolute value. That is why an energy budget is not a denominator of
+this criterion but a criterion of its own, `energy_closure`, which also
+applies the absolute floor the night needs and does not difference the
+water stores this one does. This module once offered `sum_abs_rn`, which
+put |Rn| into the budget itself, so a budget that closed exactly on every
+step failed by twice the night-time radiation. It is refused by name.
 """
 
 from __future__ import annotations
@@ -19,16 +26,114 @@ from __future__ import annotations
 import numpy as np
 
 from hydroturing.criteria.base import (
-    FAIL, PASS, CriterionResult, criterion, make_window, reported_states, segments, storage_at,
+    FAIL, PASS, CriterionResult, Window, criterion, make_window, refuse_non_finite,
+    reported_states, segments, storage_at,
 )
 from hydroturing.protocol import RunResult
-from hydroturing.spec import ProbeSpec
+from hydroturing.spec import UNITS, ProbeSpec
 
 DENOMINATORS = {
-    "sum_pr": ("pr", False),
-    "sum_abs_rn": ("rn", True),
-    "sum_inflow": ("q_in", False),
+    "sum_pr": "pr",
+    "sum_inflow": "q_in",
 }
+
+# Water-budget terms the contract states as a discharge rather than a depth
+# rate: the prescribed inflow `q_in` and the routed outflow `dis`, both m3/s.
+# Read from the lexicon, so a discharge it gains later is converted too.
+DISCHARGES = frozenset(name for name, units in UNITS.items() if units == "m3 s-1")
+
+
+def denominator_column(
+    denom_key: str, criterion_name: str, allowed: tuple[str, ...] | None = None
+) -> str:
+    """The forcing column a water-budget denominator accumulates.
+
+    Each one is non-negative, so the series is both the budget's source and
+    its denominator. `sum_abs_rn` is refused by name rather than as unknown,
+    so an author following an older copy of the docs is told where to go.
+    `allowed` narrows the choice for a criterion that cannot use them all, so
+    the list an unknown key is answered with names only what it accepts.
+    """
+    if denom_key == "sum_abs_rn":
+        raise ValueError(
+            f"{criterion_name} has no 'sum_abs_rn' denominator: net radiation "
+            "changes sign, so its absolute value cannot be the budget's source. "
+            "Score an energy budget with energy_closure, which keeps the signed "
+            "radiation in the residual and divides by accumulated |rn|"
+        )
+    accepted = DENOMINATORS if allowed is None else {
+        key: DENOMINATORS[key] for key in allowed
+    }
+    if denom_key not in accepted:
+        raise ValueError(
+            f"unknown denominator '{denom_key}' for {criterion_name}; "
+            f"expected one of {sorted(accepted)}"
+        )
+    return accepted[denom_key]
+
+
+def catchment_area_km2(run: RunResult, needed_by: str) -> float:
+    """The static area a discharge is spread over, refused unless positive."""
+    message = f"{needed_by} needs positive static 'area_km2'"
+    try:
+        area_km2 = float(run.case.static["area_km2"])
+    except (KeyError, TypeError, ValueError):
+        raise ValueError(message) from None
+    if not np.isfinite(area_km2) or area_km2 <= 0:
+        raise ValueError(message)
+    return area_km2
+
+
+def term_depth(
+    run: RunResult, w: Window, var: str, series, needed_by: str
+) -> np.ndarray:
+    """Per-row depth (mm) one water-budget term moves over the catchment.
+
+    Water fluxes are rates in mm/day, so a row moves the rate times the step.
+    A discharge, the prescribed inflow q_in or the routed outflow dis, is a
+    volume rate in m3/s, while the budget's other terms and its storages are
+    catchment-equivalent depths, so it is spread over the catchment's area
+    first:
+
+      m3/s * 86400 s/day * dt_days / (area_km2 * 1e6 m2) * 1000 mm/m
+      = Q * 86.4 * dt_days / area_km2.
+
+    Every water budget takes its terms from here, on both sides, so no two
+    criteria can score the same budget in different units, and a routing model
+    that reports its outflow only as dis is held to the budget one reporting
+    mrro is. `needed_by` names the criterion and the term's role in the error
+    a missing area raises.
+    """
+    if var not in DISCHARGES:
+        return w.volume(series)
+    area_km2 = catchment_area_km2(run, needed_by)
+    return np.asarray(series, dtype=float) * 86.4 * w.dt_days / area_km2
+
+
+def driving_depth(
+    run: RunResult, w: Window, denom_key: str, forcing_var: str, criterion_name: str
+) -> np.ndarray:
+    """Per-row depth (mm) the denominator's forcing column delivers.
+
+    The driver is taken from the forcing, never from what the model echoed
+    back, and converted as every other budget term is. A missing or infinite
+    value in it is malformed forcing, not something the model did, so it is
+    refused before anything is scored. Left in, it decides the verdict either
+    way: a NaN compares false against every limit, so in an out-of-range
+    stretch it reads as a pass, and in the reference stretch it zeroes the
+    reference error and tightens the degradation limit until an honest model
+    fails.
+    """
+    role = f"{criterion_name} denominator '{denom_key}'"
+    depth = term_depth(run, w, forcing_var, w.forcing[forcing_var], role)
+    bad = ~np.isfinite(depth)
+    if bad.any():
+        first = w.forcing["time"].iloc[int(np.flatnonzero(bad)[0])]
+        raise ValueError(
+            f"{role} has {int(bad.sum())} non-finite '{forcing_var}' value(s) in "
+            f"the scored window, the first on {first}; the forcing is malformed"
+        )
+    return depth
 
 
 @criterion("closure")
@@ -37,9 +142,7 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     threshold = float(params.get("threshold", 0.05))
     floor = params.get("floor")
     denom_key = params.get("denominator", "sum_pr")
-    if denom_key not in DENOMINATORS:
-        raise ValueError(f"unknown denominator '{denom_key}'")
-    forcing_var, take_abs = DENOMINATORS[denom_key]
+    forcing_var = denominator_column(denom_key, "closure")
 
     # A periodic probe may ask for closure on each selected evaluation cycle.
     # The phase window supplies the state immediately before that cycle, so
@@ -51,36 +154,9 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
             f"'{forcing_var}', which this probe's generator does not produce"
         )
 
-    # The driver is taken from the forcing, never from what the model echoed
-    # back. A model that quietly rescales its input is caught separately by
+    # A model that quietly rescales its input is caught separately by
     # forcing_fidelity, not by silently changing the denominator here.
-    if denom_key == "sum_inflow":
-        # q_in is a volumetric river inflow (m3/s), while water-budget sinks
-        # and storages are catchment-equivalent depths (mm). Convert each row
-        # before forming the closure identity:
-        #
-        #   m3/s * 86400 s/day * dt_days / (area_km2 * 1e6 m2) * 1000 mm/m
-        #   = q_in * 86.4 * dt_days / area_km2.
-        try:
-            area_km2 = float(run.case.static["area_km2"])
-        except (KeyError, TypeError, ValueError):
-            raise ValueError(
-                "closure denominator 'sum_inflow' needs positive static 'area_km2'"
-            ) from None
-        if not np.isfinite(area_km2) or area_km2 <= 0:
-            raise ValueError(
-                "closure denominator 'sum_inflow' needs positive static 'area_km2'"
-            )
-        drive = (
-            np.asarray(w.forcing[forcing_var], dtype=float)
-            * 86.4
-            * w.dt_days
-            / area_km2
-        )
-    else:
-        drive = w.volume(w.forcing[forcing_var])
-    if take_abs:
-        drive = np.abs(drive)
+    drive = driving_depth(run, w, denom_key, forcing_var, "closure")
 
     sinks = params.get("sinks", ["evspsbl", "mrro"])
     optional_sinks = set(params.get("optional_sinks", []))
@@ -90,7 +166,7 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
             if var in optional_sinks:
                 continue
             raise ValueError(f"closure needs '{var}' in the model result")
-        outflow += w.volume(w.table[var])
+        outflow += term_depth(run, w, var, w.table[var], f"closure sink '{var}'")
 
     # A model with an explicit exchange with the outside, a regional
     # groundwater term, an inter-basin transfer, may declare it as `gwex`
@@ -101,7 +177,7 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     declared = np.zeros(len(w.table))
     for var in sources:
         if var in w.table.columns:
-            declared += w.volume(w.table[var])
+            declared += term_depth(run, w, var, w.table[var], f"closure source '{var}'")
     drive = drive + declared
 
     states = params.get("states")
@@ -109,6 +185,12 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
         states = reported_states(w, probe)
     else:
         states = tuple(states)
+
+    # The verdict needs a store only where a budget opens and closes, but the step
+    # residuals and the exact-closure flag below read every row of it.
+    refused = refuse_non_finite("closure", w, (*sinks, *sources, *states), initial=states)
+    if refused:
+        return refused
 
     storage = w.storage(states)
     storage_change = float(storage[-1]) - w.storage_initial(states)
@@ -153,8 +235,7 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     ok = relative <= threshold
     if floor is not None and not ok:
         # The absolute floor rescues a case where the denominator is small but
-        # the residual is physically negligible, which is the nighttime
-        # problem in the energy budget.
+        # the residual is physically negligible.
         mean_abs = float(np.abs(step_residual).mean())
         if mean_abs <= float(floor):
             ok = True
@@ -196,6 +277,11 @@ def forcing_fidelity(run: RunResult, probe: ProbeSpec, params: dict) -> Criterio
     rtol = float(params.get("rtol", 1e-6))
     variables = params.get("variables", ["pr"])
     w = make_window(run, probe)
+    refused = refuse_non_finite(
+        "forcing_fidelity", w, [v for v in variables if v in w.forcing.columns]
+    )
+    if refused:
+        return refused
 
     worst_var, worst = None, 0.0
     for var in variables:

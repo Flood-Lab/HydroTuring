@@ -37,6 +37,8 @@ Paths inside `request.json` are relative to the request file's directory.
 /io/input/forcing.csv     read-only: columns time, pr, tas, pet (mm/day, degC, mm/day),
                           plus any probe-declared forcing. Routing probes may prescribe
                           q_in (m3/s, positive into the routing control volume);
+                          a branching-network probe may prescribe q_in_A and
+                          q_in_B (m3/s into headwater reaches A and B);
                           a human-withdrawal probe may add abstr (mm/day, net);
                           a head-driven exchange probe may add gwh (m);
                           a groundwater-exchange probe supplies gw_recharge (mm/day)
@@ -138,6 +140,12 @@ model with no groundwater-exchange term does not report the components, and
 a missing output is checked before an unconsumed input, so it is
 `N/A (INCOMPLETE)` on such a probe rather than scored.
 
+A case may explicitly prescribe `aquifer_well_mixed: 1` in static
+inputs to request a single spatially uniform confined aquifer control volume.
+An adapter that declares this static input must actually honor the geometry;
+an internally distributed head field does not obey the same single-reservoir
+transient ODE. If the field is absent, legacy geometry is unchanged.
+
 ## The evaluation window
 
 A submitted model is not run over the full generated record. The harness
@@ -173,8 +181,12 @@ timestep: PT1D             # or a list: [PT1H, PT1M]
 
 A resolution probe serves the same weather at several steps and runs every
 model at its own step and at the next finer one, whatever the manifest
-lists. It then measures how far the integrated runoff moved, in percent of
-the rain. A model whose arithmetic assumes its native step moves a lot.
+lists. The weather is one daily record held flat over the finer rows, so
+every step carries the same rain at the same intensity. It then measures
+how far the integrated runoff moved, in percent of the rain. A model whose
+arithmetic assumes its native step moves a lot. One whose runoff depends on
+intensity, such as infiltration excess, does not, because the intensity
+did not change.
 
 **Put learned parameters in the units of the step.** A model whose network
 writes physical parameters (a recession coefficient per day, a percolation
@@ -248,6 +260,8 @@ model also adds its native names to the file's `crosswalk`.
 | --- | --- | --- |
 | `pr` | precipitation, echoed back from the forcing | mm/day |
 | `q_in` | prescribed river/upstream inflow supplied to a routing control volume; positive into the reach. It is an input forcing, not an output flux, and a model opts in through `needs_forcing` or `uses_forcing` | m3/s |
+| `q_in_A` | prescribed headwater inflow into reach A; an input forcing | m3/s |
+| `q_in_B` | prescribed headwater inflow into reach B; an input forcing | m3/s |
 | `evspsbl` | evapotranspiration | mm/day |
 | `mrro` | total runoff | mm/day |
 | `dis` | river discharge | m3/s |
@@ -340,8 +354,9 @@ HBV 2.0's regional groundwater term.
 
 ## Emit only what the model actually produces
 
-Do not invent values to fill columns. A model that genuinely produces only
-discharge should declare exactly that:
+Do not invent values to fill columns, and do not leave gaps in them: a blank or
+an infinity in a column you report fails the probes that read it. A model that
+genuinely produces only discharge should declare exactly that:
 
 ```yaml
 emits:
@@ -507,7 +522,10 @@ For a merged probe:
    the pillar's width. The badge count is generated and needs nothing. The
    two charts, the probes by law and each model's passes by law, read a JSON
    block that `python3 scripts/site_standings.py` rewrites from
-   `models/result.csv`; run it after archiving the rows in step 5.
+   `models/result.csv`; run it after archiving the rows in step 5. The same
+   run redraws the README's copies of both charts and of the flowchart, the
+   light and dark SVG files under `res/`, so commit those with the site;
+   `--check` fails when either is behind.
 5. `models/result.csv`: one row per evaluated model on the new probe, written
    by `ht run --model <name> --probe <id> --gate-seeds --csv models/result.csv`
    rather than by hand. A probe that cannot be put to the model is archived

@@ -1,0 +1,23 @@
+name: reference_clamped_roughness
+version: "1.0.0"
+description: >
+  Negative control for momentum/gravity-friction-invariance. Uses exact
+  rectangular Manning normal depth, but clips manning_n to [0.025, 0.045], the
+  range sampled by momentum/uniform-flow-friction-consistency, as a learned
+  rating does when it saturates outside its training range. It passes the
+  single-run friction probe on every seed and fails this paired probe on the
+  compensated arm on every seed.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: [stage]
+needs_forcing: [pr, tas, pet]
+needs_static: [area_km2, width_m, cross_section_shape, bed_elevation_m, slope, manning_n]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

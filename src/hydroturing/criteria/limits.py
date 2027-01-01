@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import (
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite,
+)
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -57,6 +59,11 @@ def runoff_bounds(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
             raise ValueError(f"runoff_bounds needs '{col}' in the forcing")
     if "mrro" not in w.table.columns:
         raise ValueError("runoff_bounds needs 'mrro' in the model result")
+    stored = _capacity(run, keys)
+    unbounded = ("snw", "gw", "channel")
+    refused = refuse_non_finite("runoff_bounds", w, ["mrro", "gwex"], initial=unbounded)
+    if refused:
+        return refused
 
     rain = float(w.volume(w.forcing["pr"]).sum())
     demand = float(w.volume(w.forcing["pet"]).sum())
@@ -65,8 +72,7 @@ def runoff_bounds(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionRe
     # admits to; both bounds move with it, so a declared source is judged as
     # a source and a hidden one as runoff from nowhere.
     declared = float(w.volume(w.table["gwex"]).sum()) if "gwex" in w.table.columns else 0.0
-    stored = _capacity(run, keys)
-    for var in ("snw", "gw", "channel"):
+    for var in unbounded:
         # The window's columns, not state0: a model with none of these stores
         # needs no prior state, so a zero-spinup case is still bounded.
         if var in w.table.columns:
@@ -135,13 +141,16 @@ def demand_consistency(run: RunResult, probe: ProbeSpec, params: dict) -> Criter
             raise ValueError(f"demand_consistency needs '{col}' in the model result")
     if "pet" not in w.forcing.columns:
         raise ValueError("demand_consistency needs 'pet' in the forcing")
-
-    et = w.volume(w.table["evspsbl"])
     pet = w.volume(w.forcing["pet"])
-    soil = w.table["mrso"].to_numpy(dtype=float)
     demand_on = pet > 1e-9
     if demand_on.sum() < 10:
         raise ValueError("demand_consistency needs steps with positive potential evaporation")
+    refused = refuse_non_finite("demand_consistency", w, ["evspsbl", "mrso"])
+    if refused:
+        return refused
+
+    et = w.volume(w.table["evspsbl"])
+    soil = w.table["mrso"].to_numpy(dtype=float)
     hi, lo = np.quantile(soil[demand_on], [wet_q, dry_q])
     wet = (soil >= hi) & demand_on
     dry = (soil <= lo) & demand_on
@@ -239,6 +248,9 @@ def routing_conservation(run: RunResult, probe: ProbeSpec, params: dict) -> Crit
     for col in ("mrro", "channel"):
         if col not in w.table.columns:
             raise ValueError(f"routing_conservation needs '{col}' in the model result")
+    refused = refuse_non_finite("routing_conservation", w, ["mrro", "channel"])
+    if refused:
+        return refused
     channel = w.table["channel"].to_numpy(dtype=float)
     runoff = w.table["mrro"].to_numpy(dtype=float)
     n_back = max(1, int(round(lookback / w.dt_days)))

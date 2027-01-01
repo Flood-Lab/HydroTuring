@@ -128,8 +128,10 @@ Every one is binary.
 | `invariance` | a transform the physics ignores changes nothing | paired runs |
 | `datum_flux_invariance` | a common vertical datum shift leaves groundwater exchange unchanged, with a nonzero activity guard | paired runs |
 | `aquifer_recharge_ordering` | added direct aquifer recharge cannot lower storage or reverse incremental exchange, and is conserved cumulatively | paired runs |
+| `aquifer_equilibrium_bounds` | source-free confined storage stays between the neutral control and the excursion prescribed by river head and storativity; checks both head directions and every interval | paired runs |
 | `resolution_invariance` | integrated volumes agree between the same weather at two steps | paired runs at different steps |
 | `response_sign` | perturb one driver both ways, hold the rest: each response must point the way physics says, by a real share of the change in demand | paired runs |
+| `rain_timing_response` | the same rain moved from the season of high demand into the season of low demand must run off more, by a real share of the rain, and evaporation must not rise | paired runs |
 | `causality` | nothing may change before an added storm, and runoff must answer it after | paired runs |
 | `dry_down` | without rain, runoff and storages only fall, and no more drains than was held | one run, rainless record |
 | `steady_state` | under constant weather everything settles, runoff stays below the rain, and the budget balances | one run, constant record |
@@ -138,7 +140,10 @@ Every one is binary.
 | `response_nonnegativity` | after an added storm the perturbed runoff is never below the control's, on any step | paired runs |
 | `antecedent_monotonicity` | the same storm after more rain runs off more, and no more than the extra rain | paired runs |
 | `phase_invariance` | the same water as rain instead of snow leaves the integrated volumes within a share of the rain | paired runs |
+| `cooling_response` | along a ladder of colder winters over the same precipitation, the coldest rung moves the runoff centre of timing, averaged over the water years, at least 3 days later with at least 5% less winter runoff, and a reported snowpack neither shrinks nor melts out earlier at any rung; N/A for a model that declares no snow store and reports none | paired runs, a ladder |
+| `frozen_pulse` | precipitation added in hard frost leaves the runoff unmoved until the frost spell ends and reaches it by the end of the record, while the same water in mild air reaches it over the same days; all three as shares of the added depth, from runoff alone; N/A for a model that declares no snow store, reports no snow and answers the water in the frost about as it does in mild air | paired runs, cold and mild |
 | `demand_consistency` | evaporation reaches demand when the model's own soil is wettest, never exceeds it, and falls when driest | one run |
+| `energy_closure` | net radiation is accounted for by the heat fluxes leaving the surface: the cumulative residual of signed `rn` against the `sinks` stays within `threshold` of accumulated `abs(rn)`, or the mean step residual within the absolute `floor` | one run |
 | `energy_closure_by_phase` | the mean absolute surface-energy residual in each contiguous day or night stays within the larger of the relative radiation tolerance and the absolute flux floor | one run, contiguous day/night blocks |
 | `radiative_identity` | upward longwave equals what the reported surface temperature emits plus the reflected downward longwave, at every step, within the larger of a relative tolerance and an absolute floor; emissivity comes from `static.json` | one run, instantaneous values |
 | `soil_heat_storage` | interval boundary heat input agrees with fixed-layer temperature change and prescribed heat capacity | one run, separate heating/recovery phases |
@@ -146,10 +151,21 @@ Every one is binary.
 | `routing_conservation` | the channel store is non-negative and never exceeds `max_lag_days` of the largest recent runoff, plus `min_allowance_mm` | one run |
 | `lag_time_bounds` | rainfall-to-runoff peak lag lies inside a broad duration-corrected Snyder envelope derived from public catchment geometry | paired runs, a geometry ladder |
 | `scaling_monotonicity` | peak lag does not materially reverse and grows by a resolvable amount across catchment scales | paired runs, a geometry ladder |
+| `interception_response` | a declared static capacity change must not raise runoff or lower evaporation, the paired budget must account for the difference, and the evaporation response must exist; the residual allowance scales with the water moved | paired runs, two capacity variants |
+| `evaporative_demand_response` | higher potential evaporation must not lower evaporation or raise runoff, the paired budget must account for the difference, and the net catchment response (after subtracting extra imported `gwex`) must exist; only `pet` may differ between the paired forcings | paired forcing runs, low and high pet |
+| `soil_capacity_response` | a declared root-zone `soil_capacity_mm` increase may not raise cumulative runoff or lower cumulative evaporation, must reduce cumulative runoff by `runoff_floor`, must raise cumulative and rainless-drydown evaporation (net of any additional positive `gwex` import) by `response_floor` and `dry_evap_floor`, must enter drydowns with `onset_storage_floor` additional `mrso` and draw down `dry_storage_floor` of `mrso` across them, and must close both whole-record and per-drydown paired budgets across all reported stores | paired runs, two capacity variants |
 | `rating_monotonic` | stage does not fall against its running maximum as the abscissa rises: equal-count bin medians are taken over the abscissa and the summed running-maximum deficit is compared with an explicit `tolerance` when one is given, and otherwise with 8% of the rating's span. The share is that large because a stage read off a store is hysteretic by construction, and its binned rating dips below its own running maximum by a visible fraction of the span for that reason alone | one run |
 | `rating_loop` | where the gauge loops against the reach's store, the loop must be small enough to be noise or run the right way: at the same storage the rising limb sits lower than the falling one. A single-valued rating, or a loop below `min_loop_m` with an inconsistent sign across bins, is read as "no loop" and passes | one run |
 | `uniform_flow_friction` | on each labelled low, medium and high steady plateau, the reported discharge and stage must make Manning friction slope agree with the declared bed slope for the explicit rectangular section; CV and first-to-last-quarter trend gates reject blocks that have not converged | one run, three labelled plateaus |
+| `gravity_friction_invariance` | across three steady-flow variants (`base`, `compensated` with `4 S_0, 2 n_0`, and `steep` with `4 S_0, n_0`), steady discharge stays invariant, compensated depth matches base depth within 5%, and steep depth drops by the exact rectangular Manning ratio within 5% | paired runs, three reach variants × three labelled plateaus |
 | `wave_celerity_bounds` | paired short/long reaches estimate transient celerity from response-centroid delay; celerity must be downstream, within the declared relative allowance of rectangular Manning dQ/dA, and increase by more than the configured state-separation margin from low to medium to high flow | paired runs, three hydraulic states × two reach lengths |
+| `pulse_volume` | the outlet settles on the prescribed base flow before the pulse, and the pulse volume, measured from that settled outflow, leaves the reach within a relative tolerance | one run; the probe sets `all_variants` |
+| `slope_roughness_ordering` | the centroid travel time of a pulse falls on a steeper bed and rises on a rougher one; a travel time at or below `min_travel_time_hours` fails | paired runs, three reach geometries |
+| `slope_roughness_scaling` | the two travel-time ratios match the ratios of the rectangular Manning dQ/dA within a relative tolerance; the reach length cancels | paired runs, three reach geometries |
+| `flood_volume` | the outlet settles on the prescribed base flow before the flood, and the flood volume, measured from that settled outflow, leaves the reach within a relative tolerance | one run; the probe sets `all_variants` |
+| `flood_peak_growth` | the outlet peak exceeds the inlet peak by no more than a share of the prescribed flood amplitude | paired runs, each of two reach lengths |
+| `flood_dip` | the outflow falls below the prescribed base flow by no more than a share of the flood amplitude | paired runs, each of two reach lengths |
+| `flood_peak_length_order` | the longer reach's peak exceeds the shorter one's by no more than a share of the flood amplitude | paired runs, two reach lengths |
 | `froude_subcritical` | the share of scored steps on which the reach went supercritical (`Fr > 1 + tolerance`) stays within `max_exceed_fraction`, with `Fr = abs(Q) / (w * d**1.5 * sqrt(g))` read from the model's own stage and discharge and the case's declared width, the depth being `stage - bed_elevation_m`; a step is excused only when no flow column the model reports shows water moving, so a zero written into `dis` while `mrro` still carries the water is scored on `mrro`, and a shallow depth is scored at the one-centimetre floor rather than skipped and a depth above `max_depth_m` is refused rather than scored; a model reporting a depth where the contract asks for a level is N/A (INCOMPATIBLE) rather than failed, a non-finite reading is failed rather than dropped out of the mask, and below `min_scored_fraction` steps carrying flow the case is degenerate and the criterion refuses to score | one run |
 
 `stage` is an elevation on a case-declared fixed datum. A criterion that forms
@@ -158,27 +174,68 @@ water depth, or any ratio or power of the level, must include
 helper; it may not infer a datum. A criterion that uses only differences of
 stage does not need the bed elevation because a fixed datum cancels.
 
+A criterion answers for every result column it reads. The reader refuses a
+blank only in the columns the probe requires, not in a declared `gwex` or a
+store the model reports besides, and it leaves an infinity in `result.csv` to
+the criteria. A NaN compares false against every limit, so one bad value would
+switch the check off and read as a pass. Hand every column the criterion reads
+to `refuse_non_finite` in `criteria/base.py` before the first comparison, with
+the stores whose value at the end of the spinup is read as `initial`. A column
+the model does not report is skipped. Leave out a column the criterion does not
+use on this record, as `non_degenerate` does with `gwex` when no rain falls: a
+gap there must not fail a model that could have omitted the column.
+
 Picking a denominator for `closure` and `regime_transfer`:
 
 | Denominator | Use for | Floor |
 | --- | --- | --- |
 | `sum_pr` | water budgets | not needed, precipitation is non-negative |
-| `sum_abs_rn` | energy budgets | required, net radiation crosses zero nightly |
 | `sum_inflow` | routing | not needed |
+
+Both are non-negative, so the same series is the budget's source and its
+denominator. An energy budget is not a denominator of `closure`: net
+radiation changes sign every night, so the budget needs the signed `rn`
+while the denominator needs its absolute value. Score it with
+`energy_closure`, which divides by accumulated `abs(rn)`, carries the absolute
+floor the night needs, and does not difference the water stores. An older
+`sum_abs_rn` denominator put `abs(rn)` into the budget itself, failing a budget
+that closed exactly on every step by twice the night-time radiation; both
+criteria now refuse it by name.
 
 `sum_inflow` reads the public forcing column `q_in`: prescribed river inflow
 in m3/s, positive into the routing control volume. Before comparing it with
-the suite's mm/day water fluxes and mm storages, `closure` converts each row
-to catchment-equivalent depth using `area_km2`; a probe using this denominator
-therefore also needs that static area. The probe must list `q_in` under
+the suite's mm/day water fluxes and mm storages, both criteria convert each
+row to catchment-equivalent depth using `area_km2`, through one shared
+conversion, as `q_in * 86.4 * dt_days / area_km2`; a probe using this
+denominator therefore also needs that static area, and either criterion
+refuses the case when it is missing or not positive. Read as raw m3/s, 1 m3/s
+through 100 km2 balanced by 0.864 mm/day of outflow would show a 13.6 %
+residual. The probe must list `q_in` under
 `requires.forcing`, and an eligible model must actually consume it through
-`needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`.
+`needs_forcing` or `uses_forcing`; see the /io contract in `AGENTS.md`. A
+missing or infinite `q_in` in the scored window is malformed forcing, and both
+criteria refuse the case rather than score it.
+
+The same conversion applies to the other side of the budget. A routing model
+such as mizuRoute or RVIC reports its routed outflow only as `dis`, in m3/s,
+so a probe scoring it lists `sinks: [dis]`, and every water budget spreads a
+`dis` term over `area_km2` exactly as it spreads `q_in`. That holds for the
+sinks of `closure` and `regime_transfer` and for the terms of
+`counterfactual_response` and `human_abstraction`, whatever the denominator,
+and each refuses a `dis` term when the area is missing or not positive. Left
+in raw m3/s, a reach passing on all of its inflow would show a 15.7 %
+residual, and one losing 10 % of it would pass at 4.2 %.
 
 ### Labelled stretches
 
 `regime_transfer` scores parts of one record separately and compares them,
 which is how a failure confined to a rare stretch is kept from being diluted
 by an ordinary one. The generator marks each step with a `_regime` column.
+Like `closure`, it counts a declared exchange with the outside (`gwex` unless
+`sources` names others) as a source in each stretch's budget and leaves it out
+of the denominator. A model may leave an optional term out, but one it reports
+with a missing or infinite value fails the criterion, which names the column.
+That covers the scored window and, for a store, the state carried into it.
 
 Any column whose name begins with `_` is an annotation: the criteria see it and
 the harness strips it before staging, so the model never receives it. That is
@@ -298,8 +355,13 @@ coarser one) and at the next finer variant; the finest pairs with the next
 coarser. The variant at the model's step is the control for single-run
 criteria. Without it, every variant runs, control first.
 
-Aggregate, do not redraw: a coarse variant must carry exactly the water of
-the fine one, and `resolution_invariance` refuses a pair that does not. The
+Hold flat, do not redraw: a coarse variant must carry exactly the water of
+the fine one, and `resolution_invariance` refuses a pair that does not. Serve
+the fine variants as the coarse rows held flat rather than the coarse ones
+as the fine rows averaged. Averaging lowers the intensity, and a model whose
+runoff depends on intensity, infiltration excess above all, then legitimately
+partitions the same water differently at each step; holding the rows flat
+keeps the intensity, so only the step can move the volumes. The
 manifest's list of steps is not a gate on such a probe. How the model copes
 with the other step is what the probe measures, and it reports the answer
 as a share of the precipitation. See `probes/mass/resolution-invariance`.
@@ -402,11 +464,16 @@ The reference models available today:
 | `reference_overshooting` | a derivative term sharpens its hydrograph | `response_nonnegativity` |
 | `reference_sublimating` | loses 40% of every snowfall unreported | `phase_invariance` |
 | `reference_thirsty` | evaporates a fixed share of its soil store whatever the demand | `demand_consistency` |
+| `reference_annual_budyko` | partitions rain by Fu's curve on trailing annual totals of rain and demand; sees no timing | `rain_timing_response` |
 | `reference_stuck_router` | a routing kernel summing to 0.9 | `routing_conservation` |
 | `reference_driven_exchange` | a head-driven boundary exchange against a constant catchment head; must pass `mass/exchange-response` | nothing, it must pass |
 | `reference_evolving_exchange` | the same boundary against a catchment head that moves, five-day time constant; must pass | nothing, it must pass |
 | `reference_recharge_exchange` | the evolving boundary on a losing catchment that drains half its runoff through it, storativity 1 mm/m; must pass | nothing, it must pass |
 | `reference_recharge_order_exact` | the exact daily solution of one aquifer cell draining to a river; must pass `mass/aquifer-recharge-ordering` | nothing, it must pass |
+| `reference_confined_aquifer` | exact interval solution of a source-free confined aquifer connected to a prescribed-stage river | nothing, it must pass |
+| `reference_confined_aquifer_implicit` | backward-Euler solution with an independently computed interval river flux | nothing, it must pass |
+| `reference_amplified_river_head` | multiplies the prescribed river-head change by 1.4; its own water budget still closes | `aquifer_equilibrium_bounds` only on its probe |
+| `reference_inflated_aquifer_storage` | multiplies confined storativity by 1.4; its own water budget still closes | `aquifer_equilibrium_bounds` only on its probe |
 | `reference_recharge_blind` | ignores `gw_recharge`, so its own budget no longer closes | `aquifer_recharge_ordering` |
 | `reference_recharge_overshoot` | sends 120% of a recharge day to the river, so its storage falls below the control's | `aquifer_recharge_ordering` |
 | `reference_noise_sink` | declares the prescribed head and never reads it; its exchange is the day's accounting error | `exchange_response` |
@@ -420,11 +487,24 @@ The reference models available today:
 | `reference_rating_drift` | derives its stage from a slowly decaying running maximum of discharge (`peak = max(q, 0.997 * peak)` per day), so the gauge ratchets up with each flood far faster than it relaxes | `rating_monotonic` |
 | `reference_rating_inverted` | reads the loop backwards, high while the flood is arriving and low once it is leaving | `rating_loop` |
 | `reference_flat_stage` | reports a constant stage, so there is no rating and no loop | `non_degenerate` |
-| `reference_uniform_flow` | computes exact rectangular Manning normal depth from the declared geometry | must pass `momentum/uniform-flow-friction-consistency` |
-| `reference_saint_venant` | advances the one-dimensional continuity and momentum equations from a non-equilibrium state with finite-volume fluxes and Manning friction; its sub-daily path propagates transients continuously and contains no normal-depth lookup | must pass `momentum/uniform-flow-friction-consistency` and `momentum/wave-celerity-bounds` |
-| `reference_fixed_celerity` | delays the prescribed discharge at a fixed 1 m/s for every hydraulic state | `wave_celerity_bounds` |
+| `reference_uniform_flow` | computes exact rectangular Manning normal depth from the declared geometry | must pass `momentum/uniform-flow-friction-consistency` and `momentum/gravity-friction-invariance` |
+| `reference_saint_venant` | advances the one-dimensional continuity and momentum equations from a non-equilibrium state with finite-volume fluxes and Manning friction; its sub-daily path propagates transients continuously and contains no normal-depth lookup | must pass `momentum/uniform-flow-friction-consistency`, `momentum/gravity-friction-invariance`, `momentum/wave-celerity-bounds`, `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation` |
+| `reference_fixed_celerity` | delays the prescribed discharge at a fixed 1 m/s for every hydraulic state | `wave_celerity_bounds`, `slope_roughness_ordering` |
+| `reference_inverted_friction` | uses the exact Manning celerity with roughness inverted, so a rougher bed speeds the pulse up | `slope_roughness_ordering` |
+| `reference_fixed_depth_celerity` | moves a pulse at a speed of `S^(1/2) / n`, as if the depth never adjusted: right directions, wrong sizes | `slope_roughness_scaling` only |
+| `reference_clamped_geometry` | uses the exact Manning celerity but clips slope and roughness to a training range | `slope_roughness_scaling` |
+| `reference_pulse_leak` | moves the pulse at the right speed and delivers 90% of it | `pulse_volume` only |
+| `reference_single_step_muskingum` | Muskingum-Cunge with the whole reach as one step, so the outflow falls as the flood arrives; volume is conserved | `flood_dip` only |
+| `reference_sharpening_router` | a kinematic wave plus two hours of its own time derivative, so the outlet peak exceeds the inlet peak | `flood_peak_growth` |
+| `reference_inverse_attenuation` | a linear store that drains faster the longer the reach is, so the longer reach has the higher peak | `flood_peak_length_order` only |
+| `reference_frozen_router` | returns the base flow whatever enters the reach | `flood_volume` only |
 | `reference_wrong_roughness` | computes its stage with Manning roughness 3% above the declared value, giving a 5.74% near-boundary friction residual | `uniform_flow_friction` |
 | `reference_wrong_slope` | computes its stage with bed slope 6% above the declared value, giving a 6% near-boundary friction residual | `uniform_flow_friction` |
+| `reference_slope_blind` | consumes `manning_n` accurately but hard-codes bed slope `0.0004` | `gravity_friction_invariance` |
+| `reference_linear_slope` | consumes `manning_n` accurately but scales conveyance linearly with `slope` instead of `sqrt(slope)` | `gravity_friction_invariance` |
+| `reference_fixed_geometry` | hard-codes both `slope = 0.0004` and `manning_n = 0.035` | `gravity_friction_invariance` |
+| `reference_roughness_blind` | consumes `slope` accurately but hard-codes `manning_n = 0.035` | `gravity_friction_invariance` |
+| `reference_clamped_roughness` | uses exact rectangular Manning normal depth but clips `manning_n` to `0.025–0.045`, passing `momentum/uniform-flow-friction-consistency` on every seed | `gravity_friction_invariance` |
 | `reference_shallow_rating` | draws its gauge for a section five times the declared width: the right depth for a different channel, with its water conserved exactly and its rating still single-valued and monotone | `froude_subcritical`, and `uniform_flow_friction` at steady flow |
 | `reference_coupled` | the bucket with snow sublimation and a surface energy budget; every kilogram converted at the latent heat of the phase it actually underwent | nothing, it must pass the energy probes |
 | `reference_soil_heat` | a synthetic fixed-layer fixture with conductive boundary fluxes and temperature integrated consistently | nothing, it must pass `soil_heat_storage` |
@@ -443,6 +523,8 @@ The reference models available today:
 | `reference_air_emitter` | reports the skin's temperature but emits at the air's, reflected sky unchanged | `radiative_identity` |
 | `reference_no_reflection` | reports emission alone as the total upward longwave, the reflected sky left out | `radiative_identity` |
 | `reference_snow_bypass` | sends part of snowfall directly to soil around the snowpack while preserving catchment mass | `closure` |
+| `reference_cold_leak` | the bucket with a tenth of every fall in the river the same day, snow included; reports runoff alone | `frozen_pulse` |
+| `reference_calendar_melt` | the bucket with a snowpack that stores and melts by the date and never reads the air; reports runoff alone | `frozen_pulse` |
 | `reference_snowless` | stores no snow and passes precipitation directly through the snow module | `snowpack_response` |
 
 The three soil-heat references require incoming `rsds` and `rlds`, `tas`,
