@@ -149,6 +149,22 @@ def test_dry_down_shows_a_declared_exchange_without_scoring_it():
     assert "net gwex +365.0 mm" in shown.message
 
 
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf, "*****"])
+def test_dry_down_leaves_out_an_exchange_it_cannot_sum(value):
+    """The column is only shown, so one bad value in it must not fail the probe.
+    Text counts too: the reader turns only the required columns into numbers."""
+    probe = registry.find_probe("mass/dry-down")
+    run = _runs(probe, "reference_bucket", 3)["_"]
+    params = _params(probe, "dry_down")
+    plain = get("dry_down")(run, probe, params)
+
+    run.table["gwex"] = np.full(len(run.table), 0.5, dtype=object)
+    run.table.loc[730, "gwex"] = value
+    bad = get("dry_down")(run, probe, params)
+    assert (bad.status, bad.value, bad.message) == (plain.status, plain.value, plain.message)
+    assert bad.diagnostics["gwex_total_mm"] is None
+
+
 @pytest.mark.parametrize("name, start, passes", [("mrro", 56, True), ("mrro", 63, False), ("mrso", 14, False)])
 def test_dry_down_judges_runoff_once_the_drainage_has_come_through(name, start, passes):
     """Water in the ground goes on draining for weeks after the rain stops, and

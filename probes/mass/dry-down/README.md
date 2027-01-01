@@ -37,9 +37,10 @@ learned a baseflow floor from its training basins does the same thing more
 quietly.
 
 When a model reports a non-zero `gwex`, the result also shows its net total over the
-dry years next to the runoff. It is not scored. A declared exchange with the outside
-is a source, and it can keep a store up, or raise it, with no rain. MCPModel2 takes in
-601 to 700 mm over the two years and dHBV 2.0 918 to 1,054 mm, and both pass.
+dry years next to the runoff, unless a value is missing or not a finite number. It is
+not scored. A declared exchange with the outside is a source, and it can keep a store
+up, or raise it, with no rain. MCPModel2 takes in 601 to 700 mm over the two years and
+dHBV 2.0 918 to 1,054 mm, and both pass.
 
 Demand is constant because a seasonal one can raise the flow without rain.
 SAC-SMA evaporates water from the channel in proportion to unmet demand, so

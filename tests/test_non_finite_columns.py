@@ -367,13 +367,18 @@ def _reference_runs(probe_id):
 
 
 def _outcome(runs, probe, c):
-    """Everything one criterion makes of the runs, its status first."""
+    """Everything one criterion makes of the runs, its status first. The net
+    exchange of dry_down is left out: it is shown, not scored."""
     control = next(iter(runs))
     try:
         (result,) = evaluate_criteria(runs, replace(probe, criteria=(c,)), control=control)
     except ValueError as exc:  # N/A, or a case the criterion will not score
         return "raises", str(exc)
-    return result.status, repr((result.value, result.message, result.diagnostics))
+    diagnostics, message = dict(result.diagnostics), result.message
+    if c.name == "dry_down":
+        diagnostics.pop("gwex_total_mm", None)
+        message = message.split(" (not scored")[0]
+    return result.status, repr((result.value, message, diagnostics))
 
 
 def _spoil_in(runs, names, column, where, value, add=False):
@@ -395,7 +400,7 @@ def _spoil_in(runs, names, column, where, value, add=False):
 @pytest.mark.parametrize("probe_id, c", _sites())
 def test_a_criterion_never_passes_over_a_value_it_reads(probe_id, c):
     """A column is read when a finite change to its values changes what the
-    criterion says. It must then fail when they are missing instead, which in a
+    criterion scores. It must then fail when they are missing instead, which in a
     column the probe requires means infinite: the reader refuses a blank. An
     error is no better than a pass, because it costs the whole scorecard. And a
     gap in a column nothing is read from costs nothing."""

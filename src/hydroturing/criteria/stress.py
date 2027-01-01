@@ -15,6 +15,7 @@ model that reports runoff alone.
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from hydroturing.criteria.base import (
     FAIL, PASS, CriterionResult, Window, criterion, make_window, refuse_non_finite,
@@ -196,10 +197,13 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
             bound += max(0.0, float(w.state0[var]))
     days = len(runoff) * w.dt_days
     # Shown, not scored: a declared exchange can hold a store up through the
-    # drought, and the runoff total alone does not say so.
+    # drought, and the runoff total alone does not say so. A blank, an infinity
+    # or text in the column costs the model this note and nothing else.
     exchange = None
     if "gwex" in w.table.columns:
-        exchange = float(w.volume(w.table["gwex"].to_numpy(dtype=float)).sum())
+        gwex = pd.to_numeric(w.table["gwex"], errors="coerce").to_numpy(dtype=float)
+        net = float(w.volume(gwex).sum())
+        exchange = net if np.isfinite(net) else None
 
     failures = []
     if runoff.min() < -1e-9:
