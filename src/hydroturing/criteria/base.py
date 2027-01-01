@@ -77,6 +77,13 @@ def is_paired(name: str) -> bool:
     return name in PAIRED
 
 
+NO_PRIOR_STATE = (
+    "no state before the first scored interval: the case has no spinup row, and "
+    "the first reported state is already the end of that interval; the probe "
+    "needs spinup_days >= 1"
+)
+
+
 @dataclass
 class Window:
     """The post-spinup evaluation window.
@@ -100,11 +107,7 @@ class Window:
     @property
     def state0(self) -> pd.Series:
         if self.prior is None:
-            raise ValueError(
-                "no state before the first scored interval: the case has no "
-                "spinup row, and the first reported state is already the end "
-                "of that interval; the probe needs spinup_days >= 1"
-            )
+            raise ValueError(NO_PRIOR_STATE)
         return self.prior
 
     def storage(self, variables: tuple[str, ...]) -> np.ndarray:
@@ -209,7 +212,8 @@ def non_finite_terms(
             )
             found[var] = f"'{var}' ({len(bad)}, the first on {when})"
     for var in dict.fromkeys(initial):
-        if var in found or var not in window.state0.index:
+        # The window's columns, so that a model without these needs no prior state.
+        if var in found or var not in window.table.columns:
             continue
         value = pd.to_numeric(pd.Series([window.state0[var]]), errors="coerce").iloc[0]
         if not np.isfinite(value):

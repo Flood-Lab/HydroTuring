@@ -10,6 +10,7 @@ import pandas as pd
 
 from hydroturing.criteria.base import (
     FAIL,
+    NO_PRIOR_STATE,
     PASS,
     CriterionResult,
     criterion,
@@ -29,13 +30,23 @@ STORAGE_COL = "channel_storage"
 
 @dataclass(frozen=True)
 class RoutingWindow:
-    """Scored routing rows and the preceding storage for every reach."""
+    """Scored routing rows and the preceding storage for every reach.
+
+    Without a spinup row that storage is unknown, and reading `state0` raises,
+    as it does on `Window`.
+    """
 
     table: pd.DataFrame
-    state0: dict[str, float]
+    prior: dict[str, float] | None
     reaches: tuple[str, ...]
     network: dict[str, Any]
     dt_seconds: float
+
+    @property
+    def state0(self) -> dict[str, float]:
+        if self.prior is None:
+            raise ValueError(NO_PRIOR_STATE)
+        return self.prior
 
 
 def _reject_unknown(name: str, params: dict, allowed: set[str]) -> None:
@@ -80,7 +91,7 @@ def _routing_window(run: RunResult) -> RoutingWindow:
 
     start = run.case.spinup_steps
     scored_parts: list[pd.DataFrame] = []
-    state0: dict[str, float] = {}
+    prior: dict[str, float] = {}
 
     for reach in reaches:
         reach_table = (
@@ -92,13 +103,13 @@ def _routing_window(run: RunResult) -> RoutingWindow:
                 f"spinup consumes routing reach {reach!r}; nothing left to score"
             )
 
-        prior = max(start - 1, 0)
-        state0[reach] = float(reach_table.loc[prior, STORAGE_COL])
+        if start > 0:
+            prior[reach] = float(reach_table.loc[start - 1, STORAGE_COL])
         scored_parts.append(reach_table.iloc[start:].reset_index(drop=True))
 
     return RoutingWindow(
         table=pd.concat(scored_parts, ignore_index=True),
-        state0=state0,
+        prior=prior if start > 0 else None,
         reaches=reaches,
         network=network,
         dt_seconds=run.case.dt_days * SECONDS_PER_DAY,

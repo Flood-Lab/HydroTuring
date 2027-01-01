@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -174,6 +175,34 @@ def test_balanced_seasonal_carryover_passes(probe):
     assert result.passed, result.message
     assert result.diagnostics["failing_check"] is None
     assert abs(result.diagnostics["residual_mm"]) < 1e-9
+
+
+def test_a_case_without_a_spinup_row_is_an_error_not_a_violation(probe):
+    """#200. No store has a value before the first scored interval then. That is
+    the probe's fault, so it must raise, which scores as ERROR and not as a
+    violation."""
+    runs = {
+        name: replace(
+            run,
+            case=replace(run.case, forcing=run.case.after_spinup(run.case.forcing), spinup_steps=0),
+            table=run.case.after_spinup(run.table),
+        )
+        for name, run in _synthetic_pair(probe).items()
+    }
+    with pytest.raises(ValueError, match="no state before the first scored interval"):
+        soil_capacity_response(runs, probe, {})
+
+
+@pytest.mark.parametrize("variant", ["low", "high"])
+def test_a_blank_opening_store_fails_the_variant_it_is_in(probe, variant):
+    """It stands in the last spinup row, outside the scored series."""
+    runs = _synthetic_pair(probe)
+    run = runs[f"capacity_{variant}"]
+    run.table.loc[run.case.spinup_steps - 1, "mrso"] = np.nan
+    result = soil_capacity_response(runs, probe, {})
+    assert not result.passed
+    assert result.message == f"initial 'mrso' in {variant} variant is non-finite"
+    assert result.diagnostics["failing_check"] == "non_finite"
 
 
 def test_fixed_storage_flux_repartition_is_caught_by_storage_carryover(probe):

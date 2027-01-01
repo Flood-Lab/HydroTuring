@@ -1,5 +1,7 @@
 """Tests for reach-indexed routing criteria."""
 
+from dataclasses import replace
+
 import pandas as pd
 import pytest
 
@@ -122,6 +124,36 @@ def test_reach_closure_does_not_cancel_errors_over_time(closure_run, with_errors
     result = routing_reach_closure(run, probe, {})
 
     assert result.status == (FAIL if with_errors else PASS)
+
+
+@pytest.mark.parametrize(("first_outflow", "expected"), [(0.0, PASS), (2.0, FAIL)])
+def test_reach_closure_needs_the_storage_before_the_first_interval(
+    closure_run, first_outflow, expected
+):
+    """#200. Reach A gains one day of its inflow as storage on the first scored
+    day: water that did not leave, or water from nowhere. Only the row before
+    shows the gain. Without a spinup there is no such row, and the first case
+    used to fail and the second to pass."""
+    from hydroturing.criteria.routing import routing_reach_closure, routing_state_bounds
+
+    run, times = closure_run, closure_run.case.forcing["time"]
+    a_rows = run.routing.index[run.routing["reach_id"] == "A"]
+    run.routing.loc[a_rows[1], "q_out"] = first_outflow
+    run.routing.loc[a_rows[1:], "channel_storage"] = 2.0 * 86_400
+
+    probe = registry.find_probe("mass/routing-network-closure")
+    assert routing_reach_closure(run, probe, {}).status == expected
+
+    no_spinup = replace(
+        run,
+        case=replace(run.case, forcing=run.case.after_spinup(run.case.forcing), spinup_steps=0),
+        table=run.case.after_spinup(run.table),
+        routing=run.routing[run.routing["time"] > times[0]].reset_index(drop=True),
+    )
+    with pytest.raises(ValueError, match="no state before the first scored interval"):
+        routing_reach_closure(no_spinup, probe, {})
+    # A check that needs no earlier storage is still scored.
+    assert routing_state_bounds(no_spinup, probe, {}).passed
 
 
 @pytest.mark.parametrize(

@@ -125,6 +125,8 @@ def test_zero_spinup_has_no_state_before_the_first_interval(probe):
     no_stores = get("closure")(run, probe, {"states": []})
     with_spinup = get("closure")(_bucket_pulse(probe, spinup=1), probe, {"states": []})
     assert no_stores.value == with_spinup.value == 1.0
+    # The bucket reports no groundwater, so a budget over it has no store either.
+    assert get("closure")(run, probe, {"states": ["gw"]}).value == 1.0
 
 
 def test_one_spinup_row_supplies_the_state_before_the_first_interval(probe):
