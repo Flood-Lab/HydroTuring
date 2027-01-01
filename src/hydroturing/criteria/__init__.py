@@ -40,6 +40,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     response,
     routing,
     routing_lag,
+    sensible_heat,
     slope_roughness,
     soil_capacity,
     snow_response,

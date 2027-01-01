@@ -281,6 +281,8 @@ model also adds its native names to the file's `crosswalk`.
 | `rlus` | total upward longwave radiation at the surface: emission plus reflected downward longwave, positive away from the surface; row i's value is at row i's `time`, the same instant as row i's `rlds` | W/m2 |
 | `hfg_bottom` | downward heat flux through the bottom of the specified soil layer | W/m2 |
 | `tsoil_layer` | mean temperature of that soil layer at the end of the interval; a diagnostic, not a water store | K |
+| `sensible_heat_conductance` | interval-mean native bulk sensible-heat conductance `rho * cp / r_ah` using the same integration weights as `hfss`; a diagnostic, declared under `emits.diagnostics` | W m-2 K-1 |
+| `ts_sensible` | conductance-weighted aerodynamic surface temperature from the native sensible-heat exchange calculation; a diagnostic, declared under `emits.diagnostics` | K |
 | `mrso` | soil water storage | mm |
 | `snw` | snow water equivalent | mm |
 | `canopy` | canopy interception storage | mm |

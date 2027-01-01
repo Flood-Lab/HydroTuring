@@ -36,6 +36,8 @@ output:
 
   ts: {group: diagnostic, units: K, over_the_row: instant, meaning: "Radiative surface (skin) temperature"}
   tsoil_layer: {group: diagnostic, units: K, over_the_row: end, meaning: "Mean temperature of the specified soil layer"}
+  sensible_heat_conductance: {group: diagnostic, units: W m-2 K-1, over_the_row: mean, meaning: "Mean native bulk sensible-heat conductance rho * cp / r_ah, weighted identically to hfss"}
+  ts_sensible: {group: diagnostic, units: K, over_the_row: mean, meaning: "Conductance-weighted aerodynamic surface temperature from the native sensible-heat exchange calculation"}
   stage: {group: diagnostic, units: m, over_the_row: mean, meaning: "Water-surface elevation on the case's datum, read beside the row's mean discharge; depth is stage - bed_elevation_m"}
   lwsnl: {group: diagnostic, units: mm, over_the_row: end, meaning: "Every non-solid component of snw, so snw - lwsnl is the ice; part of snw, never additional"}
   csnow: {group: diagnostic, units: J m-2, over_the_row: end, meaning: "The pack's cold content: the energy still needed to bring its ice to 0 C; positive"}
@@ -121,6 +123,8 @@ crosswalk:
     canopy: "CanopyLiqWater + CanopyIce"
     ts: "TemperatureRadSfc"
     tsoil_layer: "TemperatureSoil1"
+    sensible_heat_conductance: "DensityAirRefHeight * ConstHeatCapacAir / ResistanceShBareGrd"
+    ts_sensible: "TemperatureGrdBare"
   vic:
     evspsbl: "OUT_EVAP"
     mrro: "OUT_RUNOFF + OUT_BASEFLOW"

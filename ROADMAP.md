@@ -322,6 +322,14 @@ Heating and recovery are scored separately, so a closed surface budget
 cannot hide a frozen or half-amplitude soil temperature.
 Contributed by Han Wang ([@cehw](https://github.com/cehw)).
 
+### `energy/sensible-heat-consistency` &middot; **merged**
+In a warm, dry bare-soil column under varying radiation and wind, reported
+hourly sensible heat must match the model's reported native bulk conductance
+times its conductance-weighted aerodynamic surface-to-air temperature
+difference within 5 percent or 2 W/m2, with at least one interval above
+40 W/m2 in every diurnal cycle.
+Contributed by Haoyang Su ([@Hoyant-Su](https://github.com/Hoyant-Su)).
+
 ### `energy/snowpack-ripening` &middot; hard &middot; **in progress**
 Claimed by Siddik Barbhuiya in
 [#147](https://github.com/Flood-Lab/HydroTuring/issues/147), with implementation in

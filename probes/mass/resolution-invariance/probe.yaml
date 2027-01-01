@@ -34,7 +34,7 @@ case:
   timestep: PT1M
   period_days: 30
   spinup_days: 10
-  max_output_mb: 8.0
+  max_output_mb: 10.0
   max_runtime_s: 300
 
   # The same weather at three steps: one daily record, held flat over the
