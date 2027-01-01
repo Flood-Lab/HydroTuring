@@ -2,7 +2,7 @@ id: mass/dry-down
 title: Without rain, runoff can only fall, and only stored water can drain
 law: mass
 track: synthetic
-version: 1
+version: 2
 
 authors:
   - name: Zhi Li
@@ -11,12 +11,12 @@ authors:
 
 description: >
   A year of ordinary weather to fill the catchment, then two years in which
-  no rain falls at all while temperature and demand keep their seasons.
-  Nothing arrives to raise the flow, so runoff and every storage can only
-  decrease, and the total that runs off cannot exceed what the catchment
-  held when the rain stopped, which its storage capacities bound. A model
-  that keeps a climatological baseflow flowing, or lets a warm day make
-  runoff, breaks a limit no physical model can. Scored on runoff alone.
+  no rain falls at all and temperature and demand are constant.
+  Nothing arrives to raise the flow, so once the last drainage has come
+  through, runoff can only decrease, and the total that runs off cannot
+  exceed what the catchment held when the rain stopped, which its storage
+  capacities bound. A model that keeps a climatological baseflow flowing
+  breaks a limit no physical model can. Scored on runoff alone.
 
 requires:
   fluxes: [mrro]
@@ -37,9 +37,12 @@ criteria:
   - dry_down:
       capacity: [soil_capacity_mm, canopy_capacity_mm]
       lag_days: 7
+      # Runoff is judged from here on. Water in the ground goes on draining for
+      # weeks after the rain stops, and the flow can rise meanwhile.
+      runoff_lag_days: 63
       aggregate_days: 7
-      # Weekly means may not rise by more than this share of the first
-      # week's level. The exact model never rises; a seasonal climatology
+      # Weekly means may not rise by more than this share of their level in
+      # the second week. The exact model never rises; a seasonal climatology
       # rises by about 3.5 percent a week.
       tolerance: 0.02
 

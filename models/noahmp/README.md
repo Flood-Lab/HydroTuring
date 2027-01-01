@@ -7,7 +7,8 @@ Valmik Nahata as [Flood-Lab/HydroTuring#59](https://github.com/Flood-Lab/HydroTu
 UCAR open-source licence, for Noah-MP and for HRLDAS; the image carries both at
 `/model/LICENSE.noahmp.txt` and `/model/LICENSE.hrldas.txt`, and is never pushed to a registry.
 
-**Result, version `5.2.1-17751dc.5`: FAIL (VIOLATION), 17 PASS, 8 FAIL, 12 N/A.** Its water budget
+**Result, version `5.2.1-17751dc.5`: FAIL (VIOLATION), 17 PASS, 8 FAIL, 12 N/A.** On 2026-12-30
+version 2 of `mass/dry-down` passed, making it 18 PASS and 7 FAIL on those probes. Its water budget
 closes on every record. Noah-MP cannot take one step per daily row, so under the `substep` rule in
 AGENTS.md a daily row is held flat for 24 hourly Noah-MP steps, and every daily verdict here describes
 that. See [the verdicts](#verdicts) for what each failure is and is not.
@@ -233,7 +234,7 @@ the 1 part per million above and in `hfg_bottom` under snow, which no daily prob
 | `mass/ungauged-basin-closure` | FAIL | ET 1.148 of `pet` | The same `et_plausible`. Closure and bounds pass |
 | `mass/human-abstraction` | FAIL | 100 percent of the withdrawal | Honest. `abstr` is not read, and Noah-MP as configured has no withdrawal |
 | `mass/steady-state` | FAIL | `mrro` varies 123 percent | **Model property, verified.** Upstream's monthly LAI and SAI keep the column moving under constant weather: on croplands `mrro` runs 0.047 to 0.151 mm/day with the calendar, and on the barren class, with no vegetation, it is flat at 0.433 |
-| `mass/dry-down` | FAIL | `mrro` up 11.3 percent of its level | At about 1e-4 mm/day. In these dry blocks ET is negative and `mrso` is rising, 123.7 to 124.8 mm, so condensation is wetting a dry column and its drainage follows. Cause inferred |
+| `mass/dry-down` | PASS | 1 mm drains, nothing rises | Probe version 2, with temperature held constant. Version 1 failed: `mrro` rose 11.3 percent of its level, at about 1e-4 mm/day, in blocks where ET is negative and `mrso` rises. A week that is warmer than the one before brings more condensation under the mocked 70 percent humidity, and a little of it runs off the surface. **Verified** with demand constant and temperature seasonal: 8 of 43 seeds fail in this way, and with 10 percent humidity the same eight stay under 1 percent |
 | `mass/antecedent-monotonicity` | FAIL | +1.1 mm against the 1.2 mm expected | Narrow. 60 mm held flat over a day is 2.5 mm/h, which likely stays below infiltration, so the wetter soil sheds little more. Cause inferred, not tested: a resampled storm would be a different case |
 | `energy/latent-heat-et-consistency` | FAIL | `energy_closure` 8.83 percent | **Input mismatch,** [#160](https://github.com/Flood-Lab/HydroTuring/issues/160): mean prescribed `rn` 90.5 W m-2, Noah-MP's own 82.7, and the budget against its own closes to -0.03. `flux_identity` also fails: `sbl` is gross and `evspsbl` net, so `sbl` is larger on 2 rows, and a pack that melts out during a row leaves `sbl` beside an end-of-row `snw` of zero |
 | `energy/evaporative-partition` | FAIL | fluxes moved by -669 against 142 allowed | The same `rn` caveat. Not diagnosed further |

@@ -15,6 +15,7 @@ model that reports runoff alone.
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from hydroturing.criteria.base import (
     FAIL, PASS, CriterionResult, Window, criterion, make_window, refuse_non_finite,
@@ -156,13 +157,17 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     Two things a rainless record fixes exactly. The total that runs off
     cannot exceed what the catchment held when the rain stopped, which is
     bounded by its storage capacities. And nothing arrives to raise the
-    flow, so runoff, and every storage, can only decrease. The decrease is
-    judged on block means after a short lag, so that routing delay and a
-    model's own numerical noise are not mistaken for water from nowhere.
+    flow, so runoff, and the soil, snow and canopy stores, can only decrease.
+    The decrease is judged on block means after a short lag, so that routing
+    delay and a model's own numerical noise are not mistaken for water from
+    nowhere. Runoff can be given a longer lag, `runoff_lag_days`: water in the
+    ground goes on draining for weeks after the rain stops, and the flow can
+    rise while the catchment as a whole dries.
     """
     driver = str(params.get("driver", "pr"))
     keys = list(params.get("capacity", ["soil_capacity_mm", "canopy_capacity_mm"]))
     lag = int(params.get("lag_days", 7))
+    runoff_lag = int(params.get("runoff_lag_days", lag))
     block_days = int(params.get("aggregate_days", 7))
     tolerance = float(params.get("tolerance", 0.05))
 
@@ -191,6 +196,14 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
         if var in w.state0.index:
             bound += max(0.0, float(w.state0[var]))
     days = len(runoff) * w.dt_days
+    # Shown, not scored: a declared exchange can hold a store up through the
+    # drought, and the runoff total alone does not say so. A blank, an infinity
+    # or text in the column costs the model this note and nothing else.
+    exchange = None
+    if "gwex" in w.table.columns:
+        gwex = pd.to_numeric(w.table["gwex"], errors="coerce").to_numpy(dtype=float)
+        net = float(w.volume(gwex).sum())
+        exchange = net if np.isfinite(net) else None
 
     failures = []
     if runoff.min() < -1e-9:
@@ -211,30 +224,35 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     for var, series in series_by_var.items():
         blocks = _blocks(series[lag_rows:], size)
         reference = max(abs(float(blocks[0])), 1e-12)
-        increases = np.diff(blocks)
+        first = max(0, round((runoff_lag - lag) / block_days)) if var == "mrro" else 0
+        increases = np.diff(blocks[first:])
         worst_rise = float(increases.max() / reference) if len(increases) else 0.0
         rises[var] = worst_rise
         if worst_rise > tolerance:
-            at = int(np.argmax(increases)) + 1
+            at = first + int(np.argmax(increases)) + 1
             failures.append(
                 f"{var} rose by {worst_rise:.1%} of its post-lag level between "
                 f"{block_days}-day blocks {at} and {at + 1} with no rain to raise it"
             )
 
     ok = not failures
+    message = (
+        f"drains without rain: {total:.0f} mm over {days:g} dry days against a "
+        f"{bound:.0f} mm bound, and nothing rises"
+        if ok
+        else "; ".join(failures)
+    )
+    if exchange:
+        message += f" (not scored: net gwex {exchange:+.1f} mm, {total:.1f} mm ran off)"
     return CriterionResult(
         name="dry_down",
         status=PASS if ok else FAIL,
         value=total / bound if bound > 0 else None,
         threshold=1.0,
-        message=(
-            f"drains without rain: {total:.0f} mm over {days:g} dry days against a "
-            f"{bound:.0f} mm bound, and nothing rises"
-            if ok
-            else "; ".join(failures)
-        ),
+        message=message,
         diagnostics={
             "runoff_total_mm": total,
+            "gwex_total_mm": exchange,
             "storage_bound_mm": bound,
             "dry_days": days,
             "worst_block_rise": rises,
@@ -411,15 +429,18 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
     Along it the integrated runoff may not fall, and each rung may not add
     more runoff than it added rain. Across the whole ladder the extra rain
     must show up: evaporation is bounded by demand and storage by capacity,
-    so of a storm far larger than either, most has to run off. And on every
+    so of a storm far larger than either, most has to run off. `min_top_share`
+    asks the same of the last rung alone, where the smaller storm is already
+    enough to fill the stores in most records. And on every
     rung, what runs off cannot exceed what fell plus what the catchment
-    could have held. A learned response that flattens or turns down beyond
-    the training range fails the first two; one that amplifies fails the
-    third.
+    could have held. A learned response that turns down beyond the training
+    range fails the first, one that amplifies fails the second, and one that
+    flattens fails the third.
     """
     driver = str(params.get("driver", "pr"))
     var = str(params.get("variable", "mrro"))
     min_share = float(params.get("min_share", 0.1))
+    min_top_share = params.get("min_top_share")
     max_share = float(params.get("max_share", 1.05))
     slack = float(params.get("tolerance", 0.01))
     keys = list(params.get("capacity", ["soil_capacity_mm", "canopy_capacity_mm"]))
@@ -473,6 +494,12 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
             f"scaling the storm to '{top}' added {p_top - p_bottom:.0f} mm of rain and only "
             f"{q_top - q_bottom:.0f} mm of {var} ({overall:.2f}); a catchment cannot absorb "
             f"that much"
+        )
+    last = rungs[-1]
+    if min_top_share is not None and last["share"] < float(min_top_share):
+        failures.append(
+            f"the last rung, '{last['from']}' to '{last['to']}', added {last['added_mm']:.0f} mm of "
+            f"rain and returned {last['share']:.2f} of it as {var}; the response has flattened"
         )
 
     ok = not failures

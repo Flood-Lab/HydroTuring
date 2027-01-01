@@ -100,6 +100,24 @@ def test_dry_down_record_is_rainless_after_spinup():
     assert case.forcing["pet"][case.spinup_steps :].sum() > 1000
 
 
+@pytest.mark.parametrize("name", ["tas", "pet"])
+def test_dry_down_holds_the_weather_constant_once_the_rain_stops(name):
+    probe = registry.find_probe("mass/dry-down")
+    case = build_case(probe, 3)
+    series = case.forcing[name].to_numpy()
+    assert np.ptp(series[case.spinup_steps :]) == 0
+    assert np.ptp(series[: case.spinup_steps]) > 0
+
+
+@pytest.mark.parametrize("seed", [950007, 960127])
+def test_dry_down_passes_a_model_that_evaporates_from_the_channel(seed):
+    """SAC-SMA's channel evaporation falls in a cool week. With seasonal
+    demand that raised its flow without rain, by 2.2 and 9.9 percent here."""
+    probe = registry.find_probe("mass/dry-down")
+    out = run_probe(registry.find_model("sacsma_snow17"), probe, [seed])
+    assert out.verdict == PASS, out.failing
+
+
 def test_exact_model_drains_and_a_climatology_keeps_flowing():
     probe = registry.find_probe("mass/dry-down")
     seeds = gate_seeds(probe.id, 1)
@@ -114,6 +132,55 @@ def test_exact_model_drains_and_a_climatology_keeps_flowing():
     drain = next(c for c in bad.criteria if c.name == "dry_down")
     assert drain.value > 1
     assert "more than" in drain.message and "rose" in drain.message
+
+
+def test_dry_down_shows_a_declared_exchange_without_scoring_it():
+    probe = registry.find_probe("mass/dry-down")
+    run = _runs(probe, "reference_bucket", 3)["_"]
+    params = _params(probe, "dry_down")
+    plain = get("dry_down")(run, probe, params)
+    assert plain.diagnostics["gwex_total_mm"] == 0
+    assert "gwex" not in plain.message
+
+    run.table["gwex"] = 0.5
+    shown = get("dry_down")(run, probe, params)
+    assert (shown.status, shown.value) == (plain.status, plain.value)
+    assert shown.diagnostics["gwex_total_mm"] == pytest.approx(0.5 * 730)
+    assert "net gwex +365.0 mm" in shown.message
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf, "*****"])
+def test_dry_down_leaves_out_an_exchange_it_cannot_sum(value):
+    """The column is only shown, so one bad value in it must not fail the probe.
+    Text counts too: the reader turns only the required columns into numbers."""
+    probe = registry.find_probe("mass/dry-down")
+    run = _runs(probe, "reference_bucket", 3)["_"]
+    params = _params(probe, "dry_down")
+    plain = get("dry_down")(run, probe, params)
+
+    run.table["gwex"] = np.full(len(run.table), 0.5, dtype=object)
+    run.table.loc[730, "gwex"] = value
+    bad = get("dry_down")(run, probe, params)
+    assert (bad.status, bad.value, bad.message) == (plain.status, plain.value, plain.message)
+    assert bad.diagnostics["gwex_total_mm"] is None
+
+
+@pytest.mark.parametrize("name, start, passes", [("mrro", 56, True), ("mrro", 63, False), ("mrso", 14, False)])
+def test_dry_down_judges_runoff_once_the_drainage_has_come_through(name, start, passes):
+    """Water in the ground goes on draining for weeks after the rain stops, and
+    the flow can rise meanwhile. So a week of rising runoff counts from day 63
+    on. A rise in a store counts from the second week."""
+    probe = registry.find_probe("mass/dry-down")
+    run = _runs(probe, "reference_bucket", 3)["_"]
+    day = np.arange(len(run.table)) - run.case.spinup_steps
+    for column in ("mrro", "mrso"):
+        run.table[column] = 0.1 * np.exp(-np.clip(day, 0, None) / 300.0)
+    run.table[name] *= 1 + 0.02 * np.clip(day - start, 0, 7)
+    result = get("dry_down")(run, probe, _params(probe, "dry_down"))
+    assert result.passed is passes, result.message
+    if not passes:
+        week = start // 7
+        assert f"{name} rose" in result.message and f"blocks {week} and {week + 1}" in result.message
 
 
 def test_dry_down_refuses_a_record_with_rain():
@@ -247,6 +314,73 @@ def test_exact_model_runs_off_the_extra_and_a_capped_one_does_not():
     assert "monotone_response" in bad.failing
     ladder = next(c for c in bad.criteria if c.name == "monotone_response")
     assert ladder.value < 0.1
+
+
+def test_extreme_rain_catches_a_cap_the_whole_ladder_hides():
+    """On seed 970000 the storm falls on dry soil. The capped bucket returns
+    0.18 of the rain added over the ladder and nothing on the last rung."""
+    probe = registry.find_probe("mass/extreme-rain")
+    bad = run_probe(registry.find_model("reference_saturating"), probe, [970000])
+    ladder = next(c for c in bad.criteria if c.name == "monotone_response")
+    assert not ladder.passed and "flattened" in ladder.message
+    assert ladder.value > 0.1
+    assert ladder.diagnostics["rungs"][-1]["share"] == pytest.approx(0.0, abs=1e-9)
+
+    good = run_probe(registry.find_model("reference_bucket"), probe, [970000])
+    assert good.verdict == PASS, good.failing
+
+
+def test_extreme_rain_scales_a_day_that_falls_as_rain():
+    """On seed 1273760 the largest event falls at -0.5 degC, and the exact
+    bucket still held its last rung as snow when the record ended."""
+    probe = registry.find_probe("mass/extreme-rain")
+    case = build_case(probe, 1273760, "control")
+    control, top = case.forcing, build_case(probe, 1273760, "x10").forcing
+    scaled = np.flatnonzero(control["pr"].to_numpy() != top["pr"].to_numpy())
+    assert len(scaled) == 1
+    assert control["tas"].iloc[scaled[0]] >= case.static["snow_threshold_degC"]
+
+    good = run_probe(registry.find_model("reference_bucket"), probe, [1273760])
+    assert good.verdict == PASS, good.failing
+    bad = run_probe(registry.find_model("reference_saturating"), probe, [1273760])
+    assert bad.verdict != PASS
+
+
+@pytest.mark.parametrize(
+    ("shares", "passes"), [((1.0, 1.0, 0.15), True), ((1.0, 1.0, 0.05), False), ((0.0, 0.0, 0.15), False)]
+)
+def test_extreme_rain_floors_hold_on_the_last_rung_and_the_whole_ladder(shares, passes):
+    """The model returns these shares of the rain each rung adds. The last ladder
+    clears the floor on its last rung and returns 0.08 of the rain overall."""
+    probe = registry.find_probe("mass/extreme-rain")
+    runs = _runs(probe, "reference_bucket", gate_seeds(probe.id, 1)[0])
+    dry, rain = runs["control"].table["mrro"], {k: r.case.forcing["pr"] for k, r in runs.items()}
+    extra = 0.0
+    for lower, upper, share in zip(("control", "x2", "x5"), ("x2", "x5", "x10"), shares, strict=True):
+        extra = extra + share * (rain[upper] - rain[lower])
+        table = runs[upper].table.assign(mrro=dry + extra.to_numpy())
+        runs[upper] = RunResult(runs[upper].case, table, runs[upper].meta, 0.0)
+    result = get("monotone_response")(runs, probe, _params(probe, "monotone_response"))
+    assert result.passed == passes, result.message
+
+
+@pytest.mark.parametrize(("seed", "days_left"), [(5000079, 1), (5004824, 60), (5000308, 61)])
+def test_extreme_rain_leaves_the_storm_time_to_drain(seed, days_left):
+    """The largest event falls this many days from the end of the record. In
+    the last 60 days it is passed over: on seed 5000079, flex_lumped had
+    returned 3 percent of its last rung when the record ended."""
+    probe = registry.find_probe("mass/extreme-rain")
+    case = build_case(probe, seed, "control")
+    control, top = case.forcing, build_case(probe, seed, "x10").forcing
+    rain = control["pr"].where(control["tas"] >= case.static["snow_threshold_degC"], 0.0)
+    largest = case.spinup_steps + int(np.argmax(rain[case.spinup_steps :]))
+    assert len(control) - largest == days_left
+    (scaled,) = np.flatnonzero(control["pr"].to_numpy() != top["pr"].to_numpy())
+    assert (scaled == largest) == (days_left > 60)
+    assert scaled < len(control) - 60
+
+    good = run_probe(registry.find_model("flex_lumped"), probe, [seed])
+    assert good.verdict == PASS, good.failing
 
 
 def test_extreme_rain_catches_amplification():

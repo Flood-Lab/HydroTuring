@@ -88,6 +88,8 @@ three times the case's own 365-day spin-up, nothing later than it, so it is caus
 | 1 | `resolution-invariance` **FAIL** (`mrro` 10.2%); no other verdict changes |
 | 3 (other probes) | `resolution-invariance` PASS (`mrro` 6.7%) |
 
+The `dry-down` figures in the table are from version 1 of that probe. Version 2, with demand and temperature held constant and runoff judged from day 63, passes at 0, 1 and 3 repeats (2026-12-30).
+
 The `resolution-invariance` row above is from before a short record stopped being replayed. That probe's record is
 40 days, all of it weather the model is later scored on, so replaying it set row 0's store from what comes later. It
 now runs as the 0 row. Every other probe has a full first year and still runs as the 3 row.
@@ -111,7 +113,7 @@ proposal.
 
 Gate seeds, Docker on Apple Silicon at `3e86a79`, 2026-11-01, version `5944b5f-epoch619.4`: **FAIL (VIOLATION), 17 of 21 scored**, 16 N/A
 (15 INCOMPLETE, 1 INCOMPATIBLE: `routing-lag-consistency` needs catchment attributes the model does not
-read). The INCOMPLETE rows ask for output this model does not have: heat fluxes and radiation (six energy probes), river-aquifer exchange, `snm`, `gwex`, `stage` and `dis`.
+read). On 2026-12-30 version 2 of `mass/dry-down` passed, making it 18 of those 21. The INCOMPLETE rows ask for output this model does not have: heat fluxes and radiation (six energy probes), river-aquifer exchange, `snm`, `gwex`, `stage` and `dis`.
 
 `closure` passes on all eight probes that score it, worst residual 4.2e-7 of the rain, which is single-precision
 round-off in updates that conserve mass by construction. Trivial passes for this model: `area-invariance` (reads no
@@ -127,7 +129,7 @@ On seven probes the store passes the case's capacity. That upper bound is N/A fo
 | mass/area-invariance | PASS | trivially: the model reads no area |
 | mass/catchment-closure | PASS | `mrso` 135-480 mm, capacity bound N/A |
 | mass/causality | PASS | nothing moves before the storm |
-| mass/dry-down | **FAIL** | `mrro` rises 3.7% in a week with no rain |
+| mass/dry-down | PASS | probe version 2: 7 mm drains and nothing rises. Version 1, seasonal demand and runoff judged from day 7: `mrro` rose 3.7% in a week with no rain |
 | mass/extreme-event-closure | PASS | `mrso` 68-546 mm, capacity bound N/A; event closure passes |
 | mass/extreme-rain | PASS | returns 1.00 of 997 mm |
 | mass/human-abstraction | **FAIL** | 380 mm of 380 unaccounted for |
@@ -187,8 +189,10 @@ hydrograph.
 **dry-down: the groundwater node keeps filling after the rain stops.** On the failing seed G
 rises from 1.27 to 1.38 mm over the first three rainless weeks while the primary store falls from
 311 to 299 mm, because recharge still exceeds release, and the node's steep gate (4.32 per 2.09 mm)
-turns that into runoff rising from 0.025 to 0.030 mm/day. It is a delay longer than the probe's
-7-day allowance, and small: 3.7% against a 2% limit, the worst of the three seeds.
+turns that into runoff rising from 0.025 to 0.030 mm/day. It was a delay longer than the 7-day
+allowance of the probe's version 1, and small: 3.7% against a 2% limit, the worst of the three
+seeds. Version 2 (2026-12-30) holds demand and temperature constant and judges runoff from day 63,
+and the model passes it.
 
 **antecedent-monotonicity: the gates are shut and the surface node absorbs what passes.** The
 storm falls on a primary store of 122-190 mm (dry) or 208-285 mm (wet), below the surface gate's

@@ -300,7 +300,8 @@ ht run --model wflow_sbm --probe momentum/wave-celerity-bounds --gate-seeds
 ## Result
 
 **FAIL (VIOLATION), 19 of 22 probes passed**, adapter `1.0.4-ht.5`, on the gate seeds, every
-case on the full record (`window_days: full`).
+case on the full record (`window_days: full`). On 2026-12-30 version 2 of `mass/dry-down` passed,
+on adapter `1.0.4-ht.6`, making it 20 of those 22.
 
 | Probe | Verdict | Reason | Detail |
 | --- | --- | --- | --- |
@@ -316,7 +317,7 @@ case on the full record (`window_days: full`).
 | `mass/area-invariance` | PASS | OK | identical to floating point at ten times the area |
 | `mass/catchment-closure` | PASS | OK | residual 1.8e-4 to 2.1e-4 of the rain; runoff ratio 0.45 to 0.52; ET 0.53 to 0.63 of demand |
 | `mass/causality` | PASS | OK | identical to floating point before the storm; 1.00 of it runs off after |
-| `mass/dry-down` | FAIL | VIOLATION | on one seed runoff rises 3.6 % between weekly blocks with no rain |
+| `mass/dry-down` | PASS | OK | probe version 2: drains 38 mm and nothing rises. Version 1, runoff judged from day 7: on one seed runoff rose 3.6 % between weekly blocks with no rain |
 | `mass/extreme-event-closure` | FAIL | VIOLATION | one event fails, on one seed: on a 0.006 mm drizzle day the river kinematic wave creates 0.0016 mm, past the 0.001 mm floor (see The budget); the other four seeds' worst events are within 0.54 of their allowance |
 | `mass/extreme-rain` | PASS | OK | returns 1.00 of the rain added at every rung |
 | `mass/human-abstraction` | PASS | OK | the prescribed 380 mm leave the budget to within 0.8 to 1.1 % of it; on the worst seed evaporation −124 mm, runoff −270 mm, storage +18 mm |
@@ -426,8 +427,10 @@ on where the mapping puts that evaporation floor against the stated capacity:
   but still far from saturation; the first seed still fails (0.0000) and the second clears the
   bound by a hair (0.020).
 
-**`mass/dry-down`.** Two of the three seeds drain 38 and 45 mm against a 322 mm bound and
-never rise. On seed 1200831778:
+**`mass/dry-down`.** Version 2 of the probe (2026-12-30) judges runoff from day 63, and Wflow passes it
+on the gate seeds and on 187 others. The rest of this section is about version 1, which judged runoff
+from day 7. Two of the three seeds drain 38 and 45 mm against a 322 mm bound and never rise. On
+seed 1200831778:
 - The rain stops with the water table at 467 mm, below the 387 mm roots, and 56 mm in the
   unsaturated store.
 - Transpiration draws on the rooted part of that store; the unsaturated store as a whole drains
@@ -507,7 +510,7 @@ over the preceding 30 days is 0.00001 mm/day, and the channel still holds a 0.00
 | roots 0.99 × thickness | 0.0000 | 0.020 (pass) | 0.067 |
 | Moselle thickness | 0.0029 | 0.038 (pass) | 0.336 |
 
-`mass/dry-down`, seeds 186927550, 693879664, 1200831778 (a weekly rise may not exceed 2 %,
+`mass/dry-down` version 1, seeds 186927550, 693879664, 1200831778 (a weekly rise may not exceed 2 %,
 runoff cv must reach 0.1):
 
 | Setting | | | 1200831778 |
