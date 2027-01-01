@@ -274,3 +274,24 @@ def test_archive_has_every_evaluated_model_on_every_probe():
         if (model, probe) not in archived
     ]
     assert not missing, f"models/result.csv has no row for: {missing}"
+
+
+def test_archive_reads_every_model_at_its_packaged_version():
+    """A standing is read at the version of a model's last row, which has to be
+    the one in its model.yaml. A branch opened before that version moved can
+    bring in a row for the old one. If the merge leaves it last and the old
+    version covers every merged probe, the checks above hold the tables to its
+    counts, and pass where both versions count the same."""
+    archived = _archived_standings()
+    packaged = {model: load_model(REPO_ROOT / "models" / model).version for model in EVALUATED_MODELS}
+    stale = [
+        (model, archived[model]["version"], version)
+        for model, version in packaged.items()
+        if model in archived and archived[model]["version"] != version
+    ]
+    assert not stale, (
+        "models/result.csv ends on another version than model.yaml declares for "
+        f"(model, archived last, packaged): {stale}; run the packaged version on each "
+        "probe newly archived at the other version and on any it has no row for, and "
+        "leave its rows last"
+    )

@@ -529,7 +529,10 @@ For a merged probe:
 5. `models/result.csv`: one row per evaluated model on the new probe, written
    by `ht run --model <name> --probe <id> --gate-seeds --csv models/result.csv`
    rather than by hand. A probe that cannot be put to the model is archived
-   as `N/A` with its reason, like any other row.
+   as `N/A` with its reason, like any other row. A model's standing is read at
+   the version of its last row, so that row has to come from the version in its
+   `model.yaml`. If that version moved on main while the branch was open, run
+   the new one on the probe and leave its row last.
 6. `schemas/lexicon.yaml`, if the probe introduced a variable, a forcing or a
    static name, and this file, a row in the table above for a variable. `spec.py`
    accepts a name the moment it is in the lexicon; nothing tells an adapter author
