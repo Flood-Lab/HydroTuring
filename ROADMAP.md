@@ -344,6 +344,24 @@ agree, through `reference_air_emitter`, which emits at the air temperature,
 and `reference_no_reflection`, which drops the reflected sky.
 Contributed by Xin Lan (Michigan State University).
 
+### `energy/vpd-evaporative-response` &middot; **merged**
+Three hourly runs of one warm, snow-free bare wet surface share byte-identical
+radiation, temperature, rainfall, and pressure while stepping atmospheric
+vapor pressure deficit (`RH = 0.85` to `0.35`) and wind speed (`1.5` to `5.0`
+m/s). Air stays strictly sub-saturated under Clausius-Clapeyron thermodynamics,
+higher VPD must raise evaporation and cool the surface within open-water
+aerodynamic scaling, higher wind at dry VPD must further raise evaporation and
+lower non-latent sinks, and differential First-Law energy balance
+`d(hfls + hfss + hfg + rlus) ~= 0` must hold across both perturbations without
+assuming any specific surface albedo.
+*Discriminates:* Priestley-Taylor models blind to atmospheric VPD and wind
+(`reference_vpd_blind`), VPD-aware models blind to wind (`reference_wind_blind`),
+humidity-sign inversions (`reference_vpd_inverted`), and decoupled water/energy
+heads that raise latent heat without paying for it in sensible, ground, and
+longwave fluxes (`reference_pm_energy_unbalanced`).
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).
+
 ---
 
 ## Momentum

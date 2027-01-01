@@ -1,0 +1,119 @@
+id: energy/vpd-evaporative-response
+title: Rising vapor pressure deficit and wind must raise evaporation, cool the surface, and conserve First-Law energy
+law: energy
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  Three hourly (PT1H) runs of one warm, snow-free bare wet surface share
+  byte-identical precipitation, air temperature, downward shortwave and
+  longwave radiation, surface pressure, potential evaporation, emissivity, and
+  catchment properties, differing only in atmospheric specific humidity
+  (`huss`) and wind speed (`sfcWind`): `humid` (RH = 0.85, u = 1.5 m/s),
+  `dry_air` (RH = 0.35, u = 1.5 m/s), and `windy_dry` (RH = 0.35, u = 5.0 m/s).
+  Nightly rainfall keeps the bare soil well supplied with moisture across all
+  three runs. Under Clausius-Clapeyron thermodynamics and Penman-Monteith
+  aerodynamic transfer, air stays strictly sub-saturated (VPD > 0 everywhere),
+  increasing VPD at fixed wind must raise latent heat flux and evaporation,
+  lower sensible heat flux, and cool skin temperature `ts`, bounded above by
+  open-water aerodynamic scaling; increasing wind speed at fixed dry VPD must
+  further raise latent heat flux and evaporation while reducing the sum of
+  non-latent energy sinks (`hfss + hfg + rlus`); and because downward radiation
+  is byte-identical across all three runs, differential First-Law energy
+  conservation requires `d(hfls + hfss + hfg + rlus) ~= 0` on both the VPD and
+  wind perturbations without assuming any specific surface albedo.
+
+citation: https://doi.org/10.1098/rspa.1948.0037
+
+requires:
+  fluxes: [pr, evspsbl, mrro, hfls, hfss, hfg, rlus]
+  states: [mrso, snw, canopy]
+  diagnostics: [ts]
+  forcing: [pr, tas, rsds, rlds, huss, sfcWind, ps]
+  static: [eps]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1H
+  period_days: 10
+  spinup_days: 5
+  min_window_days: 10
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  variants: [windy_dry, dry_air, humid]
+
+criteria:
+  # Single-run water, forcing, latent-heat, and gray-body radiative consistency
+  # preconditions on all three variants.
+  - closure:
+      all_variants: true
+      denominator: sum_pr
+      sinks: [evspsbl, mrro]
+      threshold: 0.05
+
+  - forcing_fidelity:
+      all_variants: true
+      variables: [pr]
+      rtol: 1.0e-6
+
+  # 4% tolerance admits both constant HVAP (as in WRF/Noah-MP) and linear
+  # lambda_v(T) over 14-32 degC while catching decoupled water/energy heads.
+  - flux_identity:
+      all_variants: true
+      flux: hfls
+      water: evspsbl
+      temperature: tas
+      rel_tol: 0.04
+      abs_floor: 1.0
+      phase_state: snw
+      snowfall_from: pr
+      snow_threshold_degC: 0.0
+
+  - radiative_identity:
+      all_variants: true
+      upward: rlus
+      temperature: ts
+      downward: rlds
+      emissivity: eps
+      rel_tol: 0.005
+      abs_floor: 0.5
+
+  - penman_monteith_vpd_response:
+      humid: humid
+      dry_air: dry_air
+      windy_dry: windy_dry
+      min_vpd_ratio: 2.5
+      min_wind_ratio: 2.0
+      max_energy_residual_share: 0.15
+      energy_residual_floor: 5.0
+      min_vpd_le_gain: 10.0
+      max_vpd_h_change: -3.0
+      max_vpd_ts_change: -0.25
+      min_wind_le_gain: 8.0
+      max_open_water_factor: 2.5
+
+baselines:
+  must_pass:
+    - reference_penman_monteith
+  must_fail:
+    reference_vpd_blind: penman_monteith_vpd_response
+    reference_wind_blind: penman_monteith_vpd_response
+    reference_vpd_inverted: penman_monteith_vpd_response
+    reference_pm_energy_unbalanced: penman_monteith_vpd_response
+  must_fail_only:
+    - reference_vpd_blind
+    - reference_wind_blind
+    - reference_vpd_inverted
+    - reference_pm_energy_unbalanced
+
+provenance: >
+  Synthetic hourly bare wet-soil atmospheric-demand counterfactual generated at
+  run time from the recorded seed. All three variants share byte-identical
+  radiation, temperature, rainfall, surface pressure, and static properties,
+  varying only specific humidity (`huss`) and wind speed (`sfcWind`).

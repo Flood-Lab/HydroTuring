@@ -191,6 +191,11 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_fixed_geometry",
     "reference_roughness_blind",
     "reference_clamped_roughness",
+    "reference_penman_monteith",
+    "reference_vpd_blind",
+    "reference_wind_blind",
+    "reference_vpd_inverted",
+    "reference_pm_energy_unbalanced",
 }
 
 

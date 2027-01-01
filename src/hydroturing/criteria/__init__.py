@@ -33,6 +33,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     human,
     interception,
     limits,
+    penman_monteith,
     radiation,
     recharge_ordering,
     rating,

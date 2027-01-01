@@ -148,6 +148,7 @@ Every one is binary.
 | `radiative_identity` | upward longwave equals what the reported surface temperature emits plus the reflected downward longwave, at every step, within the larger of a relative tolerance and an absolute floor; emissivity comes from `static.json` | one run, instantaneous values |
 | `soil_heat_storage` | interval boundary heat input agrees with fixed-layer temperature change and prescribed heat capacity | one run, separate heating/recovery phases |
 | `melt_energy` | over a labelled melt block, the surface energy residual equals the fusion the reported ice change demanded plus what warming the pack cost; the ice is `snw - lwsnl` and the warming is `-d(csnow)`, both self-reported, so the two rows it differences carry seven contract checks, one of them read on every step | one run, labelled blocks |
+| `penman_monteith_vpd_response` | across `humid`, `dry_air` and `windy_dry` runs under identical downward radiation, verifies Clausius-Clapeyron sub-saturation positivity, albedo-free differential First-Law closure `d(hfls + hfss + hfg + rlus) ~= 0`, VPD-driven evaporation gain and evaporative cooling bounded by open-water aerodynamic scaling, and wind-driven aerodynamic evaporation enhancement | paired runs, three atmospheric-demand variants |
 | `routing_conservation` | the channel store is non-negative and never exceeds `max_lag_days` of the largest recent runoff, plus `min_allowance_mm` | one run |
 | `lag_time_bounds` | rainfall-to-runoff peak lag lies inside a broad duration-corrected Snyder envelope derived from public catchment geometry | paired runs, a geometry ladder |
 | `scaling_monotonicity` | peak lag does not materially reverse and grows by a resolvable amount across catchment scales | paired runs, a geometry ladder |
@@ -522,6 +523,11 @@ The reference models available today:
 | `reference_radiative` | the coupled reference with a skin: temperature from the sensible flux through a fixed conductance, upward longwave from that skin at the given emissivity | nothing, it must pass the radiation probe |
 | `reference_air_emitter` | reports the skin's temperature but emits at the air's, reflected sky unchanged | `radiative_identity` |
 | `reference_no_reflection` | reports emission alone as the total upward longwave, the reflected sky left out | `radiative_identity` |
+| `reference_penman_monteith` | coupled nonlinear Penman-Monteith, Stefan-Boltzmann gray-body, soil thermal slab, and water-bucket reference; solves exact hourly energy balance for `ts` with Clausius-Clapeyron vapor pressure and wind-dependent aerodynamic conductance | nothing, it must pass `energy/vpd-evaporative-response` |
+| `reference_vpd_blind` | Priestley-Taylor equilibrium evaporation that closes water, radiative, latent-heat, and energy budgets while ignoring `huss` and `sfcWind` | `penman_monteith_vpd_response` only |
+| `reference_wind_blind` | coupled Penman-Monteith that responds to VPD and closes all single-run budgets while holding wind speed fixed at 2.0 m/s | `penman_monteith_vpd_response` only |
+| `reference_vpd_inverted` | coupled energy-water model with inverted relative-humidity response (`RH -> 1 - RH`), so drier air suppresses evaporation while closing all single-run budgets | `penman_monteith_vpd_response` only |
+| `reference_pm_energy_unbalanced` | decoupled model whose evaporation and latent heat respond cleanly to VPD and wind while sensible, ground, longwave, and skin temperature remain fixed at a reference atmosphere | `penman_monteith_vpd_response` only |
 | `reference_snow_bypass` | sends part of snowfall directly to soil around the snowpack while preserving catchment mass | `closure` |
 | `reference_cold_leak` | the bucket with a tenth of every fall in the river the same day, snow included; reports runoff alone | `frozen_pulse` |
 | `reference_calendar_melt` | the bucket with a snowpack that stores and melts by the date and never reads the air; reports runoff alone | `frozen_pulse` |

@@ -71,19 +71,19 @@ not.
 
 ## The probes
 
-Forty-nine: thirty-three under mass, seven under energy and nine under momentum.
+Fifty: thirty-three under mass, eight under energy and nine under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
 hand-written FLEX models and the NWS's SAC-SMA with Snow-17, must pass
-every probe that can ask them anything; six of the seven energy probes and
+every probe that can ask them anything; seven of the eight energy probes and
 the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`, and
 `mass/frozen-storage-hold` leaves out the two FLEX models, which have no snow
 store. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fifteen of the forty-nine require no model output
+with any probe pull request. Fifteen of the fifty require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -149,6 +149,7 @@ are welcome too.
 | [`energy/radiation-consistency`](probes/energy/radiation-consistency) | energy | The surface temperature a model reports and the upward longwave it reports: do they describe one surface, hour by hour, at the emissivity it was given? | `reference_air_emitter`, `reference_no_reflection` |
 | [`energy/soil-heat-storage-consistency`](probes/energy/soil-heat-storage-consistency) | energy | Does heat retained in a soil layer agree with its temperature change during heating and recovery? | `reference_frozen_soil`, `reference_half_soil` |
 | [`energy/snowmelt-energy-water`](probes/energy/snowmelt-energy-water) | energy | A pack built over a cold winter and then melted down over a dry block that opens below -14 C and warms through zero: does the surface energy budget pay both the fusion for the ice that changed phase and the cold content of warming the pack? | `reference_degree_day`, `reference_warming_free` |
+| [`energy/vpd-evaporative-response`](probes/energy/vpd-evaporative-response) | energy | Three hourly runs under identical radiation stepping atmospheric vapor pressure deficit and wind speed: do evaporation and latent heat rise, does the surface cool within open-water aerodynamic scaling, and does differential First-Law energy `d(hfls + hfss + hfg + rlus) ~= 0` hold? | `reference_vpd_blind`, `reference_wind_blind`, `reference_vpd_inverted`, `reference_pm_energy_unbalanced` |
 | [`mass/exchange-response`](probes/mass/exchange-response) | mass | A declared head-driven exchange must respond to its external head: the same weather with the prescribed head as given, raised and lowered from the first scored step — a model that declares it consumes the head must answer with more inflow when it is raised and less when lowered, by at least a share of how much its own exchange moves that any head-driven boundary clears. | `reference_noise_sink`, `reference_token_exchange` |
 | [`momentum/routing-conservation`](probes/momentum/routing-conservation) | momentum | The channel store is never negative and never holds more than its hydrograph can. | `reference_stuck_router`, `reference_leaky_router` |
 | [`momentum/routing-lag-consistency`](probes/momentum/routing-lag-consistency) | momentum | The same isolated storm crosses four synthetic catchment geometries: does the runoff peak lie on a broad Snyder travel-time scale and grow across the geometry ladder? | `reference_instant_router`, `reference_inverse_router` |
@@ -173,10 +174,10 @@ hand-written conceptual models from
 and the NWS's SAC-SMA with Snow-17 must pass every probe that can ask them
 anything, so a probe that fails one is wrong until shown otherwise. All four
 report water and no energy, so all four are N/A, with reason INCOMPLETE, on
-the six probes that need an energy output: the four that need the latent,
+the seven probes that need an energy output: the five that need the latent,
 sensible and ground heat fluxes, `energy/latent-heat-et-consistency`,
-`energy/evaporative-partition`, `energy/surface-energy-closure` and
-`energy/snowmelt-energy-water`, and
+`energy/evaporative-partition`, `energy/surface-energy-closure`,
+`energy/snowmelt-energy-water` and `energy/vpd-evaporative-response`, and
 `energy/radiation-consistency`, which needs a surface temperature and its
 upward longwave, and `energy/soil-heat-storage-consistency`, which needs
 layer boundary heat fluxes and soil temperature. Not scored rather than passing: they have not
@@ -245,7 +246,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `vic` | 21 / 25 | 1 / 4 | – | 22 / 29 |
 | `mhm` | 24 / 25 | 1 / 1 | 1 / 1 | 26 / 27 |
 | `shud` | 13 / 24 | 0 / 1 | 1 / 2 | 14 / 27 |
-| `noahmp` | 20 / 26 | 3 / 5 | – | 23 / 31 |
+| `noahmp` | 20 / 26 | 4 / 6 | – | 24 / 32 |
 | `rvic` | – | – | 2 / 3 | 2 / 3 |
 | `mizuroute` | – | – | 2 / 3 | 2 / 3 |
 | `flex_lumped` | 23 / 23 | 1 / 1 | 6 / 6 | 30 / 30 |
@@ -286,10 +287,10 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | [`vic`](models/vic) | submitted | VIC 5.1.0's classic driver. It refuses a daily row, shown on the unmodified executable, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 22 of 29 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` VIC never reads, and its `rlus` leaves out reflected longwave, `(1 - eps) * rlds`, on all 720 steps of `energy/radiation-consistency`. |
 | [`mhm`](models/mhm) | submitted | mHM v5.13.4 with its routing module mRM, compiled unmodified from upstream's sources, on one cell. | **FAIL (VIOLATION)**, 26 of 27 probes passed. The budget closes. Its one failure: it has no withdrawal term, so all 380 mm of the prescribed withdrawal on `mass/human-abstraction` goes unaccounted for. `mass/area-invariance` does not exercise its multiscale parameter regionalisation here. |
 | [`shud`](models/shud) | submitted | SHUD, the Simulator for Hydrologic Unstructured Domains, at upstream's master, `851fb8c`, past the canopy fix `0958682c78da` that no tag carries, on a minimal mesh. | **FAIL (VIOLATION)**, 14 of 27 probes passed. What remains is a double count in ET and solver noise at upstream's tolerance. The tag the proposal names, `cpu-accel-v1.1.1`, lost 30 to 60% of the rain to one line of `ET()` and passed 3 of 22. |
-| [`noahmp`](models/noahmp) | submitted | Noah-MP v5.2.1 through HRLDAS, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's own checks, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 23 of 31 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` Noah-MP never reads as demand, and monthly LAI keeps it moving under constant weather. |
+| [`noahmp`](models/noahmp) | submitted | Noah-MP v5.2.1 through HRLDAS, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's own checks, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 24 of 32 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` Noah-MP never reads as demand, and monthly LAI keeps it moving under constant weather. |
 | [`rvic`](models/rvic) | submitted | RVIC 1.1.1, the Lohmann routing model: a linearised Saint-Venant impulse response, built once and convolved with the inflow. | **FAIL (VIOLATION)**, 2 of 3 probes passed. Three probes can score a router with its outputs, and it passes `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation`. The impulse response has one velocity for the whole record, so the wave travels at about the same speed at every state, which is what `momentum/wave-celerity-bounds` exists to catch and is the model's design. |
 | [`mizuroute`](models/mizuroute) | submitted | mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, built with its own Makefile, unmodified, on its diffusive-wave scheme. | **FAIL (VIOLATION)**, 2 of 3 probes passed. Three probes can score a router with its outputs. On `momentum/wave-celerity-bounds` the scheme decides the verdict: the diffusive wave passes; the default impulse-response scheme shows no delay at all in these cases. On `momentum/passive-reach-attenuation` a 20 km reach given as one segment releases up to 9.6% more flood volume than entered it, past the 5% limit on one of the five gate seeds. The extra water comes out of the reach's channel storage, so mizuRoute's own budget closes; what fails is that the reach does not return to its initial storage. The verdict depends on the seed and on the segment length: in Skyan1002's runs 21 of 60 fresh seeds exceed the limit, and with five 4 km segments none does. |
-| `reference_bucket` | exact | conserves water exactly by construction | must pass every probe that can ask it anything; N/A on the six energy probes and the four groundwater-exchange probes that need outputs it does not report |
+| `reference_bucket` | exact | conserves water exactly by construction | must pass every probe that can ask it anything; N/A on the seven energy probes and the four groundwater-exchange probes that need outputs it does not report |
 | `reference_network_exact` | exact | routes the Y network without storage and conserves mass exactly | must pass `mass/routing-network-closure` |
 | `reference_network_input_rescale` | broken | rescales a prescribed headwater inflow | caught by `routing_input_fidelity` |
 | `reference_network_compensation` | broken | shifts water between the two headwater reaches | caught by `routing_reach_closure` |
@@ -582,7 +583,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-nine probes, thirty-three mass, seven energy, nine momentum, synthetic track only. More
+Suite `0.1.0`. Fifty probes, thirty-three mass, eight energy, nine momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining
