@@ -226,6 +226,23 @@ precipitation, and models that store and melt by the date rather than the air.
 
 Contributed by Spilios Dimakopoulos.
 
+### `mass/runoff-convexity-response` &middot; **merged**
+Three four-year daily runs after an identical 365-day spinup share constant warm
+temperature, constant daily PET, catchment attributes, and wet-day timing while
+scaling scored precipitation symmetrically across the water-to-energy transition
+(`high` 1.75x, `mid` 1.00x, `low` 0.25x, so `d2P == 0` at every step). Runoff
+must be strictly convex (`kappa_Q >= 0.05` net of positive `gwex` curvature),
+evaporation must be strictly concave (`kappa_E <= -0.05`), and the zero-forcing
+second-order differential water budget across all reported stores must close
+within 5% of `dP` (1 mm floor).
+*Discriminates:* linear storage-ET reservoirs that close mass and pass monotone
+`mass/precipitation-counterfactual` and seasonal `mass/rain-demand-timing`,
+saturating-runoff concave partition models, and signed-bias models whose
+individual runs stay below 5% single-run closure yet fail second-order mass
+conservation.
+Contributed by Junhao Chen (SIGS, Tsinghua University, Shenzhen; GitHub:
+yisuanwang).
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the

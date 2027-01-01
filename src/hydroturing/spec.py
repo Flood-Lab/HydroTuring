@@ -191,6 +191,9 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_fixed_geometry",
     "reference_roughness_blind",
     "reference_clamped_roughness",
+    "reference_linear_partition",
+    "reference_concave_partition",
+    "reference_curvature_leaky",
 }
 
 
