@@ -191,6 +191,10 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_fixed_geometry",
     "reference_roughness_blind",
     "reference_clamped_roughness",
+    "reference_linear_celerity_router",
+    "reference_inverted_amplitude_router",
+    "reference_linear_q_celerity",
+    "reference_amplitude_leaky_router",
 }
 
 

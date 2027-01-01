@@ -71,7 +71,7 @@ not.
 
 ## The probes
 
-Forty-nine: thirty-three under mass, seven under energy and nine under momentum.
+Fifty: thirty-three under mass, seven under energy and ten under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
@@ -83,7 +83,7 @@ the one physical model that reports `snm`, and
 `mass/frozen-storage-hold` leaves out the two FLEX models, which have no snow
 store. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fifteen of the forty-nine require no model output
+with any probe pull request. Fifteen of the fifty require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -92,7 +92,8 @@ enters directly at the routing control volume through prescribed `q_in` and
 uses only outlet `dis` to identify the local transient propagation speed from
 a paired reach-length counterfactual. `momentum/slope-roughness-monotonicity` uses the same
 interface to compare one reach under two changes of its bed, and
-`momentum/passive-reach-attenuation` to bound the peak and the dip of one flood. `ht list` prints the probes;
+`momentum/passive-reach-attenuation` to bound the peak and the dip of one flood, and
+`momentum/flood-amplitude-celerity` to verify that a larger flood wave on the same base flow propagates faster at the Manning finite-amplitude speed ratio. `ht list` prints the probes;
 [ROADMAP.md](ROADMAP.md#probes-we-want) has three further directions and
 records their claim status.
 [New probe proposals](https://github.com/Flood-Lab/HydroTuring/issues/new?template=probe_proposal.yml)
@@ -159,6 +160,7 @@ are welcome too.
 | [`momentum/slope-roughness-monotonicity`](probes/momentum/slope-roughness-monotonicity) | momentum | One reach, one small flood pulse, then a steeper or a rougher bed: does the travel time change in the direction and by the amount Manning's equation requires? | `reference_fixed_celerity`, `reference_inverted_friction`, `reference_fixed_depth_celerity`, `reference_clamped_geometry`, `reference_pulse_leak` |
 | [`momentum/passive-reach-attenuation`](probes/momentum/passive-reach-attenuation) | momentum | One flood enters a short and a long reach that add no water: does the outlet peak stay below the inlet peak, does the outflow stay above base flow, and does the longer reach not have the higher peak? | `reference_single_step_muskingum`, `reference_sharpening_router`, `reference_inverse_attenuation`, `reference_frozen_router` |
 | [`momentum/gravity-friction-invariance`](probes/momentum/gravity-friction-invariance) | momentum | Scaling bed slope by 4 and Manning roughness by 2 leaves `n / sqrt(S_0)` unchanged while steeper slope alone must lower steady depth: does stage stay invariant under compensation and drop by the Manning ratio when slope alone rises? | `reference_slope_blind`, `reference_linear_slope`, `reference_fixed_geometry`, `reference_roughness_blind`, `reference_clamped_roughness` |
+| [`momentum/flood-amplitude-celerity`](probes/momentum/flood-amplitude-celerity) | momentum | A small and a large flood wave cross the exact same reach on the same settled base flow: does the larger wave arrive faster at the exact integrated-continuity Manning speed ratio? | `reference_linear_celerity_router`, `reference_inverted_amplitude_router`, `reference_linear_q_celerity`, `reference_amplitude_leaky_router` |
 
 </details>
 
@@ -386,7 +388,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_soil_channel_park` | broken | parks 12% of wet-day storm overflow in `channel` over a fixed 80 mm soil bucket (`mrso` bit-identical) and evaporates it once soil dries, passing total-storage carryover and flux floors | caught by `soil_capacity_response` (`mrso`-only storage carryover floor alone) |
 | `reference_soil_gwex_import` | broken | leaves runoff bit-identical on a fixed 80 mm bucket while importing `gwex` on wet days into an auxiliary buffer inside `mrso` and evaporating it during drydowns | caught by `soil_capacity_response` (runoff reduction floor and `gwex`-import-netted evaporation floors) |
 | `reference_uniform_flow` | exact | converts constant effective rainfall to discharge and solves exact rectangular Manning normal depth above the declared bed | must pass `uniform_flow_friction` and `gravity_friction_invariance` |
-| `reference_saint_venant` | exact | advances one-dimensional continuity and momentum with a finite-volume solver from a non-equilibrium state; no normal-depth lookup | must pass `uniform_flow_friction`, `gravity_friction_invariance`, `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation` |
+| `reference_saint_venant` | exact | advances one-dimensional continuity and momentum with a finite-volume solver from a non-equilibrium state; no normal-depth lookup | must pass `uniform_flow_friction`, `gravity_friction_invariance`, `momentum/slope-roughness-monotonicity`, `momentum/passive-reach-attenuation` and `momentum/flood-amplitude-celerity` |
 | `reference_inverted_friction` | broken | uses the exact Manning celerity with roughness inverted, so a rougher bed speeds the pulse up | caught by `slope_roughness_ordering` |
 | `reference_fixed_depth_celerity` | broken | moves a pulse at a speed of `S^(1/2) / n`, as if the depth never adjusted: right directions, wrong sizes | caught by `slope_roughness_scaling` only |
 | `reference_clamped_geometry` | broken | uses the exact Manning celerity but clips slope and roughness to a training range | caught by `slope_roughness_scaling` |
@@ -582,7 +584,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-nine probes, thirty-three mass, seven energy, nine momentum, synthetic track only. More
+Suite `0.1.0`. Fifty probes, thirty-three mass, seven energy, ten momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining

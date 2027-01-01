@@ -25,6 +25,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     event_water_closure,
     evaporative,
     exchange,
+    flood_amplitude,
     flood_attenuation,
     froude,
     frozen_storage,

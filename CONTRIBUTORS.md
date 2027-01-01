@@ -65,6 +65,7 @@ long.
 | `momentum/slope-roughness-monotonicity` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China) |
 | `momentum/passive-reach-attenuation` | Yao Zhao (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China), JinCheng Xie (State Key Laboratory of Water Cycle and Water Security, China Institute of Water Resources and Hydropower Research, Beijing, China) |
 | `momentum/gravity-friction-invariance` | Junhao Chen (SIGS, Tsinghua University, Shenzhen) |
+| `momentum/flood-amplitude-celerity` | Junhao Chen (SIGS, Tsinghua University, Shenzhen) |
 
 ## Models
 

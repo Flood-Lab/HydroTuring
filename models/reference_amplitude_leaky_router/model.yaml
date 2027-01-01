@@ -1,0 +1,21 @@
+name: reference_amplitude_leaky_router
+version: "1.0.0"
+description: >
+  Negative control for momentum/flood-amplitude-celerity. Advances an exact
+  rectangular Manning 1D kinematic wave (matching the finite-amplitude speed
+  ratio within 0.5%) while silently dropping 10% of the excess flood discharge
+  above base flow at the outlet, isolating the pulse_volume precondition.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: []
+needs_forcing: [q_in]
+needs_static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

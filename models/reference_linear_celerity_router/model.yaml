@@ -1,0 +1,23 @@
+name: reference_linear_celerity_router
+version: "1.0.0"
+description: >
+  Negative control for momentum/flood-amplitude-celerity. Translates any
+  prescribed inflow at the exact rectangular Manning kinematic celerity
+  c_kin(Q_0) evaluated once at the initial base flow. It conserves volume
+  exactly and passes both momentum/slope-roughness-monotonicity and
+  momentum/passive-reach-attenuation, yet obeys linear amplitude superposition
+  (T_small == T_large) on flood-amplitude-celerity.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [dis]
+  states: []
+  diagnostics: []
+needs_forcing: [q_in]
+needs_static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}
