@@ -199,6 +199,9 @@ def soil_capacity_response(
             diagnostics={"failing_check": "gwex_mismatch"},
         )
 
+    # Read before the `try`, which fails the model: a case without a spinup row
+    # is the probe's error, not a violation.
+    opening = {"low": low.state0, "high": high.state0} if states else {}
     try:
         evap_low = low.volume(_finite_series(low, "evspsbl"))
         evap_high = high.volume(_finite_series(high, "evspsbl"))
@@ -213,10 +216,9 @@ def soil_capacity_response(
         for state_name in states:
             _finite_series(low, state_name)
             _finite_series(high, state_name)
-            if state_name in low.state0.index and not np.isfinite(float(low.state0[state_name])):
-                raise ValueError(f"initial '{state_name}' in low variant is non-finite")
-            if state_name in high.state0.index and not np.isfinite(float(high.state0[state_name])):
-                raise ValueError(f"initial '{state_name}' in high variant is non-finite")
+            for variant, state0 in opening.items():
+                if not np.isfinite(float(state0[state_name])):
+                    raise ValueError(f"initial '{state_name}' in {variant} variant is non-finite")
     except ValueError as exc:
         return CriterionResult(
             name="soil_capacity_response",

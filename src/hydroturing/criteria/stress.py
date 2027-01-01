@@ -188,7 +188,9 @@ def dry_down(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     # soil column's capacity; a model that reports it is not penalised for
     # having it, and one that does not report it is held to the capacities.
     for var in unbounded:
-        if var in w.state0.index:
+        # The window's columns, not state0: a model with none of these stores
+        # needs no prior state, so a zero-spinup case is still bounded.
+        if var in w.table.columns:
             bound += max(0.0, float(w.state0[var]))
     days = len(runoff) * w.dt_days
 
@@ -457,9 +459,9 @@ def monotone_response(runs: dict[str, RunResult], probe: ProbeSpec, params: dict
             )
     for name, p_total, q_total, run in ladder:
         bound = p_total + _capacity(run, keys)
-        state0 = windows[name].state0
-        if "snw" in state0.index:
-            bound += max(0.0, float(state0["snw"]))
+        w0 = windows[name]
+        if "snw" in w0.table.columns:
+            bound += max(0.0, float(w0.state0["snw"]))
         if q_total > bound * (1.0 + slack):
             failures.append(
                 f"'{name}' runs off {q_total:.0f} mm, more than the {p_total:.0f} mm that fell "
