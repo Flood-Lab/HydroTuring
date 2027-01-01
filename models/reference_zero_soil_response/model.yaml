@@ -1,0 +1,21 @@
+name: reference_zero_soil_response
+version: "1.0.0"
+description: >
+  Negative control for energy/soil-heat-capacity-response. Reports zero
+  boundary fluxes and constant soil temperature equal to
+  soil_temperature_initial; passes single-run soil_heat_storage identically
+  and is caught by the heating excitation guard in soil_heat_capacity_response.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1H
+emits:
+  fluxes: [pr, hfls, hfss, hfg, hfg_bottom]
+  states: []
+  diagnostics: [tsoil_layer]
+needs_forcing: [pr, tas, rsds, rlds]
+needs_static: [soil_heat_capacity_areal, soil_layer_depth_m, soil_temperature_initial]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

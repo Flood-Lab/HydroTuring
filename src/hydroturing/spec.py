@@ -191,6 +191,10 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_fixed_geometry",
     "reference_roughness_blind",
     "reference_clamped_roughness",
+    "reference_capacity_blind_cheater",
+    "reference_zero_soil_response",
+    "reference_overdamped_soil",
+    "reference_capacity_blind",
 }
 
 

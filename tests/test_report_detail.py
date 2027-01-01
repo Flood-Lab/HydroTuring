@@ -37,6 +37,7 @@ HEADLINES = {
     "energy/radiation-consistency": ("radiative_identity",),
     "energy/snowmelt-energy-water": ("melt_energy",),
     "energy/soil-heat-storage-consistency": ("soil_heat_storage",),
+    "energy/soil-heat-capacity-response": ("soil_heat_capacity_response",),
     "energy/surface-energy-closure": ("energy_closure_by_phase",),
     "mass/antecedent-monotonicity": ("antecedent_monotonicity",),
     "mass/area-invariance": ("invariance",),

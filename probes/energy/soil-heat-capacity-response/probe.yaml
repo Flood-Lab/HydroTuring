@@ -1,0 +1,109 @@
+id: energy/soil-heat-capacity-response
+title: Higher soil heat capacity must damp layer temperature swings and satisfy the thermodynamic inertia bracket
+law: energy
+track: synthetic
+version: 1
+
+authors:
+  - name: Junhao Chen
+    affiliation: SIGS, Tsinghua University, Shenzhen
+    github: yisuanwang
+
+description: >
+  A paired static counterfactual on the prescribed areal heat capacity
+  soil_heat_capacity_areal (C_A) of a warm, dry, snow-free bare homogeneous
+  soil layer. Two hourly variants share byte-identical radiative and
+  meteorological forcing, layer depth, initial temperature, porosity, and
+  initial water content; only solid heat capacity (and hence C_A) increases
+  by an exact factor of 2.5 from low_cap to high_cap. Both variants must close
+  the single-run layer heat budget, the heating phase must show non-trivial
+  thermal excitation, the paired differential heat budget must close, the
+  temperature-rise and stored-energy ratios must lie inside the passive
+  conduction thermodynamic bracket (E_high / E_low >= 0.95 and
+  dT_high / dT_low <= 0.92), and the higher-capacity layer must retain a
+  larger fraction of its excess temperature 12 hours into dark recovery.
+
+requires:
+  fluxes: [hfg, hfg_bottom]
+  states: []
+  diagnostics: [tsoil_layer]
+  forcing: [pr, tas, rsds, rlds]
+  static: [soil_heat_capacity_areal, soil_layer_depth_m, soil_temperature_initial]
+
+case:
+  generator: generate.py
+  n_seeds: 5
+  timestep: PT1H
+  period_days: 3
+  spinup_days: 1
+  # Preserve the entire 12-hour heating and 60-hour recovery sequence.
+  min_window_days: 3
+  max_output_mb: 2.0
+  max_runtime_s: 60
+  variants: [low_cap, high_cap]
+
+criteria:
+  # Check 1: single-run layer heat-storage closure in both variants, heating
+  # and recovery scored separately (5% of mean |hfg - hfg_bottom|, 1 W m-2 floor).
+  - soil_heat_storage:
+      capacity: soil_heat_capacity_areal
+      temperature: tsoil_layer
+      top: hfg
+      bottom: hfg_bottom
+      threshold: 0.05
+      floor: 1.0
+      segment_column: _phase
+      all_variants: true
+
+  # Checks 2-5 bundled in one registered paired criterion:
+  # - heating excitation guard: dT_low >= 0.5 K and Q_low / tau_h >= 2.0 W m-2
+  # - paired differential closure: |R_pair| <= max(0.05 * (|Q_low|+|Q_high|)/(2*tau_h), 1.0 W m-2)
+  #   (denominator sits in 22-50 W m-2 across the sampling box)
+  # - thermodynamic inertia bracket: E_high / E_low >= 0.95 (5% margin on passive
+  #   conduction limit 1.0) and dT_high / dT_low <= 0.92 (8% damping gate)
+  # - dark-recovery thermal memory at +12 h: f_high > f_low
+  - soil_heat_capacity_response:
+      low: low_cap
+      high: high_cap
+      capacity: soil_heat_capacity_areal
+      temperature: tsoil_layer
+      top: hfg
+      bottom: hfg_bottom
+      segment_column: _phase
+      heating_phase: heating
+      recovery_phase: recovery
+      recovery_hours: 12
+      min_dT_low_k: 0.5
+      min_mean_net_flux_w_m2: 2.0
+      pair_closure_threshold: 0.05
+      pair_closure_floor_w_m2: 1.0
+      min_energy_ratio: 0.95
+      max_dT_ratio: 0.92
+
+baselines:
+  # None of the four water-only catchment baselines has a configurable soil
+  # thermal layer; see README.md and docs/writing-a-probe.md#baselines.
+  must_pass: [reference_soil_heat]
+  must_fail:
+    # Ignores soil_heat_capacity_areal in its temperature solver and fakes
+    # hfg_bottom = hfg - C_A * dT/dt to close the single-run budget identically.
+    reference_capacity_blind_cheater: soil_heat_capacity_response
+    # Reports zero fluxes and constant temperature (closes single-run budget).
+    reference_zero_soil_response: soil_heat_capacity_response
+    # Scales dT as 1 / r_C^2 while closing the single-run budget (violates
+    # the lower passive-conduction energy bound E_high / E_low >= 0.95).
+    reference_overdamped_soil: soil_heat_capacity_response
+    # Fixed internal heat capacity without faking hfg_bottom (fails both).
+    reference_capacity_blind: soil_heat_capacity_response
+  must_fail_only:
+    - reference_capacity_blind_cheater
+    - reference_zero_soil_response
+    - reference_overdamped_soil
+
+provenance: >
+  Synthetic, generated at run time from the recorded seed. Layer depth, low
+  solid heat capacity, initial temperature and incoming shortwave are drawn
+  once per seed before branching on variant (low_cap, high_cap), where
+  high_cap multiplies soil_heat_capacity_areal by 2.5 via solid heat capacity
+  at fixed depth, porosity and initial dry moisture. Proposal:
+  https://github.com/Flood-Lab/HydroTuring/issues/296.

@@ -71,19 +71,19 @@ not.
 
 ## The probes
 
-Forty-nine: thirty-three under mass, seven under energy and nine under momentum.
+Fifty: thirty-three under mass, eight under energy and nine under momentum.
 Each was merged only after the acceptance gate saw it pass its declared
 exact reference and fail a purpose-built broken one on the named criterion.
 Four physical models, a bucket that conserves water exactly, two
 hand-written FLEX models and the NWS's SAC-SMA with Snow-17, must pass
-every probe that can ask them anything; six of the seven energy probes and
+every probe that can ask them anything; seven of the eight energy probes and
 the four groundwater-exchange probes need outputs they do not report and are not
 scored for them; `mass/snowpack-mass-closure` scores only `sacsma_snow17`,
 the one physical model that reports `snm`, and
 `mass/frozen-storage-hold` leaves out the two FLEX models, which have no snow
 store. A probe that fails a
 physical model is examined before the model is; that is the first thing done
-with any probe pull request. Fifteen of the forty-nine require no model output
+with any probe pull request. Fifteen of the fifty require no model output
 beyond runoff. That output-only count includes `momentum/routing-lag-consistency`,
 which is eligible only when the model also declares that it consumes `pr` and
 the three geometry inputs `area_km2`, `main_channel_length_km` and
@@ -148,6 +148,7 @@ are welcome too.
 | [`energy/surface-energy-closure`](probes/energy/surface-energy-closure) | energy | Does each day and night close its hourly surface energy budget, without opposite errors cancelling? | `reference_diurnal_bias` |
 | [`energy/radiation-consistency`](probes/energy/radiation-consistency) | energy | The surface temperature a model reports and the upward longwave it reports: do they describe one surface, hour by hour, at the emissivity it was given? | `reference_air_emitter`, `reference_no_reflection` |
 | [`energy/soil-heat-storage-consistency`](probes/energy/soil-heat-storage-consistency) | energy | Does heat retained in a soil layer agree with its temperature change during heating and recovery? | `reference_frozen_soil`, `reference_half_soil` |
+| [`energy/soil-heat-capacity-response`](probes/energy/soil-heat-capacity-response) | energy | Raising prescribed soil areal heat capacity by 2.5x under identical radiative heating: do both runs close layer heat storage, does the paired differential budget close, does the temperature-rise ratio stay inside the passive-conduction inertia bracket, and does higher heat capacity retain more heat into dark recovery? | `reference_capacity_blind_cheater`, `reference_zero_soil_response`, `reference_overdamped_soil`, `reference_capacity_blind` |
 | [`energy/snowmelt-energy-water`](probes/energy/snowmelt-energy-water) | energy | A pack built over a cold winter and then melted down over a dry block that opens below -14 C and warms through zero: does the surface energy budget pay both the fusion for the ice that changed phase and the cold content of warming the pack? | `reference_degree_day`, `reference_warming_free` |
 | [`mass/exchange-response`](probes/mass/exchange-response) | mass | A declared head-driven exchange must respond to its external head: the same weather with the prescribed head as given, raised and lowered from the first scored step — a model that declares it consumes the head must answer with more inflow when it is raised and less when lowered, by at least a share of how much its own exchange moves that any head-driven boundary clears. | `reference_noise_sink`, `reference_token_exchange` |
 | [`momentum/routing-conservation`](probes/momentum/routing-conservation) | momentum | The channel store is never negative and never holds more than its hydrograph can. | `reference_stuck_router`, `reference_leaky_router` |
@@ -245,7 +246,7 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `vic` | 21 / 25 | 1 / 4 | – | 22 / 29 |
 | `mhm` | 24 / 25 | 1 / 1 | 1 / 1 | 26 / 27 |
 | `shud` | 13 / 24 | 0 / 1 | 1 / 2 | 14 / 27 |
-| `noahmp` | 20 / 26 | 3 / 5 | – | 23 / 31 |
+| `noahmp` | 20 / 26 | 4 / 6 | – | 24 / 32 |
 | `rvic` | – | – | 2 / 3 | 2 / 3 |
 | `mizuroute` | – | – | 2 / 3 | 2 / 3 |
 | `flex_lumped` | 23 / 23 | 1 / 1 | 6 / 6 | 30 / 30 |
@@ -286,10 +287,10 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | [`vic`](models/vic) | submitted | VIC 5.1.0's classic driver. It refuses a daily row, shown on the unmodified executable, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 22 of 29 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` VIC never reads, and its `rlus` leaves out reflected longwave, `(1 - eps) * rlds`, on all 720 steps of `energy/radiation-consistency`. |
 | [`mhm`](models/mhm) | submitted | mHM v5.13.4 with its routing module mRM, compiled unmodified from upstream's sources, on one cell. | **FAIL (VIOLATION)**, 26 of 27 probes passed. The budget closes. Its one failure: it has no withdrawal term, so all 380 mm of the prescribed withdrawal on `mass/human-abstraction` goes unaccounted for. `mass/area-invariance` does not exercise its multiscale parameter regionalisation here. |
 | [`shud`](models/shud) | submitted | SHUD, the Simulator for Hydrologic Unstructured Domains, at upstream's master, `851fb8c`, past the canopy fix `0958682c78da` that no tag carries, on a minimal mesh. | **FAIL (VIOLATION)**, 14 of 27 probes passed. What remains is a double count in ET and solver noise at upstream's tolerance. The tag the proposal names, `cpu-accel-v1.1.1`, lost 30 to 60% of the rain to one line of `ET()` and passed 3 of 22. |
-| [`noahmp`](models/noahmp) | submitted | Noah-MP v5.2.1 through HRLDAS, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's own checks, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 23 of 31 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` Noah-MP never reads as demand, and monthly LAI keeps it moving under constant weather. |
+| [`noahmp`](models/noahmp) | submitted | Noah-MP v5.2.1 through HRLDAS, the land scheme of the National Water Model and WRF. One 86400 s step stops upstream's own checks, so a daily row is held flat over 24 hourly solver steps. | **FAIL (VIOLATION)**, 24 of 32 probes passed. Its water budget closes, and `mass/catchment-closure` passes. ET exceeds a `pet` Noah-MP never reads as demand, and monthly LAI keeps it moving under constant weather. |
 | [`rvic`](models/rvic) | submitted | RVIC 1.1.1, the Lohmann routing model: a linearised Saint-Venant impulse response, built once and convolved with the inflow. | **FAIL (VIOLATION)**, 2 of 3 probes passed. Three probes can score a router with its outputs, and it passes `momentum/slope-roughness-monotonicity` and `momentum/passive-reach-attenuation`. The impulse response has one velocity for the whole record, so the wave travels at about the same speed at every state, which is what `momentum/wave-celerity-bounds` exists to catch and is the model's design. |
 | [`mizuroute`](models/mizuroute) | submitted | mizuRoute v3.1.1, ESCOMP's stand-alone river routing model, built with its own Makefile, unmodified, on its diffusive-wave scheme. | **FAIL (VIOLATION)**, 2 of 3 probes passed. Three probes can score a router with its outputs. On `momentum/wave-celerity-bounds` the scheme decides the verdict: the diffusive wave passes; the default impulse-response scheme shows no delay at all in these cases. On `momentum/passive-reach-attenuation` a 20 km reach given as one segment releases up to 9.6% more flood volume than entered it, past the 5% limit on one of the five gate seeds. The extra water comes out of the reach's channel storage, so mizuRoute's own budget closes; what fails is that the reach does not return to its initial storage. The verdict depends on the seed and on the segment length: in Skyan1002's runs 21 of 60 fresh seeds exceed the limit, and with five 4 km segments none does. |
-| `reference_bucket` | exact | conserves water exactly by construction | must pass every probe that can ask it anything; N/A on the six energy probes and the four groundwater-exchange probes that need outputs it does not report |
+| `reference_bucket` | exact | conserves water exactly by construction | must pass every probe that can ask it anything; N/A on the seven energy probes and the four groundwater-exchange probes that need outputs it does not report |
 | `reference_network_exact` | exact | routes the Y network without storage and conserves mass exactly | must pass `mass/routing-network-closure` |
 | `reference_network_input_rescale` | broken | rescales a prescribed headwater inflow | caught by `routing_input_fidelity` |
 | `reference_network_compensation` | broken | shifts water between the two headwater reaches | caught by `routing_reach_closure` |
@@ -319,9 +320,13 @@ drawn into `res/` from `models/result.csv` by `python3 scripts/site_standings.py
 | `reference_snow_energy` | exact | an energy-balance snowpack: melt bought with `max(0, Rn - H - LE - G) / lambda_f`, liquid held in the pore space and reported as `lwsnl`, cold content carried as an energy deficit and reported as `csnow` | must pass every criterion of `energy/snowmelt-energy-water`; supports daily and hourly steps |
 | `reference_degree_day` | broken | the same snowpack melted on air temperature through a degree-day factor, with a surface energy budget that closes around its evaporation alone, so nothing charges the fusion | caught by `melt_energy` |
 | `reference_warming_free` | broken | melts on the energy actually available and reports its cold content honestly, but charges its budget for the fusion alone, so the pack warms towards 0 °C for nothing | caught by `melt_energy` |
-| `reference_soil_heat` | exact | a synthetic fixed-layer fixture driven by incoming radiation, with prescribed depth, heat capacity and initial temperature | must pass `soil_heat_storage`; checks budget consistency, not temperature accuracy |
+| `reference_soil_heat` | exact | a synthetic fixed-layer fixture driven by incoming radiation, with prescribed depth, heat capacity and initial temperature | must pass `soil_heat_storage` and `soil_heat_capacity_response` |
 | `reference_frozen_soil` | broken | retains the conductive fluxes but reports a frozen soil temperature | caught by `soil_heat_storage` |
 | `reference_half_soil` | broken | retains the conductive fluxes but halves the reported soil-temperature change | caught by `soil_heat_storage` |
+| `reference_capacity_blind_cheater` | broken | integrates temperature with a fixed internal heat capacity and fabricates `hfg_bottom` to close the single-run budget | caught by `soil_heat_capacity_response` only |
+| `reference_zero_soil_response` | broken | reports zero boundary fluxes and constant soil temperature | caught by `soil_heat_capacity_response` only |
+| `reference_overdamped_soil` | broken | scales temperature rise inversely as `C_A^2` while adjusting `hfg_bottom` to close the single-run budget | caught by `soil_heat_capacity_response` only |
+| `reference_capacity_blind` | broken | integrates temperature with a fixed internal heat capacity without altering `hfg_bottom` | caught by `soil_heat_storage` and `soil_heat_capacity_response` |
 | `reference_spatial_loss` | broken | Attribute-dependent loss fault; exact bucket in the declared reference domain | caught by `closure` |
 | `reference_spatial_gain` | broken | Attribute-dependent gain fault; exact bucket in the declared reference domain | caught by `closure` |
 | `reference_spatial_capacity` | broken | Fixed storage-output offset outside the declared reference domain | caught by `state_bounds` |
@@ -582,7 +587,7 @@ where that conversation happens, before and alongside the issues.
 
 ## Status
 
-Suite `0.1.0`. Forty-nine probes, thirty-three mass, seven energy, nine momentum, synthetic track only. More
+Suite `0.1.0`. Fifty probes, thirty-three mass, eight energy, nine momentum, synthetic track only. More
 energy and momentum probes, and the real-data track, are next. The harness runs paired cases and
 scores labelled regimes; spatial and temporal closure, counterfactual response
 and invariance are represented in the suite. The roadmap lists the remaining
