@@ -26,8 +26,8 @@ from __future__ import annotations
 import numpy as np
 
 from hydroturing.criteria.base import (
-    FAIL, PASS, CriterionResult, Window, criterion, make_window, reported_states, segments,
-    storage_at,
+    FAIL, PASS, CriterionResult, Window, criterion, make_window, refuse_non_finite,
+    reported_states, segments, storage_at,
 )
 from hydroturing.protocol import RunResult
 from hydroturing.spec import UNITS, ProbeSpec
@@ -186,6 +186,12 @@ def closure(run: RunResult, probe: ProbeSpec, params: dict) -> CriterionResult:
     else:
         states = tuple(states)
 
+    # The verdict needs a store only where a budget opens and closes, but the step
+    # residuals and the exact-closure flag below read every row of it.
+    refused = refuse_non_finite("closure", w, (*sinks, *sources, *states), initial=states)
+    if refused:
+        return refused
+
     storage = w.storage(states)
     storage_change = float(storage[-1]) - w.storage_initial(states)
 
@@ -271,6 +277,11 @@ def forcing_fidelity(run: RunResult, probe: ProbeSpec, params: dict) -> Criterio
     rtol = float(params.get("rtol", 1e-6))
     variables = params.get("variables", ["pr"])
     w = make_window(run, probe)
+    refused = refuse_non_finite(
+        "forcing_fidelity", w, [v for v in variables if v in w.forcing.columns]
+    )
+    if refused:
+        return refused
 
     worst_var, worst = None, 0.0
     for var in variables:

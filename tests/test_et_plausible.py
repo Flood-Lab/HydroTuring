@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import runpy
 
 import pandas as pd
@@ -52,3 +53,12 @@ def test_a_record_that_takes_water_from_the_air_overall_fails(table, case, probe
 def test_the_ceiling_allows_single_precision_and_nothing_more(table, case, probe, excess, status):
     table["evspsbl"] = case.forcing["pet"].to_numpy(dtype=float) * (1.0 + excess)
     assert scored(table, case, probe).status == status
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_a_missing_value_fails_where_there_is_no_potential_et_to_bound_it(table, case, probe, value):
+    """Without a ceiling only the sign of the total is checked, and a NaN is not negative."""
+    table.loc[len(table) - 10, "evspsbl"] = value
+    unbounded = replace(case, forcing=case.forcing.drop(columns="pet"))
+    result = scored(table, unbounded, probe)
+    assert result.status == FAIL and "'evspsbl'" in result.message

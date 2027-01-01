@@ -30,6 +30,7 @@ from hydroturing.criteria.base import (
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
     reported_states,
 )
 from hydroturing.criteria.closure import term_depth
@@ -249,11 +250,7 @@ def response_sign(
         if column not in control.forcing.columns:
             raise ValueError(f"response_sign needs '{column}' in the forcing")
 
-    per_variant: dict[str, dict] = {}
-    failures: list[str] = []
-    weakest: tuple[float, float] | None = None  # (signed margin, share) of the lead variable
-    lead = next(iter(expect))
-
+    windows, driver_change = {}, {}
     for name in perturbed_names:
         if name not in runs:
             raise ValueError(
@@ -285,6 +282,21 @@ def response_sign(
                 f"variant '{name}' does not change {driver}; the generator has to "
                 "move the driver for the response to be attributable"
             )
+        windows[name], driver_change[name] = perturbed, delta_driver
+
+    refused = refuse_non_finite(
+        "response_sign", {str(params.get("control", "control")): control, **windows}, expect
+    )
+    if refused:
+        return refused
+
+    per_variant: dict[str, dict] = {}
+    failures: list[str] = []
+    weakest: tuple[float, float] | None = None  # (signed margin, share) of the lead variable
+    lead = next(iter(expect))
+
+    for name, perturbed in windows.items():
+        delta_driver = driver_change[name]
         pushed = "more" if delta_driver > 0 else "less"
 
         shares: dict[str, float] = {}

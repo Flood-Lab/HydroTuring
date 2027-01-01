@@ -210,27 +210,27 @@ def test_a_hole_in_a_declared_exchange_fails(name, outflow, row, value):
     run.table.loc[row, "gwex"] = value
     r = get(name)(run, ROUTED, routing_params(name, sinks=[outflow]))
     assert r.status == FAIL, r.message
-    if name == "regime_transfer":
-        day = run.table["time"].iloc[row]
-        assert r.value is None
-        assert f"'gwex' (1, the first on {day})" in r.message
+    day = run.table["time"].iloc[row]
+    assert r.value is None
+    assert f"'gwex' (1, the first on {day})" in r.message
 
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf")])
 @pytest.mark.parametrize("var, row", [
     ("gw", 9),        # the state carried in from the spinup
-    ("gw", 60),       # inside a stretch, where the budget does not read it
+    ("gw", 60),       # inside a stretch, where the verdict does not need it
     ("gw", 149),      # the end of one stretch and the start of the next
     ("gw", 199),      # the end of the record
     ("channel", 149),
     ("mrro", 50),
 ])
-def test_a_hole_in_a_store_or_a_sink_fails_regime_transfer(var, row, value):
+@pytest.mark.parametrize("name", ["closure", "regime_transfer"])
+def test_a_hole_in_a_store_or_a_sink_fails(name, var, row, value):
     run = lossy_when_high()
     if var not in run.table:
         run.table[var] = 0.0
     run.table.loc[row, var] = value
-    r = get("regime_transfer")(run, ROUTED, routing_params("regime_transfer"))
+    r = get(name)(run, ROUTED, routing_params(name))
     assert r.status == FAIL, r.message
     assert r.value is None
     assert f"'{var}'" in r.message
