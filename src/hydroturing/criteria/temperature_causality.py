@@ -11,7 +11,9 @@ from hydroturing.criteria.base import (
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
 )
+from hydroturing.criteria.response import lookup
 from hydroturing.criteria.snow_response import _declares_no_snow
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
@@ -34,7 +36,10 @@ def temperature_causality(
     runs: dict[str, RunResult], probe: ProbeSpec, params: dict
 ) -> CriterionResult:
     """A response before the first temperature change always takes precedence."""
-    control, cold = runs["control"], runs["cool4"]
+    control_name = str(params.get("control", "control"))
+    cooled_name = str(params.get("cooled", "cool4"))
+    control = lookup(runs, control_name, "control")
+    cold = lookup(runs, cooled_name, "cooled")
     a, b = (make_window(run, probe) for run in (control, cold))
     if not control.case.forcing[["time", "pr", "pet"]].equals(
         cold.case.forcing[["time", "pr", "pet"]]
@@ -52,16 +57,20 @@ def temperature_causality(
     split = int(changed[0])
     when = str(a.forcing["time"].iloc[split])
 
-    left, right = {}, {}
-    for name in ("mrro", "snw", "snm"):
-        if name != "mrro" and name not in a.table and name not in b.table:
-            continue
-        for table, series in ((a.table, left), (b.table, right)):
-            if name not in table:
-                raise ValueError(f"both runs must report {name}")
-            series[name] = table[name].to_numpy(dtype=float)
-            if not np.isfinite(series[name]).all():
-                return CriterionResult("temperature_causality", FAIL, f"non-finite {name}")
+    columns = ["mrro"]
+    for name in ("snw", "snm"):
+        if name in a.table or name in b.table:
+            columns.append(name)
+    for name in columns:
+        if name not in a.table or name not in b.table:
+            raise ValueError(f"both runs must report {name}")
+    refused = refuse_non_finite(
+        "temperature_causality", {control_name: a, cooled_name: b}, columns
+    )
+    if refused:
+        return refused
+    left = {name: a.table[name].to_numpy(dtype=float) for name in columns}
+    right = {name: b.table[name].to_numpy(dtype=float) for name in columns}
 
     rtol = float(params.get("rtol", 1e-6))
     limit = float(params.get("min_response_mm_day", 0.01))

@@ -13,7 +13,8 @@ unavailable on the day it simulated.
 
 The [rain test](../causality) changes precipitation. The
 [snow cooling test](../snow-cooling-response) starts cooling on the first
-scored day. Here the two runs share that generator's first 365 days of
+scored day. This probe keeps its own copy of the weather equations so the
+two experiments can evolve independently. Both runs share 365 days of
 spinup **and** the next 365 scored days. Starting on day 731, only the cold
 season of the second run is 4 °C cooler. Dates, precipitation, potential
 evaporation and catchment properties stay fixed. Each pair covers 2,190 days.

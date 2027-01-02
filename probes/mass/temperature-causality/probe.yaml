@@ -34,6 +34,8 @@ case:
 
 criteria:
   - temperature_causality:
+      control: control
+      cooled: cool4
       # Identical histories agree to numerical precision. Scale each output
       # by its own control peak before cooling, floored at 1 mm or 1 mm/day.
       # A large later melt pulse must never relax this tolerance.
@@ -51,5 +53,6 @@ baselines:
     reference_snowless: temperature_causality
 
 provenance: >
-  Synthetic. Reuse mass/snow-cooling-response weather with a one-year delay
-  in the onset of cooling. All variants are generated from the same seed.
+  Synthetic. The local generator reproduces the continental weather of
+  mass/snow-cooling-response with a one-year delay in the onset of cooling.
+  Both variants use the same seed.

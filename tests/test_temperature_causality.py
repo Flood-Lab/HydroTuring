@@ -1,5 +1,8 @@
 """Temperature may change runoff on the intervention day, never before it."""
 
+from dataclasses import replace
+from hashlib import sha256
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -15,6 +18,18 @@ from hydroturing.seeds import gate_seeds
 @pytest.fixture(scope="module")
 def probe():
     return registry.find_probe("mass/temperature-causality")
+
+
+@pytest.mark.parametrize("variant, expected", [
+    ("control", "509b5849ea9f709380f0d471ce82ada667d38a1abe5ed8e36f36683581211ee0"),
+    ("cool4", "5abc30d3a58090c3737c51ba6d7442d4bf87d559ae08727ef86f74bbb5a04f72"),
+])
+def test_version_one_weather_matches_archived_runs(probe, variant, expected):
+    # First gate seed of the archived experiment. Use the generator's six
+    # decimals and fixed line endings on every platform.
+    case = build_case(probe, 1945015686, variant)
+    data = case.forcing.to_csv(index=False, float_format="%.6f", lineterminator="\n")
+    assert sha256(data.encode()).hexdigest() == expected
 
 
 def test_only_later_cold_seasons_change(probe):
@@ -44,6 +59,21 @@ def pair(probe):
 def score(pair, probe):
     result, = evaluate_criteria(pair, probe)
     return result
+
+
+def test_custom_variant_names_are_used_for_scoring_and_diagnostics(pair, probe):
+    criterion, = probe.criteria
+    params = dict(criterion.params, control="baseline", cooled="winter")
+    renamed = replace(probe, variants=("baseline", "winter"),
+                      criteria=(replace(criterion, params=params),))
+    runs = {"baseline": pair["control"], "winter": pair["cool4"]}
+    assert score(runs, renamed).passed
+    runs["winter"].table.loc[[730, 731], "mrro"] = np.nan
+    result = score(runs, renamed)
+    assert not result.passed
+    assert result.diagnostics["non_finite_terms"] == [
+        "'mrro' (2, the first on 2001-12-31) in variant 'winter'"
+    ]
 
 
 def test_only_scored_history_sets_tolerance(pair, probe):
@@ -102,6 +132,10 @@ def test_nonfinite_output_fails_even_after_the_split(pair, probe, var):
     pair["cool4"].table.loc[1033, var] = np.inf
     result = score(pair, probe)
     assert not result.passed and "non-finite" in result.message
+    when = pair["cool4"].case.forcing.time.iloc[1033]
+    term = f"'{var}' (1, the first on {when}) in variant 'cool4'"
+    assert result.diagnostics["non_finite_terms"] == [term]
+    assert term in result.message
 
 
 @pytest.mark.parametrize("var", ["pr", "pet", "tas"])
