@@ -1,0 +1,55 @@
+id: momentum/froude-similarity
+title: Outlet hydrographs obey Froude similarity in scaled open channels
+law: momentum
+track: synthetic
+version: 1
+authors:
+  - name: Zongzheng Zhang
+    affiliation: Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China
+    github: ZZongzheng0918
+description: >
+  Test the outlet response across two undistorted, prismatic, open rectangular
+  reaches under simultaneous Froude and Manning scaling. A fixed travel time
+  or fixed-time postfilter can conserve event volume yet break dynamic similarity.
+citation: https://www.mvr.usace.army.mil/programs/nesp/related-documents-info/fileid/292225/
+requires:
+  fluxes: [dis]
+  forcing: [q_in]
+  static: [width_m, cross_section_shape, slope, manning_n, reach_length_m]
+case:
+  generator: generate.py
+  n_seeds: 3
+  timestep: PT1H
+  period_days: 10
+  spinup_days: 20
+  min_window_days: 10
+  max_output_mb: 2.0
+  max_runtime_s: 300
+  variants: [base, scaled]
+criteria:
+  - similarity_response:
+      # Require a settled base and a contained, resolved downstream response.
+      # Tail and signed volume errors are normalized by each prescribed
+      # positive input anomaly volume, never by a model-dependent peak.
+      base_tolerance: 0.01
+      volume_tolerance: 0.05
+      tail_fraction: 0.01
+      min_lag_hours: 0.25
+  - froude_similarity:
+      # L1 outlet mismatch [m3] over prescribed base-arm excess inflow [m3].
+      # Midpoint raised-cosine sums give D = 1800 * Q0 * amplitude_fraction
+      # * (rise_h + fall_h) in [453600, 1723680] m3. No clipping.
+      # 5% allows hourly sampling and grid error. The hourly RVIC pilot
+      # reached 3.37%, versus >8% in 109 fixed-delay split cases.
+      tolerance: 0.05
+baselines:
+  must_pass: [reference_saint_venant]
+  must_fail:
+    reference_fixed_celerity: froude_similarity
+    reference_split_delay: froude_similarity
+  must_fail_only: [reference_fixed_celerity, reference_split_delay]
+provenance: >
+  Accepted proposal #273. Each base length is a multiple of 80 m, giving
+  both Saint-Venant transients the same physical mesh spacing. The paired
+  test needs a prescribed open-channel reach missing from the four common
+  catchment baselines. See the README for the independent router check.
