@@ -165,6 +165,21 @@ def test_annual_diagnostics_carry_prior_states_and_do_not_change_full_verdict(pr
     assert sum(year["exceeds_full_window_tolerance"] for year in result["years"]) == 2
 
 
+def test_annual_diagnostics_name_the_year_with_a_blank_in_it(probe):
+    diagnostic = load(REPO_ROOT / "scripts/diagnose_ungauged_closure.py")
+    run = synthetic(probe)
+    table = run.table.assign(gw=0.0)
+    table.loc[800, "gw"] = float("nan")
+    result = diagnostic.diagnose(replace(run, table=table), probe)
+    refused = [year for year in result["years"] if year["residual_mm"] is None]
+    assert len(refused) == 1 and len(result["years"]) > 1
+    assert refused[0]["start"] < table["time"][800] < refused[0]["end"]
+    assert "'gw'" in refused[0]["message"]
+    assert refused[0]["exceeds_full_window_tolerance"] is None
+    assert result["full_window_closure"]["status"] == "fail"
+    assert "'gw'" in result["full_window_closure"]["message"]
+
+
 def test_reference_domain_includes_its_boundaries():
     module = load(REPO_ROOT / "models/_spatial_faults/ht_adapter.py")
     for soil in [200., 450.]:
