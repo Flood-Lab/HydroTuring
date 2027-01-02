@@ -1,0 +1,81 @@
+id: mass/reach-order-invariance
+title: Swapping independent reaches must preserve each hydrograph and storage history
+law: mass
+track: synthetic
+version: 1
+
+authors:
+  - name: Meng Yu
+    affiliation: Independent
+    github: Frank2V
+
+description: >
+  Route the same two headwater pulses through the same Y network twice.
+  Reverse A and B only in the reach list. Both runs must close, and the
+  discharge and storage histories of each named reach must agree.
+
+requires:
+  routing: [reach_q_in, q_out, channel_storage]
+  forcing: [q_in_A, q_in_B]
+  static: [routing_network]
+
+case:
+  generator: generate.py
+  variants: [control, swapped]
+  n_seeds: 5
+  timestep: PT1D
+  period_days: 90
+  spinup_days: 365
+  min_window_days: 90
+  max_output_mb: 5.0
+  max_runtime_s: 60
+
+criteria:
+  # Same five preconditions as mass/routing-network-closure, in both runs.
+  - routing_input_fidelity:
+      all_variants: true
+      headwater_forcing: {A: q_in_A, B: q_in_B}
+      rtol: 1.0e-6
+      atol_m3_s: 1.0e-9
+  - routing_reach_closure:
+      all_variants: true
+      threshold: 0.05
+      aggregate: sum_absolute_interval_residual
+      minimum_inflow_volume_mm: 1.0
+  - routing_junction_closure:
+      all_variants: true
+      threshold: 0.05
+      aggregate: sum_absolute_interval_residual
+      minimum_throughflow_volume_mm: 1.0
+  - routing_recession_bound:
+      all_variants: true
+      apply_to: each_reach
+      headwater_forcing: {A: q_in_A, B: q_in_B}
+      max_lag_days: 15
+      lookback_days: 30
+      tolerance: 0.05
+      min_allowance_mm: 0.05
+  - routing_state_bounds:
+      all_variants: true
+      storage_lower_m3: 0.0
+      discharge_lower_m3_s: 0.0
+      storage_atol_m3: 1.0e-6
+      discharge_atol_m3_s: 1.0e-9
+
+  # Use the closure probe's 5% volume tolerance for each reach. Divide both
+  # the integrated absolute discharge difference and peak storage difference
+  # by the larger routed volume so neither order is privileged. The 1 m3
+  # floor protects dry outputs. The inflow and recession checks still apply.
+  - routing_reach_order_invariance:
+      threshold: 0.05
+
+baselines:
+  must_pass: [reference_network_exact]
+  must_fail:
+    reference_network_positional: routing_reach_order_invariance
+  must_fail_only: [reference_network_positional]
+
+provenance: >
+  Generated from the seeded mass/routing-network-closure case by Jiao Wang.
+  Only routing_network.reaches changes. Headwaters, junction summation order,
+  areas, outlet and forcing all stay fixed.

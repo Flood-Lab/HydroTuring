@@ -1,0 +1,18 @@
+name: reference_network_positional
+version: "1.0.0"
+description: >
+  Conservative Y-network reservoirs with the release fractions assigned
+  by position in the reach list. Reordering A and B exchanges their rates.
+authors: ["Meng Yu"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: []
+  states: []
+  routing: [reach_q_in, q_out, channel_storage]
+needs_forcing: [q_in_A, q_in_B]
+needs_static: [routing_network]
+supports: {perturbation: true}
+resources: {cpu: 1, memory_gb: 1, gpu: false}

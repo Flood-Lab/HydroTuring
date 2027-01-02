@@ -165,6 +165,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_wrong_roughness",
     "reference_wrong_slope",
     "reference_network_exact",
+    "reference_network_positional",
     "reference_network_input_rescale",
     "reference_network_compensation",
     "reference_network_junction_loss",
