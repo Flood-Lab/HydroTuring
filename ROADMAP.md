@@ -131,6 +131,14 @@ The same storm after a dry month and a wet one: more runoff from the wet one, an
 ### `mass/phase-counterfactual` &middot; **merged**
 The same water as rain instead of snow: timing moves, volumes do not.
 
+### `mass/rain-on-snow-warming` &middot; **merged**
+Replays a seven-day rain-on-snow event at +1, +3 and +5 K with daily
+precipitation fixed. All warmed runs must retain some snow before the
+storm, with a substantial decline at +5 K. The probe checks reported
+storm rainfall and the canopy and snow budget separately in each phase.
+Runoff can change in either direction.
+Contributed by Dalei Hao (Wuhan University).
+
 ### `mass/snowpack-mass-closure` &middot; **merged**
 Closes the internal snowpack water balance separately across accumulation,
 storage and melt, using precipitation, snow-module liquid outflow,

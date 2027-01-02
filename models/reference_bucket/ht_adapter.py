@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-COLUMNS = ["time", "pr", "snm", "evspsbl", "mrro", "dis", "gwex", "mrso", "snw", "canopy", "channel", "stage"]
+COLUMNS = ["time", "pr", "prra", "snm", "evspsbl", "mrro", "dis", "gwex", "mrso", "snw", "canopy", "channel", "stage"]
 
 MODEL = {"name": "reference_bucket", "version": "1.1.0"}
 
@@ -164,6 +164,7 @@ def simulate(forcing, static, dt_days=1.0):
         rows.append({
             "time": step["time"],
             "pr": pr_rate,
+            "prra": rain / dt_days,
             "evspsbl": (canopy_evap + soil_evap) / dt_days,
             "snm": water_in / dt_days,
             "mrro": runoff,
@@ -200,7 +201,10 @@ def write_result(path: Path, rows: list[dict]) -> None:
     with open(path, "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=COLUMNS)
         writer.writeheader()
-        writer.writerows(rows)
+        # Keep minute-resolution output within the existing byte limit with
+        # the extra rainfall column. Write exact zeros compactly, without rounding.
+        for row in rows:
+            writer.writerow({key: 0 if value == 0 else value for key, value in row.items()})
 
 
 def main() -> int:

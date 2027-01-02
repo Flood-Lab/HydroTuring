@@ -12,6 +12,7 @@
 
 output:
   pr: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Precipitation, echoed exactly as the forcing gave it"}
+  prra: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Liquid portion of total precipitation (pr)"}
   evspsbl: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Evapotranspiration, including sublimation; net of dew and frost where the model nets them"}
   mrro: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Total runoff"}
   dis: {group: flux, units: m3 s-1, over_the_row: mean, meaning: "River discharge"}
@@ -20,6 +21,7 @@ output:
   gw_to_sw: {group: flux, units: mm day-1, over_the_row: mean, sign: "never positive", meaning: "The aquifer losing to the river; a component of gw_sw_exchange"}
   sw_to_gw: {group: flux, units: mm day-1, over_the_row: mean, sign: "never negative", meaning: "The river losing to the aquifer; a component of gw_sw_exchange"}
   gw_boundary: {group: flux, units: mm day-1, over_the_row: mean, sign: "positive into the aquifer", meaning: "Every other flux across the aquifer's own boundary, such as a GHB or a well"}
+  evspsblcan: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Evaporation of intercepted liquid water, part of evspsbl, excluding transpiration and sbl"}
   sbl: {group: flux, units: mm day-1, over_the_row: mean, meaning: "The sublimating share of evspsbl; a component of it, never an addition"}
   snm: {group: flux, units: mm day-1, over_the_row: mean, meaning: "Liquid delivered from the snow module to the ground, rain passed through included; never an outflow beside mrro"}
   hfls: {group: flux, units: W m-2, over_the_row: mean, sign: "positive away from the surface", meaning: "Latent heat flux"}
@@ -194,6 +196,7 @@ crosswalk:
     sw_to_gw: "max(RIV, 0)"
     gw: "specific_yield * max(initial_head - botm, 0) - sum(sto_ss + sto_sy)"
   sacsma_snow17:
+    prra: "(pcp - snowfall) / dt_days"
     snm: "raim"
     evspsbl: "tet"
     mrro: "routed"
@@ -365,6 +368,7 @@ crosswalk:
     evspsbl: "L1_aETSoil * fn + L1_aETCanopy + L1_aETSealed * fs"
     mrro: "mRM_runoff / area_mhm_km2"
     dis: "mRM_runoff * area_km2 / area_mhm_km2"
+    evspsblcan: "L1_aETCanopy"
     snm: "L1_preEffect"
     mrso: "L1_soilMoist * fn + L1_sealSTW * fs"
     snw: "L1_snowPack"

@@ -259,6 +259,7 @@ model also adds its native names to the file's `crosswalk`.
 | Name | Meaning | Units |
 | --- | --- | --- |
 | `pr` | precipitation, echoed back from the forcing | mm/day |
+| `prra` | liquid portion of total precipitation (`pr`) | mm/day |
 | `q_in` | prescribed river/upstream inflow supplied to a routing control volume; positive into the reach. It is an input forcing, not an output flux, and a model opts in through `needs_forcing` or `uses_forcing` | m3/s |
 | `q_in_A` | prescribed headwater inflow into reach A; an input forcing | m3/s |
 | `q_in_B` | prescribed headwater inflow into reach B; an input forcing | m3/s |
@@ -273,6 +274,7 @@ model also adds its native names to the file's `crosswalk`.
 | `gw_to_sw` | groundwater-to-river exchange component: the aquifer losing to the river, so it is never positive; a component of `gw_sw_exchange`, not of `gwex`, and not an addition to it | mm/day |
 | `sw_to_gw` | river-to-groundwater exchange component: the river losing to the aquifer, so it is never negative; `gw_to_sw + sw_to_gw` must equal `gw_sw_exchange` | mm/day |
 | `gw_boundary` | every other flux across the aquifer's own boundary (a GHB or WEL package, regional groundwater exchange), positive into the aquifer. The part that also crosses the catchment boundary is reported in `gwex` as well, and no budget adds the two. A well that pumps aquifer water onto fields inside the catchment is `gw_boundary` but not `gwex`. `mass/gw-sw-exchange-consistency` credits this column to the aquifer, never `gwex`, because `gwex` may leave from any store | mm/day |
+| `evspsblcan` | evaporation of intercepted liquid water, part of `evspsbl`, excluding transpiration and `sbl` | mm/day |
 | `sbl` | the sublimating share of `evspsbl`: a component of it, never an addition; report it if the model knows which kilograms left as ice | mm/day |
 | `snm` | liquid water delivered from the snow module to the ground, including rain passing through the snow module and snowmelt; an internal flux across the snow-module boundary, never an additional catchment outflow beside `mrro` | mm/day |
 | `hfls` | latent heat flux, positive away from the surface | W/m2 |

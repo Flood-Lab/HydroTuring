@@ -27,7 +27,7 @@ program ht_mhm_driver
 
   implicit none
 
-  integer, parameter :: n_fields = 11
+  integer, parameter :: n_fields = 12
   integer(i4) :: steps_per_row, step, s, nrow, unit_rows, unit_q, unit_meta, h, ios
   logical :: finished
   character(len = 32) :: text
@@ -67,6 +67,8 @@ program ht_mhm_driver
     accumulated(4) = accumulated(4) + sum(w * L1_melt)
     accumulated(5) = accumulated(5) + sum(w * L1_pet_calc)
 
+    accumulated(6) = accumulated(6) + sum(w * L1_aETCanopy)
+
     if (mod(step, steps_per_row) == 0) then
       ! Stores at the end of the row, each per unit of the share of the cell it covers.
       record(1) = sum(w * sum(L1_soilMoist, dim = 2) * fn)
@@ -75,7 +77,7 @@ program ht_mhm_driver
       record(4) = sum(w * L1_satSTW * fn)
       record(5) = sum(w * L1_snowPack)
       record(6) = sum(w * L1_inter)
-      record(7:11) = accumulated(1:5)
+      record(7:12) = accumulated
       write(unit_rows) record
       accumulated = 0.0_dp
     end if

@@ -34,6 +34,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     interception,
     limits,
     radiation,
+    rain_on_snow,
     recharge_ordering,
     rating,
     regime,
