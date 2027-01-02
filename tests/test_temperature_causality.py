@@ -151,6 +151,19 @@ def test_identical_weather_has_no_intervention(pair, probe):
         score(pair, probe)
 
 
+def test_change_in_another_input_is_not_a_temperature_pair(pair, probe):
+    pair["cool4"].case.forcing.loc[750, "pet"] += 0.1
+    with pytest.raises(ValueError, match="identical"):
+        score(pair, probe)
+
+
+@pytest.mark.parametrize("value", [0.0, np.nan])
+def test_one_sided_snow_output_is_a_pairing_error(pair, probe, value):
+    pair["cool4"].table["snw"] = value
+    with pytest.raises(ValueError, match="both runs must report snw"):
+        score(pair, probe)
+
+
 def test_declared_snow_free_flex(probe):
     outcome = run_probe(registry.find_model("flex_lumped"), probe, gate_seeds(probe.id, 1))
     assert outcome.verdict == NOT_SCORED and "no snow" in str(outcome.incompatible)
