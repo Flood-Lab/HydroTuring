@@ -7,24 +7,21 @@ own Makefile, unmodified. Issue #132.
 
 ## Verdict
 
+**3 of 4 scored probes passed** on the [archived gate seeds](../result.csv).
+
 | Probe | Verdict | Note |
 | --- | --- | --- |
 | `momentum/wave-celerity-bounds` | PASS | Diffusive wave, 0.9 to 1.6% below the Manning `dQ/dA` at all three states on all three gate seeds, and rising with the state. Mechanism verified, below |
-| The other 36 probes | N/A (INCOMPLETE) | Each needs a flux, store or diagnostic this model does not have: `mrro`, `pr`, `evspsbl`, `stage`, a soil or snow store, a heat flux. Most are also daily. No probe was stopped by anything else |
+| `momentum/slope-roughness-monotonicity` | PASS | [The response to changes in the river bed](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone) is consistent with the prescribed slope and roughness. |
+| `momentum/passive-reach-attenuation` | FAIL (VIOLATION) | A 20 km reach given as one segment does not return to its initial storage after the flood. The `flood_volume` failure [depends on the segment length and seed](../../probes/momentum/passive-reach-attenuation/README.md#what-the-mizuroute-failure-means). |
+| `momentum/froude-similarity` | PASS | The second reach of the two-reach diffusive-wave setup preserves the broad outlet hydrograph under Froude and Manning scaling. |
+| The other 46 probes | N/A (INCOMPLETE) | Each requires at least one output the model does not emit. |
 
-**One pass, on one probe, in one of five schemes, and the scheme decides it.** The table
-in "The five schemes" is as much the result as the verdict is. These results describe one
-documented point in parameter space.
+The comparison in "The five schemes" concerns the wave-speed probe. The
+similarity run uses the same diffusive-wave configuration with a prescribed
+upstream discharge.
 
-**Added since.** The table above is the first evaluation. The model has since been
-scored on two more probes. It passes `momentum/slope-roughness-monotonicity`; see
-[that probe's README](../../probes/momentum/slope-roughness-monotonicity/README.md#why-the-gate-uses-reference_saint_venant-alone).
-On `momentum/passive-reach-attenuation` it is FAIL (VIOLATION) on
-`flood_volume`: a 20 km reach given as one segment does not return to its initial
-storage after a flood. The failure depends on the segment length and on the seed;
-see [that probe's README](../../probes/momentum/passive-reach-attenuation/README.md#what-the-mizuroute-failure-means).
-
-### Why it passes
+### Why the wave-speed test passes
 
 `diffusive_wave` in `dfw_route.f90` recomputes the wave speed at every step: `ck` is
 `celerity(Qbar, ...)` at a three-point mean of the reach's current discharge, with the width,
