@@ -1,0 +1,19 @@
+name: reference_storm_leaky
+version: "1.0.0"
+description: >
+  Closure sanity control for mass/rainfall-intermittency-response. Matches
+  reference_bucket on dispersed rain while silently dropping 60% of storm-day
+  runoff (pr > 15 mm/day) without storage accounting, violating both single-run
+  closure on concentrated rain and the paired differential water budget.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [pr, evspsbl, mrro, dis]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

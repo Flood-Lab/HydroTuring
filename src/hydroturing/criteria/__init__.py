@@ -33,6 +33,7 @@ from hydroturing.criteria import (  # noqa: F401,E402
     groundwater,
     human,
     interception,
+    intermittency,
     limits,
     radiation,
     recharge_ordering,

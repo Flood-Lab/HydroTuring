@@ -1,0 +1,19 @@
+name: reference_linear_reservoir
+version: "1.0.0"
+description: >
+  Negative control for mass/rainfall-intermittency-response. Implicit linear
+  storage-ET reservoir that closes single-run and paired mass budgets exactly
+  and passes seasonal rain-demand-timing, yet obeys temporal superposition
+  under constant PET and is blind to sub-monthly storm clustering.
+authors: ["Junhao Chen"]
+license: CC-BY-NC-4.0
+runner: subprocess
+entrypoint: ["python3", "ht_adapter.py"]
+timestep: PT1D
+emits:
+  fluxes: [pr, evspsbl, mrro, dis]
+  states: [mrso, snw, canopy]
+needs_forcing: [pr, tas, pet]
+supports:
+  perturbation: true
+resources: {cpu: 1, memory_gb: 1, gpu: false}

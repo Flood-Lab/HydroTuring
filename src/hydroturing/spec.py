@@ -192,6 +192,10 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_fixed_geometry",
     "reference_roughness_blind",
     "reference_clamped_roughness",
+    "reference_linear_reservoir",
+    "reference_block_budyko",
+    "reference_intermittency_inverted",
+    "reference_storm_leaky",
 }
 
 
