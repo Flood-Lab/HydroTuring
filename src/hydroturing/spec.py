@@ -145,6 +145,7 @@ TRUSTED_SUBPROCESS_MODELS = {
     "reference_steady_sink",
     "reference_snow_bypass",
     "reference_snowless",
+    "reference_future_snow",
     "reference_exchange_sign_error",
     "reference_exchange_exact",
     "reference_datum_exact",

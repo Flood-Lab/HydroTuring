@@ -527,6 +527,7 @@ The reference models available today:
 | `reference_cold_leak` | the bucket with a tenth of every fall in the river the same day, snow included; reports runoff alone | `frozen_pulse` |
 | `reference_calendar_melt` | the bucket with a snowpack that stores and melts by the date and never reads the air; reports runoff alone | `frozen_pulse` |
 | `reference_snowless` | stores no snow and passes precipitation directly through the snow module | `snowpack_response` |
+| `reference_future_snow` | estimates the melt factor from temperatures over the entire record | `temperature_causality` |
 
 The three soil-heat references require incoming `rsds` and `rlds`, `tas`,
 `pr`, and explicit layer depth, areal heat capacity and initial temperature.

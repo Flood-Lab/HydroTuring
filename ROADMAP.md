@@ -226,6 +226,16 @@ precipitation, and models that store and melt by the date rather than the air.
 
 Contributed by Spilios Dimakopoulos.
 
+### `mass/temperature-causality` &middot; **merged**
+Two identical years precede four colder winters. Runoff and reported snow
+outputs must agree throughout the first scored year, and runoff must
+respond once cooling begins.
+
+*Discriminates:* a bucket that sets its melt factor from the freezing-day
+fraction of the whole record can pass the rainfall and winter timing tests
+while reacting to future temperatures.
+Contributed by Haoran Xu ([@CmsChase](https://github.com/CmsChase)).
+
 ### `mass/exchange-response` &middot; **merged**
 A declared head-driven exchange must respond to its external head. Once a
 model closes its budget with `gwex`, that flux is identically minus the
