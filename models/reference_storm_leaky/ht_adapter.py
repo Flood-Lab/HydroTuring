@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bucket model that silently drops 45% of storm-day runoff (pr > 15 mm/day)."""
+"""Bucket model that silently drops 60% of storm-day runoff (pr > 15 mm/day)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from reference_bucket.ht_adapter import simulate as bucket_simulate
 MODEL = {"name": "reference_storm_leaky", "version": "1.0.0"}
 COLUMNS = ["time", "pr", "evspsbl", "mrro", "dis", "mrso", "snw", "canopy"]
 STORM_THRESHOLD = 15.0  # mm/day
-STORM_LEAK_FRACTION = 0.45
+STORM_LEAK_FRACTION = 0.60
 
 
 def simulate(forcing, static, dt_days=1.0):

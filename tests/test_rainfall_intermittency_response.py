@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import math
 from pathlib import Path
@@ -11,9 +12,9 @@ import pandas as pd
 import pytest
 
 from hydroturing import registry
-from hydroturing.criteria.base import FAIL, PASS
+from hydroturing.criteria.base import FAIL, PASS, CriterionIncompatibleError
 from hydroturing.criteria.intermittency import rainfall_intermittency_response
-from hydroturing.harness import run_model
+from hydroturing.harness import build_case, evaluate_criteria, run_model
 from hydroturing.protocol import Case, RunResult
 from hydroturing.seeds import gate_seeds
 
@@ -158,6 +159,130 @@ def test_extra_gwex_import_cannot_buy_runoff_shift():
     assert "netting" in res.message
 
 
+def test_gwex_counts_in_the_paired_budget():
+    # The concentrated run also imports 10% of its rain. Its budget, and so the
+    # paired one, closes only with that import counted.
+    runs, probe = _make_synthetic_pair(
+        q_shift_frac=0.25, e_shift_frac=-0.15, gwex_conc_frac=0.10
+    )
+    res = rainfall_intermittency_response(runs, probe, probe.criteria[-1].params)
+    assert res.status == PASS, res.message
+
+
+@pytest.mark.parametrize(
+    ("q_shift", "e_shift", "missed"),
+    [(0.025, -0.025, "floor"), (0.035, -0.015, "decrease bound")],
+)
+def test_a_shift_just_short_of_a_floor_fails(q_shift, e_shift, missed):
+    runs, probe = _make_synthetic_pair(q_shift_frac=q_shift, e_shift_frac=e_shift)
+    res = rainfall_intermittency_response(runs, probe, probe.criteria[-1].params)
+    assert res.status == FAIL
+    assert missed in res.message
+
+
+def _at_demand_pair(
+    *, short=(0.0, 0.0), lost=(0.0, 0.0), runoff=0.0, imported=0.0, swing=0.0, start=1000.0
+):
+    """Runs that evaporate at pet every day and release the rest evenly from a deep store.
+
+    The arguments but `start` are shares of the mean rain. `short` and `lost` hold one
+    value for each run: evaporation missing below pet, and water missing from the reported
+    budget. `runoff` and `imported` are added to the concentrated run. `swing` moves that
+    share of its evaporation from every second day to the next. `start` is the soil
+    store in mm before the first day.
+    """
+    runs, probe = _make_synthetic_pair()
+    for i, (variant, run) in enumerate(runs.items()):
+        pr, pet = run.case.forcing["pr"], run.case.forcing["pet"]
+        mean_pr = pr.mean()
+        evs = pet - short[i] * mean_pr
+        mrro = mean_pr - pet
+        gwex = 0.0 * pr
+        if variant == "concentrated":
+            evs = evs * (1.0 + swing * (-1.0) ** np.arange(len(pr)))
+            mrro = mrro + runoff * mean_pr
+            gwex = gwex + imported * mean_pr
+        store = start + (pr + gwex - evs - mrro - lost[i] * mean_pr).cumsum()
+        table = run.table.assign(evspsbl=evs, mrro=mrro, gwex=gwex, mrso=store, gw=2000.0)
+        runs[variant] = dataclasses.replace(run, table=table)
+    return runs, probe
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        {},
+        {"short": (0.0, 0.04)},  # evaporation falls enough, runoff does not rise
+        {"runoff": 0.04},  # runoff rises enough, evaporation cannot fall
+        {"runoff": -0.02},  # both miss, by a little in the wrong direction
+        {"short": (0.01, 0.0)},
+        {"runoff": 0.02, "imported": 0.02},
+    ],
+)
+def test_a_small_response_with_evaporation_at_demand_is_not_judged(case):
+    runs, probe = _at_demand_pair(**case)
+    with pytest.raises(CriterionIncompatibleError, match="water hardly limits it"):
+        rainfall_intermittency_response(runs, probe, probe.criteria[-1].params)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        {"short": (0.0, 0.06), "runoff": 0.02},  # water limits evaporation in one run
+        {"swing": 0.5},  # evaporation matches the demand only on average
+        {"runoff": -0.04},  # runoff falls
+        {"short": (0.03, 0.0)},  # evaporation rises
+        {"runoff": 0.04, "imported": 0.04},  # the extra runoff is imported
+        {"runoff": 0.06},  # the extra runoff drains the store
+        {"imported": -0.06},  # part of the storms leaves as an export
+        {"start": -500.0},  # the evaporated water was never in the store
+        # The harness drops every result of an N/A seed, so open budgets fail here too.
+        {"lost": (0.06, 0.06)},
+        {"lost": (-0.04, 0.04), "short": (0.0, 0.04)},
+    ],
+)
+def test_evaporation_at_demand_excuses_nothing_else(case):
+    runs, probe = _at_demand_pair(**case)
+    res = rainfall_intermittency_response(runs, probe, probe.criteria[-1].params)
+    assert res.status == FAIL
+
+
+def test_a_full_response_close_to_demand_passes():
+    runs, probe = _at_demand_pair(short=(0.0, 0.04), runoff=0.04)
+    res = rainfall_intermittency_response(runs, probe, probe.criteria[-1].params)
+    assert res.status == PASS, res.message
+
+
+@pytest.mark.parametrize("slow", [True, False])
+def test_runoff_from_a_slow_groundwater_store_is_not_degenerate(slow):
+    # Such runoff varies little and peaks long after the storms, but it shifts the
+    # right way. Spread evenly over the record, the same runoff is degenerate.
+    probe = registry.find_probe("mass/rainfall-intermittency-response")
+    runs = {}
+    for variant in probe.variants:
+        case = build_case(probe, gate_seeds(probe.id, 1)[0], variant)
+        soil, ground, rows = 100.0, 200.0, []
+        for pr, pet in zip(case.forcing["pr"], case.forcing["pet"], strict=True):
+            soil += pr
+            evs = min(pet, soil)
+            percolation = 0.05 * (soil - evs)
+            soil -= evs + percolation
+            ground += percolation
+            mrro = 0.007 * ground
+            ground -= mrro
+            rows.append((pr, evs, mrro, soil, ground))
+        table = pd.DataFrame(rows, columns=["pr", "evspsbl", "mrro", "mrso", "gw"])
+        table.insert(0, "time", case.forcing["time"])
+        if not slow:
+            table["mrro"] = table["mrro"].mean()
+        runs[variant] = RunResult(case=case, table=table, meta={"status": "ok"}, wall_seconds=0.0)
+    failing = [r.name for r in evaluate_criteria(runs, probe) if not r.passed]
+    if slow:
+        assert failing == []
+    else:
+        assert "non_degenerate" in failing
+
+
 def test_insufficient_evap_drop_and_upper_runoff_bound_and_nan_fail():
     probe = registry.find_probe("mass/rainfall-intermittency-response")
     params = probe.criteria[-1].params
@@ -182,10 +307,13 @@ def test_insufficient_evap_drop_and_upper_runoff_bound_and_nan_fail():
         assert "non-finite" in res_nan.message
 
 
-def test_pair_integrity_guard_rejects_mismatched_forcing():
+@pytest.mark.parametrize(
+    ("column", "message"), [("pet", "forcing differs"), ("pr", "precipitation differs")]
+)
+def test_pair_integrity_guard_rejects_mismatched_forcing(column, message):
     runs, probe = _make_synthetic_pair()
     forcing_bad = runs["concentrated"].case.forcing.copy()
-    forcing_bad["pet"] += 0.5
+    forcing_bad[column] *= 1.01
     runs["concentrated"] = RunResult(
         case=Case(
             probe_id=runs["concentrated"].case.probe_id,
@@ -199,7 +327,7 @@ def test_pair_integrity_guard_rejects_mismatched_forcing():
         meta={"status": "ok"},
         wall_seconds=0.0,
     )
-    with pytest.raises(ValueError, match="forcing differs"):
+    with pytest.raises(ValueError, match=message):
         rainfall_intermittency_response(runs, probe, probe.criteria[-1].params)
 
 

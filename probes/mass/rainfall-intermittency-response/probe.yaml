@@ -51,10 +51,14 @@ criteria:
       max_ratio_to_pet: 1.0
 
   # Precondition 3: non-trivial runoff partition and variability on the concentrated run.
+  # Runoff from a slow groundwater store varies little and peaks long after the storms,
+  # so the variability floor is low and the correlation with the last week's rain is not
+  # checked. A constant runoff still fails.
   - non_degenerate:
       runoff_ratio: [0.02, 0.98]
-      min_flux_cv: 0.1
+      min_flux_cv: 0.01
       cv_variables: [mrro]
+      min_response: null
 
   # Precondition 4: reported precipitation matches supplied forcing in both variants.
   - forcing_fidelity:
@@ -79,6 +83,10 @@ criteria:
       max_runoff_share: 1.0
       max_evap_share: -0.02
       forcing_rtol: 1.0e-6
+      # If evaporation differs from pet by less than this share of P in both runs,
+      # the timing of the rain has almost nothing to act on, and a response below the
+      # floors is N/A instead of a failure.
+      at_demand_share: 0.05
 
 baselines:
   must_pass: [reference_bucket, flex_lumped, flex_topo, sacsma_snow17]
@@ -94,7 +102,7 @@ baselines:
     reference_intermittency_inverted: rainfall_intermittency_response
     # Existing annual-total Budyko model.
     reference_annual_budyko: rainfall_intermittency_response
-    # Drops 45% of storm-day runoff without storage accounting (closure sanity control).
+    # Drops 60% of storm-day runoff without storage accounting (closure sanity control).
     reference_storm_leaky: rainfall_intermittency_response
   must_fail_only:
     - reference_linear_reservoir

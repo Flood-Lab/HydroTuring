@@ -14,9 +14,11 @@ import numpy as np
 from hydroturing.criteria.base import (
     FAIL,
     PASS,
+    CriterionIncompatibleError,
     CriterionResult,
     criterion,
     make_window,
+    refuse_non_finite,
     reported_states,
 )
 from hydroturing.protocol import RunResult
@@ -49,24 +51,10 @@ def _budget_terms(run: RunResult, probe: ProbeSpec):
     has_gwex = "gwex" in w.table.columns
     gwex = w.table["gwex"].to_numpy(dtype=float) if has_gwex else np.zeros(len(w.table))
 
-    # Check finiteness of all read fluxes and reported stores (including state0).
-    if not (
-        np.isfinite(pr_f).all()
-        and np.isfinite(pet_f).all()
-        and np.isfinite(tas_f).all()
-        and np.isfinite(evs).all()
-        and np.isfinite(mrro).all()
-        and np.isfinite(gwex).all()
-    ):
-        return None, "non-finite flux or forcing values in scored window"
+    if not all(np.isfinite(x).all() for x in (pr_f, pet_f, tas_f)):
+        return None, "non-finite forcing values in scored window"
 
     present_states = [s for s in states if s in w.table.columns]
-    for s in present_states:
-        if not np.isfinite(w.table[s].to_numpy(dtype=float)).all():
-            return None, f"non-finite values in reported store '{s}'"
-        if s in w.state0.index and not np.isfinite(float(w.state0[s])):
-            return None, f"non-finite initial spinup state in store '{s}'"
-
     P = float(w.volume(pr_f).sum())
     E = float(w.volume(evs).sum())
     Q = float(w.volume(mrro).sum())
@@ -85,6 +73,8 @@ def _budget_terms(run: RunResult, probe: ProbeSpec):
         "Q": Q,
         "G": G,
         "dS": dS,
+        "off_demand": float(np.abs(w.volume(evs) - w.volume(pet_f)).sum()),
+        "lowest_store": float(w.table[present_states].to_numpy().min()) if present_states else 0.0,
         "states": tuple(present_states),
     }, None
 
@@ -108,11 +98,12 @@ def rainfall_intermittency_response(
     max_runoff_share = float(params.get("max_runoff_share", 1.0))
     max_evap_share = float(params.get("max_evap_share", -0.02))
     forcing_rtol = float(params.get("forcing_rtol", 1.0e-6))
+    demand_share = float(params.get("at_demand_share", 0.05))
 
     if (
         not all(np.isfinite(x) for x in (
             pair_threshold, pair_floor, min_runoff_share,
-            max_runoff_share, max_evap_share, forcing_rtol,
+            max_runoff_share, max_evap_share, forcing_rtol, demand_share,
         ))
         or pair_threshold < 0.0
         or pair_floor <= 0.0
@@ -120,8 +111,17 @@ def rainfall_intermittency_response(
         or max_runoff_share <= min_runoff_share
         or max_evap_share >= 0.0
         or forcing_rtol <= 0.0
+        or demand_share < 0.0
     ):
         raise ValueError(f"{CRITERION_NAME} received invalid parameters")
+
+    windows = {name: make_window(runs[name], probe) for name in (ctrl_name, pert_name)}
+    stores = reported_states(windows[ctrl_name], probe)
+    refused = refuse_non_finite(
+        CRITERION_NAME, windows, ("evspsbl", "mrro", "gwex", *stores), initial=stores
+    )
+    if refused is not None:
+        return refused
 
     ctrl, err_c = _budget_terms(runs[ctrl_name], probe)
     if err_c is not None:
@@ -198,6 +198,28 @@ def rainfall_intermittency_response(
         failures.append(
             f"concentrating rain changed evaporation by {dE_share:+.2%} of P "
             f"({dE:+.1f} mm), failing the <= {max_evap_share:+.0%} decrease bound"
+        )
+
+    # With evaporation at the demand in both runs, water hardly limits it and the timing
+    # of the rain has almost nothing to act on. A response below the floors is then no
+    # violation, and the seed cannot be judged. This excuses a small response only,
+    # because the harness drops every result of a seed that is not judged. A shift the
+    # wrong way, one fed by an extra import or paid from storage, an open budget and a
+    # store below zero still fail.
+    off_demand = max(ctrl["off_demand"], pert["off_demand"]) / P
+    open_budget = max(abs(t["P"] + t["G"] - t["E"] - t["Q"] - t["dS"]) for t in (ctrl, pert))
+    only_too_small = (
+        dQ_share > -min_runoff_share
+        and dE_share < -max_evap_share
+        and extra_import < min_runoff_share * P
+        and max(abs(R_pair), open_budget, abs(ddS)) <= pair_allowance
+        and min(ctrl["lowest_store"], pert["lowest_store"]) >= -pair_floor
+    )
+    if failures and only_too_small and off_demand < demand_share:
+        raise CriterionIncompatibleError(
+            f"evaporation differs from the demand by at most {off_demand:.1%} of P in both "
+            f"runs, so water hardly limits it and the timing of the rain has almost nothing "
+            f"to act on (runoff changed by {dQ_share:+.2%} of P, evaporation by {dE_share:+.2%})"
         )
 
     ok = not failures

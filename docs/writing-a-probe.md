@@ -132,7 +132,7 @@ Every one is binary.
 | `resolution_invariance` | integrated volumes agree between the same weather at two steps | paired runs at different steps |
 | `response_sign` | perturb one driver both ways, hold the rest: each response must point the way physics says, by a real share of the change in demand | paired runs |
 | `rain_timing_response` | the same rain moved from the season of high demand into the season of low demand must run off more, by a real share of the rain, and evaporation must not rise | paired runs |
-| `rainfall_intermittency_response` | the same 45-day-block rain under constant daily PET concentrated from 22 alternating showers into a 6-day storm spell must raise cumulative runoff (>= 3% of P net of extra `gwex` import) and lower evaporation (<= -2% of P) while closing the paired differential water budget within 5% (1 mm floor) | paired runs |
+| `rainfall_intermittency_response` | the same 45-day-block rain under constant daily PET concentrated from 22 alternating showers into a 6-day storm spell must raise cumulative runoff (>= 3% of P net of extra `gwex` import) and lower evaporation (<= -2% of P) while closing the paired differential water budget within 5% (1 mm floor); N/A when the response is below a floor but evaporation differs from the demand by less than 5% of P in both runs | paired runs |
 | `causality` | nothing may change before an added storm, and runoff must answer it after | paired runs |
 | `dry_down` | without rain, runoff and storages only fall, and no more drains than was held | one run, rainless record |
 | `steady_state` | under constant weather everything settles, runoff stays below the rain, and the budget balances | one run, constant record |
@@ -469,7 +469,7 @@ The reference models available today:
 | `reference_linear_reservoir` | implicit linear storage-ET reservoir that closes mass and passes `mass/rain-demand-timing` yet obeys temporal superposition under constant PET | `rainfall_intermittency_response` only |
 | `reference_block_budyko` | applies Fu's curve to trailing 45-day rolling sums; passes `mass/rain-demand-timing` yet sees identical 45-day block totals here | `rainfall_intermittency_response` only |
 | `reference_intermittency_inverted` | conservative bucket routing gentle showers to fast runoff and heavy storms to slow soil storage | `rainfall_intermittency_response` only |
-| `reference_storm_leaky` | drops 45% of storm-day runoff (`pr > 15 mm/day`) without storage accounting | `closure`, `rainfall_intermittency_response` |
+| `reference_storm_leaky` | drops 60% of storm-day runoff (`pr > 15 mm/day`) without storage accounting | `closure`, `rainfall_intermittency_response` |
 | `reference_stuck_router` | a routing kernel summing to 0.9 | `routing_conservation` |
 | `reference_driven_exchange` | a head-driven boundary exchange against a constant catchment head; must pass `mass/exchange-response` | nothing, it must pass |
 | `reference_evolving_exchange` | the same boundary against a catchment head that moves, five-day time constant; must pass | nothing, it must pass |

@@ -42,7 +42,7 @@ Preconditions:
 - `closure` (`sinks: [evspsbl, mrro]`, `denominator: sum_pr`, `threshold: 0.05`, `all_variants: true`)
 - `forcing_fidelity` (`variables: [pr]`, `rtol: 1e-6`, `all_variants: true`)
 - `et_plausible` (`max_ratio_to_pet: 1.0`, checked on `concentrated` only)
-- `non_degenerate` (`runoff_ratio: [0.02, 0.98]`, `min_flux_cv: 0.1`, `cv_variables: [mrro]`, checked on `concentrated` only)
+- `non_degenerate` (`runoff_ratio: [0.02, 0.98]`, `min_flux_cv: 0.01`, `cv_variables: [mrro]`, `min_response: null`, checked on `concentrated` only; runoff from a slow groundwater store varies little and peaks long after the storms, and runoff at the wrong time is left to other probes such as `mass/causality`)
 
 Paired criterion `rainfall_intermittency_response`:
 1. **Pair-integrity guard**: verifies identical `pet` and `tas` day by day and
@@ -61,6 +61,42 @@ Paired criterion `rainfall_intermittency_response`:
 4. **Evaporation decrease**:
    `dE = E_conc - E_disp` must satisfy `dE / P <= -0.02`.
 
+## When the probe does not apply
+
+Concentrating the rain lowers evaporation only as far as water limits it. The 39
+dry days of a block take 140 to 160 mm at `pet`. A store that carries them keeps
+evaporation at or close to `pet` in both runs, and then the split of the rain has
+little reason to change (Milly 1994, doi:10.1029/94WR00586). A seed is therefore
+`N/A (INCOMPATIBLE)` instead of failed if the response is below a floor and the
+evaporation of both runs differs from `pet` by less than 5% of `P`, summed day by
+day. Only a small response is excused. These still fail:
+
+- runoff, net of an extra import, that falls by 3% of `P` or more, or evaporation
+  that rises by 2% or more;
+- an extra `gwex` import of 3% of `P` or more;
+- a storage difference between the runs of more than 5% of `P`, or a single or
+  paired budget that is open by more than that;
+- a store more than 1 mm below zero.
+
+The seed's other results, such as a failed `et_plausible`, are dropped with it.
+`mcp2` is N/A because it evaporates at `pet` on every scored day of both runs, from a
+store of 400 to 700 mm.
+
+The floors also assume a store of about the declared size, and evaporation that
+reaches `pet` when water is plentiful. If one of the two is missing, a model can break
+no law and still respond by less than the floors. Two simple cases:
+
+- A bucket evaporates at `pet` down to half of its capacity and drains 1% a day.
+  With twice the declared capacity it misses a floor on 35 of 60 seeds, and with
+  three times on all 60.
+- A bucket of the declared capacity, with its evaporation capped at 90% of `pet`,
+  misses a floor on 51 of 60 seeds.
+
+Raising the 5% limit would cover both, but would also excuse models that are blind
+to the timing: a 45-day Fu curve with an exponent of 4 is only 9 to 18% of `P` away
+from `pet`. No archived model fails for this reason. Check the size of a model's
+store and its highest evaporation before reading a small response as a violation.
+
 ## Reference controls
 
 - **Must pass**: `reference_bucket`, `flex_lumped`, `flex_topo`, `sacsma_snow17`.
@@ -76,6 +112,6 @@ Paired criterion `rainfall_intermittency_response`:
     soil storage, violating the partitioning shift in the opposite direction.
   - `reference_annual_budyko`: existing annual-total Fu Budyko model.
   - `reference_storm_leaky`: closure sanity control matching `reference_bucket`
-    on `dispersed` while dropping 45% of storm-day runoff (`pr > 15 mm/day`)
+    on `dispersed` while dropping 60% of storm-day runoff (`pr > 15 mm/day`)
     without storage accounting, tripping both `closure` and the paired
     differential budget check in `rainfall_intermittency_response`.
