@@ -56,6 +56,7 @@ HEADLINES = {
     "mass/human-abstraction": ("human_abstraction",),
     "mass/interception-response": ("interception_response",),
     "mass/rain-demand-timing": ("rain_timing_response",),
+    "mass/reach-order-invariance": ("routing_reach_order_invariance",),
     "mass/snow-cooling-response": ("cooling_response",),
     "mass/multi-decadal-drift": ("state_bounds", "total_storage_drift"),
     "mass/phase-counterfactual": ("phase_invariance",),

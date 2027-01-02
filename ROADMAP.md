@@ -151,6 +151,12 @@ A branching network. Mass must close reach by reach, not only basin-wide.
 reaches non-physically.
 Contributed by Jiao Wang (UC Davis).
 
+### `mass/reach-order-invariance` &middot; **merged**
+Swap two headwaters in the reach list while holding the network and forcing
+fixed. Each reach must retain its outflow and storage histories.
+*Discriminates:* conservative routers that assign parameters by list position.
+Contributed by Meng Yu (Independent).
+
 ### `mass/human-abstraction` &middot; **merged**
 A prescribed net irrigation withdrawal must leave the budget: the same weather
 run with and without it, and the difference between the two runs must account

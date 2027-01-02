@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
@@ -797,4 +798,88 @@ def routing_state_bounds(
             "minimum_q_out_m3_s": minimum_outflow,
             "maximum_shortfall": maximum_shortfall,
         },
+    )
+
+
+@criterion("routing_reach_order_invariance", paired=True)
+def routing_reach_order_invariance(
+    runs: dict[str, RunResult],
+    probe: ProbeSpec,
+    params: dict,
+) -> CriterionResult:
+    """Compare the same named reaches under two serializations of the network."""
+    name = "routing_reach_order_invariance"
+    _reject_unknown(name, params, {"threshold"})
+    limit = _finite_float("threshold", params.get("threshold", 0.05), nonnegative=True)
+    if set(runs) != {"control", "swapped"}:
+        raise ValueError(f"{name} needs control and swapped runs")
+    control, swapped = runs["control"], runs["swapped"]
+    a, b = control.case, swapped.case
+    expected = deepcopy(a.static)
+    order = expected["routing_network"]["reaches"]
+    if len(order) < 2:
+        raise ValueError(f"{name} needs at least two reaches")
+    order[0], order[1] = order[1], order[0]
+    if (
+        a.seed != b.seed
+        or a.timestep != b.timestep
+        or a.spinup_steps != b.spinup_steps
+        or not a.forcing.equals(b.forcing)
+        or expected != b.static
+    ):
+        raise ValueError(f"{name} requires only the first two reaches to swap")
+
+    # The protocol checks every (reach, time) including spinup. The two files
+    # can interleave reaches differently or spell the same instant differently.
+    reaches = a.static["routing_network"]["reaches"]
+    times = pd.to_datetime(a.forcing[TIME_COL], utc=True)
+    keys = pd.MultiIndex.from_product([reaches, times], names=[REACH_COL, TIME_COL])
+    tables = []
+    for run in (control, swapped):
+        if run.routing is None:
+            raise ValueError(f"{name} needs routing output")
+        time = pd.to_datetime(run.routing[TIME_COL], utc=True)
+        table = run.routing.set_index([REACH_COL, time])
+        if len(table) != len(keys) or not table.index.is_unique:
+            return CriterionResult(name, FAIL, "expected one row per reach and time")
+        aligned = table[[INFLOW_COL, OUTFLOW_COL, STORAGE_COL]].reindex(keys)
+        if not np.isfinite(aligned.to_numpy(dtype=float)).all():
+            return CriterionResult(name, FAIL, "missing or non-finite routing observation")
+        tables.append(aligned)
+
+    dt = a.dt_days * SECONDS_PER_DAY
+    by_reach = {}
+    for reach in reaches:
+        first, second = (a.after_spinup(table.loc[reach]) for table in tables)
+        q1, q2 = (frame[OUTFLOW_COL].to_numpy(dtype=float) for frame in (first, second))
+        s1, s2 = (frame[STORAGE_COL].to_numpy(dtype=float) for frame in (first, second))
+        # Take absolute differences before summing to catch shifted pulses.
+        with np.errstate(over="ignore", invalid="ignore"):
+            volume = max(q1.sum() * dt, q2.sum() * dt, 1.0)
+            flow = np.abs(q1 - q2).sum() * dt / volume
+            storage = np.abs(s1 - s2).max() / volume
+        if not np.isfinite([volume, flow, storage]).all():
+            return CriterionResult(name, FAIL, f"non-finite volume or residual on {reach!r}")
+        by_reach[reach] = {
+            "volume_m3": float(volume),
+            "outflow_ratio": float(flow),
+            "storage_ratio": float(storage),
+        }
+
+    worst, reach, metric = max(
+        (values[key], reach, key)
+        for reach, values in by_reach.items()
+        for key in ("outflow_ratio", "storage_ratio")
+    )
+    return CriterionResult(
+        name=name,
+        status=PASS if worst <= limit else FAIL,
+        value=worst,
+        threshold=limit,
+        message=(
+            "outflow and storage agree exactly on every reach"
+            if worst == 0.0
+            else f"reach {reach!r} has {metric} {worst:.2%} (limit {limit:.2%})"
+        ),
+        diagnostics={"worst_reach": reach, "worst_metric": metric, "by_reach": by_reach},
     )

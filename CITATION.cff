@@ -130,6 +130,9 @@ authors:
   - given-names: Zongzheng
     family-names: Zhang
     affiliation: Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China
+  - given-names: Meng
+    family-names: Yu
+    affiliation: Independent
 repository-code: "https://github.com/Flood-Lab/HydroTuring"
 url: "https://flood-lab.github.io/HydroTuring/"
 license: CC-BY-NC-4.0
