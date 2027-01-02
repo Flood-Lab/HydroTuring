@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from hydroturing import registry
+from hydroturing.criteria.closure import closure
 from hydroturing.criteria.rain_on_snow import rain_on_snow_response
 from hydroturing.harness import build_case
 from hydroturing.protocol import RunResult
@@ -47,6 +48,8 @@ def test_liquid_precipitation_ladder(rain_fractions, rain_status):
     ("swe", "expected"),
     [
         ((100, 90, 90, 25), True),
+        # Control temperature replayed at all levels, with only trace sublimation.
+        ((106.844, 106.841, 106.83, 106.82), False),
         ((100, 90, 80, 0), False),
         ((100, 0, 80, 25), False),
         ((100, 90, 0, 25), False),
@@ -63,9 +66,10 @@ def test_every_warmed_run_against_control(swe, expected):
         case = build_case(probe, 4242, variant)
         table = pd.DataFrame({"snw": storage, "snm": case.forcing["pr"]})
         runs[variant] = RunResult(case, table, {}, 0.0)
-    result = rain_on_snow_response(runs, probe, {"phase": "storm"})
+    params = next(c.params for c in probe.criteria if c.name == "rain_on_snow_response")
+    result = rain_on_snow_response(runs, probe, params)
     assert result.passed == expected
-    assert result.value == (max(swe[1:]) / swe[0] if swe[0] else None)
+    assert result.value == (swe[3] / swe[0] if swe[0] else None)
 
 
 def test_warming_recomputes_pet_at_fixed_precipitation():
@@ -81,3 +85,53 @@ def test_warming_recomputes_pet_at_fixed_precipitation():
         np.testing.assert_allclose(forcing["pet"], expected, atol=1e-6, rtol=0)
         if offset:
             assert forcing["pet"].sum() > control["pet"].sum()
+
+
+@pytest.mark.parametrize("bypass", [False, True])
+def test_only_interception_evaporation_counts_towards_closure(bypass):
+    probe = registry.find_probe("mass/rain-on-snow-warming")
+    params = next(c.params for c in probe.criteria if c.name == "closure")
+    case = build_case(probe, 960000, "plus5k")
+    pr = case.forcing["pr"]
+    # Store 10% in the canopy until the next day and evaporate another 10%.
+    # Soil ET must never be credited against precipitation bypassing the pack.
+    canopy = 0.1 * pr
+    intercepted = 0.1 * pr
+    soil_et = 0.1 * pr
+    table = pd.DataFrame({
+        "snw": 0.0, "canopy": canopy,
+        "snm": pr - intercepted - canopy.diff().fillna(0) - (soil_et if bypass else 0),
+        "evspsblcan": intercepted, "evspsbl": intercepted + soil_et,
+    })
+    result = closure(RunResult(case, table, {}, 0.0), probe, params)
+    assert result.passed == (not bypass)
+    assert result.value == pytest.approx(0.1 if bypass else 0.0, abs=1e-10)
+
+
+@pytest.mark.parametrize("retained, expected", [(0.75, True), (0.80, True), (0.801, False)])
+def test_plus5k_retained_fraction_boundary(retained, expected):
+    probe = registry.find_probe("mass/rain-on-snow-warming")
+    params = next(c.params for c in probe.criteria if c.name == "rain_on_snow_response")
+    runs = {}
+    for variant, fraction in zip(probe.variants, (1, 0.99, 0.95, retained)):
+        case = build_case(probe, 4242, variant)
+        table = pd.DataFrame({"snw": fraction, "snm": case.forcing["pr"]})
+        runs[variant] = RunResult(case, table, {}, 0.0)
+    result = rain_on_snow_response(runs, probe, params)
+    assert result.passed == expected
+    assert result.threshold == 0.80
+
+
+@pytest.mark.parametrize("variable", ["snw", "snm", "prra", "mrro"])
+def test_nonfinite_storm_output_fails(variable):
+    probe = registry.find_probe("mass/rain-on-snow-warming")
+    params = next(c.params for c in probe.criteria if c.name == "rain_on_snow_response")
+    runs = {}
+    for variant, storage in zip(probe.variants, (100, 90, 80, 25)):
+        case = build_case(probe, 4242, variant)
+        pr = case.forcing["pr"]
+        table = pd.DataFrame({"snw": float(storage), "snm": pr, "prra": pr, "mrro": pr})
+        if variant == "plus5k":
+            table.loc[case.forcing["_phase"] == "storm", variable] = np.inf
+        runs[variant] = RunResult(case, table, {}, 0.0)
+    assert not rain_on_snow_response(runs, probe, params).passed

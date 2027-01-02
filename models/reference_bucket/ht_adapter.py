@@ -201,7 +201,10 @@ def write_result(path: Path, rows: list[dict]) -> None:
     with open(path, "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=COLUMNS)
         writer.writeheader()
-        writer.writerows(rows)
+        # Keep minute-resolution output within the existing byte limit with
+        # the extra rainfall column. Write exact zeros compactly, without rounding.
+        for row in rows:
+            writer.writerow({key: 0 if value == 0 else value for key, value in row.items()})
 
 
 def main() -> int:

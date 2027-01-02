@@ -30,26 +30,56 @@ Changes in runoff may reflect both snow processes and evaporation.
 The model partitions the same total precipitation into
 rain and snow. The dates, weather and catchment are synthetic.
 
-Following `mass/snowpack-mass-closure`, all scenarios set `canopy_capacity_mm` to zero so that canopy interception does not reduce the precipitation entering the snow module. For models that ignore this setting, check for upstream interception losses before interpreting the residual.
+The case sets `canopy_capacity_mm = 0` by default to isolate snow processes.
+Models such as mHM may retain their own canopy interception schemes.
+The mass balance accounts for changes in canopy storage and evaporation
+of intercepted water where reported.
 
 ## Scoring
 
 All fluxes and SWE are expressed per unit area of the entire catchment. The probe does not prescribe snow cover fraction. Under partial snow cover, `prra` includes rain on both snow-covered and snow-free ground. If a model reports only drainage from the base of the snowpack, its adapter must add the rain reaching snow-free ground directly, weighting each contribution by area where needed. If the model already includes that rain, the adapter must not add it again.
 
 
-The snow module receives total precipitation `pr` and releases liquid
-water `snm` to the ground and sublimation `sbl` where reported. All
-fluxes are in mm/day. For each contiguous phase, the residual in mm is
-integrated precipitation minus integrated liquid delivery and
-sublimation minus the change in snow water equivalent (SWE, `snw`).
+For each phase, sum fluxes in mm/day over the time steps and take storage
+changes from the end of the preceding phase to the end of this one.
+
+```text
+R = sum((pr - snm - sbl - evspsblcan) * step_days) - Δsnw - Δcanopy
+```
+
+Here `snm` is liquid reaching the ground. Include `sbl`, `evspsblcan`
+and canopy storage (`canopy`) where reported. `sbl` includes sublimation
+from both ground snow and canopy-intercepted snow. `evspsblcan` represents
+evaporation of intercepted liquid water only. The two fluxes must not overlap.
+With no canopy interception, the canopy terms vanish. If interception is active,
+unreported losses remain in the residual. Subtracting total `evspsbl`
+would incorrectly credit soil evaporation and transpiration against
+snowfall diverted to the soil.
+
 Each scenario must have nonnegative post-spinup SWE and a sum of absolute
 phase residuals within 5% of total scored precipitation. Absolute phase
 residuals prevent opposite errors in accumulation and melt from canceling.
 
 All four runs must have snow on the ground immediately before the storm.
 Each warmed run (+1, +3 and +5 K) must have strictly less prestorm SWE
-than the control. The warmed runs may tie. The reported SWE ratio is the
-largest warmed prestorm SWE divided by control prestorm SWE, and a zero prestorm SWE fails independently of that ratio. All runs must close their mass budgets.
+than the control. The warmed runs may tie. At +5 K, pre-storm SWE must be
+at least 20% lower than in the control. The reported ratio is
+`SWE_plus5k / SWE_control`. A pass requires a ratio in (0, 0.80].
+
+Warming can reduce snowfall even without melt. As a sensitivity check,
+sum precipitation on days at or below 2.4 °C during the 28-day accumulation
+period. Across the five gate seeds and seeds 960000–960019, this simple
+partition gives 27.2–33.8% less snowfall at +5 K than in the control.
+The illustrative cutoff is the upper end of the range of rain–snow
+transition temperatures covering 95% of stations in
+[Jennings et al. (2018)](https://doi.org/10.1038/s41467-018-03629-7).
+Models use their own phase rules.
+
+The 20% floor is specific to this synthetic event. It allows for differences
+in phase partitioning, initial snow storage, refreezing and liquid water
+retention while rejecting a nearly constant pack with only trace sublimation
+changes. Across the same 25 seeds, HBV-EC/Raven, HYPE, mHM, Noah-MP, PRMS,
+the bucket and SAC-SMA/Snow-17 retained 19.74–39.82% of control SWE at +5 K.
 
 Where reported, `prra` measures rain reaching the snow-module boundary
 before interaction with the snowpack. Daily `prra` must lie between zero
@@ -81,7 +111,7 @@ ht gate --probe mass/rain-on-snow-warming
 The conservative bucket and SAC-SMA with Snow-17 must pass, including the storm rainfall check.
 `reference_snowless` closes its budget algebraically and fails the snow
 response. `reference_snow_bypass` diverts some snowfall into soil and
-fails the snow-module budget while conserving catchment water.
+fails the canopy and snow budget while conserving catchment water.
 For a single seed, compare the four warming levels in the JSON report
 under `rain_on_snow_response.diagnostics.variants`. The
 `changes_from_control` field gives the differences from control.

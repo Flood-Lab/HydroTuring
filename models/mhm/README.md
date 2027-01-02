@@ -65,6 +65,7 @@ with a largest single-row residual of 2.6e-13 mm on the closure case.
 | `evspsbl` | `aET`: soil over the unsealed share + canopy + sealed over the sealed share | as `mHM_updateDataset` composes it, mm/day |
 | `mrro` | mRM's `mRM_runoff` at the gauge, as a depth over the sub-basin | what has passed the outlet |
 | `dis` | `mrro` over the stated `area_km2` | scaled, not mRM's m3/s on the 286 km2 domain |
+| `evspsblcan` | `L1_aETCanopy` | evaporation of intercepted water, already included in `evspsbl` |
 | `snm` | `L1_preEffect` | rain and melt leaving the snow module; that rain has already passed interception |
 | `mrso` | soil horizons × unsealed share + `L1_sealSTW` × sealed share | end of row, mm |
 | `snw` | `L1_snowPack` | end of row, mm |

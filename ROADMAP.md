@@ -133,10 +133,10 @@ The same water as rain instead of snow: timing moves, volumes do not.
 
 ### `mass/rain-on-snow-warming` &middot; **merged**
 Replays a seven-day rain-on-snow event at +1, +3 and +5 K with daily
-precipitation fixed. Each warmer run must start the storm with less snow
-than the control and still have snow on the ground. The probe checks
-storm rainfall when reported and closes the snow budget separately during
-accumulation, the storm and recovery. Event runoff can change either way.
+precipitation fixed. All warmed runs must retain some snow before the
+storm, with a substantial decline at +5 K. The probe checks reported
+storm rainfall and the canopy and snow budget separately in each phase.
+Runoff can change in either direction.
 Contributed by Dalei Hao (Wuhan University).
 
 ### `mass/snowpack-mass-closure` &middot; **merged**

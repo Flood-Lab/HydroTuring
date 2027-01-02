@@ -13,7 +13,7 @@ description: >
   Replay a seeded winter storm after a scenario-specific antecedent year,
   holding daily precipitation fixed and recomputing potential evaporation
   from each scenario’s temperature.
-  Check snow-module mass closure and whether warming reduces the supply
+  Check combined canopy and snow mass closure and whether warming reduces the supply
   of stored snow in a transition-zone catchment. Report changes in storm
   snow-module delivery and event runoff when available.
 citation: "https://doi.org/10.1038/s43247-025-02354-6"
@@ -43,14 +43,19 @@ criteria:
       denominator: sum_pr
       threshold: 0.05
       sources: []
-      sinks: [snm, sbl]
-      optional_sinks: [sbl]
-      states: [snw]
+      # Include the upstream canopy where simulated. Only its own evaporation
+      # belongs here, never total ET (which includes soil and transpiration).
+      sinks: [snm, sbl, evspsblcan]
+      optional_sinks: [sbl, evspsblcan]
+      states: [snw, canopy]
   - state_bounds:
       all_variants: true
       snw: [0.0, null]
   - rain_on_snow_response:
       phase: storm
+      # Require a 20% decline relative to positive control SWE. See the
+      # README for the 28-day precipitation-phase sensitivity calculation.
+      max_plus5k_swe_ratio: 0.80
 
 baselines:
   must_pass: [reference_bucket, sacsma_snow17]

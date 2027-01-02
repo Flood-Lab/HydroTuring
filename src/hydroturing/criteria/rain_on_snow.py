@@ -1,6 +1,8 @@
 """Snowpack sensitivity to a warming ladder in a rain-on-snow storyline."""
 
-from hydroturing.criteria.base import FAIL, PASS, CriterionResult, criterion, make_window
+from hydroturing.criteria.base import (
+    FAIL, PASS, CriterionResult, criterion, make_window, refuse_non_finite,
+)
 from hydroturing.protocol import RunResult
 from hydroturing.spec import ProbeSpec
 
@@ -10,11 +12,16 @@ def rain_on_snow_response(
     runs: dict[str, RunResult], probe: ProbeSpec, params: dict
 ) -> CriterionResult:
     """Check the antecedent snow response and report changes in storm delivery."""
+    windows = {name: make_window(runs[name], probe, params["phase"]) for name in probe.variants}
+    refused = refuse_non_finite(
+        "rain_on_snow_response", windows, ("snw", "snm", "prra", "mrro"), initial=("snw",)
+    )
+    if refused:
+        return refused
     diagnostics = {}
     rainfall_bounds_ok = True
     tolerance = 1e-6
-    for name, run in runs.items():
-        window = make_window(run, probe, params["phase"])
+    for name, window in windows.items():
         precipitation = float(window.volume(window.forcing["pr"]).sum())
         delivery = float(window.volume(window.table["snm"]).sum())
         diagnostics[name] = {
@@ -60,7 +67,12 @@ def rain_on_snow_response(
     swe_values = ", ".join(
         f"{name}={diagnostics[name]['antecedent_swe_mm']:.4f}" for name in probe.variants
     )
-    passed = control_swe > 0.0 and all(0.0 < swe < control_swe for swe in warmed_swe)
+    limit = float(params["max_plus5k_swe_ratio"])
+    ratio = diagnostics["plus5k"]["antecedent_swe_mm"] / control_swe if control_swe > 0 else None
+    passed = (
+        ratio is not None and ratio <= limit
+        and all(0.0 < swe < control_swe for swe in warmed_swe)
+    )
     rainfall = [
         diagnostics[name]["liquid_precipitation_mm"]
         for name in probe.variants
@@ -84,11 +96,11 @@ def rain_on_snow_response(
     return CriterionResult(
         name="rain_on_snow_response",
         status=PASS if passed else FAIL,
-        value=max(warmed_swe) / control_swe if control_swe > 0.0 else None,
-        threshold=1.0,
+        value=ratio,
+        threshold=limit,
         message=(
             f"prestorm SWE [{swe_values}] mm (each warmed run must be above zero "
-            f"and below control). {rainfall_message}"
+            f"and below control, +5 K at most {limit:.0%} of control). {rainfall_message}"
         ),
         diagnostics={
             "variants": diagnostics,

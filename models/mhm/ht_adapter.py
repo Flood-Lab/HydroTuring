@@ -35,7 +35,7 @@ from pathlib import Path
 import netCDF4
 import numpy as np
 
-COLUMNS = ["time", "pr", "evspsbl", "mrro", "dis", "snm", "mrso", "snw", "canopy", "gw", "channel"]
+COLUMNS = ["time", "pr", "evspsbl", "mrro", "dis", "snm", "evspsblcan", "mrso", "snw", "canopy", "gw", "channel"]
 MODEL = {"name": "mhm", "version": "5.13.4-ht.1", "revision": "5f2de41bf244e9bd0d4b7a27806e0c96ff8186db"}
 
 STEPS_PER_ROW = {"PT1D": 24, "PT1H": 1}
@@ -320,7 +320,7 @@ def simulate(forcing: list[dict], static: dict, timestep: str) -> tuple[list[dic
         if done.returncode != 0:
             raise SystemExit("mhm failed:\n" + "\n".join(done.stdout.splitlines()[-30:]))
 
-        record = np.fromfile(run / "ht_rows.bin", dtype=np.float64).reshape(-1, 11)
+        record = np.fromfile(run / "ht_rows.bin", dtype=np.float64).reshape(-1, 12)
         outlet_m3s = np.fromfile(run / "ht_outlet.bin", dtype=np.float64)
         record_meta = (run / "ht_meta.txt").read_text()
 
@@ -328,7 +328,7 @@ def simulate(forcing: list[dict], static: dict, timestep: str) -> tuple[list[dic
         raise SystemExit(f"mHM wrote {record.shape[0]} rows for {n} forcing rows")
 
     soil, sealed, unsat, sat, snow, canopy = record[:, :6].T
-    aet, generated, effective, melt, demand = record[:, 6:].T
+    aet, generated, effective, melt, demand, canopy_evap = record[:, 6:].T
     area_mhm_km2 = meta["area_km2"]
     out_mm = outlet_m3s * 86.4 * days / area_mhm_km2
     transit = np.cumsum(generated - out_mm)
@@ -342,6 +342,7 @@ def simulate(forcing: list[dict], static: dict, timestep: str) -> tuple[list[dic
             "mrro": out_mm[i] / days,
             "dis": out_mm[i] / days * area_km2 / 86.4,
             "snm": effective[i] / days,
+            "evspsblcan": canopy_evap[i] / days,
             "mrso": soil[i] + sealed[i],
             "snw": snow[i],
             "canopy": canopy[i],
